@@ -1,6 +1,6 @@
 # Insight Factory: spec
 
-Draft v3, December 11, 2026.
+Draft v4, December 11, 2026.
 
 ## Outcome
 
@@ -10,7 +10,8 @@ Tools exist that draft a metric tree (Mixpanel's AI metric trees) and agents exi
 
 ## Reader
 
-A technical leader who has seen agents build software. From the README, they see the loop work in ~5 minutes without installing anything: a live demo page and a short recording.
+- The views serve an executive. They show how the business is doing against its targets, what drives it and how sure the company is, what's being done about it, and what needs a decision. The views speak plain language, with no repo, commit, or method terms on the surface. Definitions, methods, and sources sit one click down.
+- The README serves a technical leader who has seen agents build software. From it, they see the loop work in ~5 minutes without installing anything: a live demo page and a short recording.
 
 ## Constraints
 
@@ -44,7 +45,7 @@ After the loop, a person asks "How are we doing, and what should we focus on nex
 - A driver link collects sources. Each source sits on one rung of the evidence ladder: observed, adjusted, quasi-experiment, or experiment. A link's level is its highest rung with a source for it, or against when a source against it sits on that rung or higher. A link with no sources is untested.
 - Each source reports its own effect size, which never changes the level.
 - A node can list initiatives: a name, an owner, a status, and a link to the system that holds the plan, such as Aha! or a Google Doc. An initiative either moves a node, and names the link it rests on so the views warn when that link turns against it, or makes a node measurable.
-- The YAML schema, the evals, and the tree view's legend use these terms and no others.
+- The YAML schema and the evals use these terms and no others. The views show them in plain words: weak, moderate, strong, and very strong for the four rungs, not supported for against, and by definition for mechanical. Tree review shows as the leadership review.
 
 ## How the tree changes
 
@@ -76,7 +77,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 | Tree | One YAML file of numbered nodes, named links, targets, and initiatives, plus `questions.yaml` and a pending file of proposals. Each approved change is a git commit, so the history is the tree's changelog |
 | Agent | The Claude Agent SDK in Python, with tools to read the memo, query metrics, run analyses, and propose tree changes |
 | Evals | Score the drafted tree, the link kinds, and each driver link's level against ground truth, on both companies |
-| Views | A static React page with React Flow: a tree view (evidence level and source count per link, unmeasured nodes, a definition on hover) with a stepper through the tree's commits, a metric view with a chart and business definition per node, a page per metric with its definitions, target, links' sources, initiatives, and questions, and a Pending tab grouped by lane |
+| Views | A static React page with React Flow: a tree view (evidence strength per link, metrics with no data yet, a definition on hover) with an "as of" picker over the tree's dated updates, a metric view with a chart and business definition per node, a page per metric with its definitions, target, links' sources, initiatives, and questions, and an evidence panel that lists every link by how sure the company is, with its strongest source |
 | MCP server | Answer questions through the tree, pull a metric, and explain a link's evidence |
 
 ## Not in the POC
@@ -101,8 +102,9 @@ A control company shares the strategy memo, but its data has no trap: bug report
 
 1. Spec approved.
 2. Mockups of the tree view, the metric view, and the metric page, at 1280 and 390 wide.
-3. The generator and warehouse, with planted effects, the control company, and ground truth.
-4. Loop steps 1 to 3: draft, map, and hypothesize.
-5. Loop steps 4 and 5, with the evals.
-6. The views and the MCP server.
-7. README with the demo, and the repo public.
+3. The views on a fixture: a hand-written tree, questions, pending file, and metric JSON in the schemas the agent writes, served as the demo page. Alongside, a spike runs the agent on 7→6 for small versions of both companies, to test the trap early.
+4. The generator and warehouse, with planted effects, the control company, and ground truth.
+5. Loop steps 1 to 3: draft, map, and hypothesize.
+6. Loop steps 4 and 5, with the evals. The views switch from the fixture to the agent's output.
+7. The MCP server.
+8. README with the demo, and the repo public once the loop runs on both companies.

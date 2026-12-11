@@ -1,6 +1,6 @@
 # Insight Factory: spec
 
-Draft v4, December 11, 2026.
+Draft v5, December 11, 2026.
 
 ## Outcome
 
@@ -10,7 +10,7 @@ Tools exist that draft a metric tree (Mixpanel's AI metric trees) and agents exi
 
 ## Reader
 
-- The views serve an executive. They show how the business is doing against its targets, what drives it and how sure the company is, what's being done about it, and what needs a decision. The views speak plain language, with no repo, commit, or method terms on the surface. Definitions, methods, and sources sit one click down.
+- The views serve an executive. They show how the business is doing against its targets, what drives it and how sure the company is, and what's being done about it. The views speak plain language, with no repo, commit, or method terms on the surface. Definitions, methods, and research sit one click down.
 - The README serves a technical leader who has seen agents build software. From it, they see the loop work in ~5 minutes without installing anything: a live demo page and a short recording.
 
 ## Constraints
@@ -24,67 +24,156 @@ Tools exist that draft a metric tree (Mixpanel's AI metric trees) and agents exi
 ## The loop
 
 1. **Draft.** The agent reads the fictional company's strategy memo and drafts a goal tree: the goal, its critical success factors, then driver metrics. Each node gets a number, and nodes the memo sets targets for get them.
-2. **Map.** Each node gets a business definition (one sentence, an owner, and a grain) and a metric definition over the demo warehouse, or a "not measured" flag that names the data it needs.
-3. **Hypothesize.** Each link is mechanical or a driver. The agent derives mechanical links from the metric definitions and states each driver link as a testable statement, such as "product satisfaction drives renewal rate."
-4. **Test.** For a driver link the data can answer, the agent runs an analysis and attaches it as a source with its method, rung, direction, effect size, confidence, and caveats. For a link it can't answer, it proposes an experiment. A person can attach an outside source, such as a research doc or an experiment readout, by link.
-5. **Update.** The agent writes proposed changes to a pending file, each with a changelog entry. One command approves or rejects each proposal and shows the lane and approver it needs, and a person approves every change to a link's level before it changes the tree. Each approved change is a commit that records who approved it.
+2. **Map.** Each node gets a business definition (one sentence, an owner, and a grain) and a MetricFlow metric built from the demo company's semantic models. A node with no measure to build from stays not measured and names the data it needs.
+3. **Hypothesize.** Where a node adds up from its children, the agent writes the formula on the parent node, and the by-definition links follow from it. The agent states every other link as a driver: a testable statement with an expected sign, such as "product satisfaction drives renewal rate."
+4. **Test.** For a driver the data can answer, the agent runs an analysis and writes it as research, with its method, direction, effect size, and caveats. Code sets its rung from the method. For a driver the data can't answer, the agent proposes a research initiative, such as an experiment, for the team that would run it. A person can attach outside research, such as a research doc or an experiment readout, by link.
+5. **Update.** The agent writes proposals to the log, each a set of changes with a plain-language summary. One command approves or rejects each proposal and shows the lane and decider it needs, and a person accepts every piece of research before it changes a driver's level. Each decision is a commit that records who decided.
 
-The demo runs the loop twice. Run 1 sees months 1 to 18, while the planted A/B test is still running, so the agent proposes an experiment for that link. Run 2 adds months 19 to 24 and the test's readout, and the agent retests every link and updates the tree. Run 2 is the proof: the tree changes because the evidence did.
+The demo runs the loop twice. Run 1 sees months 1 to 18, while the planted A/B test is still running, so the agent proposes a research initiative to read the test's results. Run 2 adds months 19 to 24 and the test's readout, and the agent retests every driver and updates the tree. Run 2 is the proof: the tree changes because the evidence did.
 
-After the loop, a person asks "How are we doing, and what should we focus on next quarter?" through an MCP client and gets an answer that cites numbered nodes.
+After the loop, a person asks "How are we doing, and what should we focus on next quarter?" through an MCP client and gets an answer that cites numbered nodes and drivers.
 
 ## The tree
 
-- Each node is a metric with a permanent number. The number is assigned once and never changes or gets reused, even when the node moves or retires, so changelog entries and MCP answers that cite it stay valid.
-- The goal is node 1, with a target. The strategy memo holds the reasoning behind it.
-- A node can carry a target: a value, a period, and who agreed to it. Targets on nodes joined by mechanical links must add up, and the views show any gap between the children's targets and the parent's.
-- A target on a driver shows the level of the link it rests on, and the views flag one that rests on a link at against.
-- A node that isn't measured names the data it needs and links to the initiative that will collect it. Until the data arrives, its links hold only document sources, and its target is the date the data arrives.
-- A link joins two numbered nodes and is named by them, such as 7→3. A node can feed more than one parent, since a common cause like usage drives several metrics, so the tree is a directed graph drawn top-down.
-- A mechanical link follows from the metric definitions and either reconciles or breaks.
-- A driver link collects sources. Each source sits on one rung of the evidence ladder: observed, adjusted, quasi-experiment, or experiment. A link's level is its highest rung with a source for it, or against when a source against it sits on that rung or higher. A link with no sources is untested.
-- Each source reports its own effect size, which never changes the level.
-- A node can list initiatives: a name, an owner, a status, and a link to the system that holds the plan, such as Aha! or a Google Doc. An initiative either moves a node, and names the link it rests on so the views warn when that link turns against it, or makes a node measurable.
-- The YAML schema and the evals use these terms and no others. The views show them in plain words: weak, moderate, strong, and very strong for the four rungs, not supported for against, and by definition for mechanical. Tree review shows as the leadership review.
+- Each node is a business quantity with a permanent number, and its metric is the current way to measure it. The number is assigned once and never changes or gets reused, even when the node moves or retires, so changelog entries and MCP answers that cite it stay valid.
+- The goal is node 1, ARR, with a target. The strategy memo holds the reasoning behind it.
+- A node can carry targets: a round-number target for each date, links to the docs that set it, and who agreed to it. Targets on nodes joined by a formula must add up, and the views show any gap between the children's targets and the parent's.
+- A target below the goal shows the weakest driver on its path to the goal, and the views flag one that rests on a driver at against.
+- A node can exist before its metric. A node that isn't measured names the data it needs, and a data initiative makes it measurable. Until the data arrives, its drivers hold only outside research.
+- A driver joins two numbered nodes and is named by them, such as 7→6. A node can feed more than one parent, since a common cause like usage drives several metrics, so the tree is a directed graph drawn top-down.
+- A by-definition link follows from the parent node's formula, which either reconciles with the metrics or breaks.
+- A driver collects research. Each piece of research sits on one rung of the evidence ladder: observed, adjusted, quasi-experiment, or experiment. A driver's level is its highest rung with research for it, or against when research against it sits on that rung or higher. Inconclusive research doesn't change the level. A driver with no research is untested.
+- Each piece of research reports its own effect size, which never changes the level.
+- Initiatives are the company's plans, in three kinds. A business initiative moves nodes, a data initiative makes nodes measurable or fixes their data, and a research initiative answers questions. Each has an owner, an optional due date, and an optional link to the system that holds the plan, such as Aha! or a Google Doc. The views warn when a driver on a business initiative's path to the goal turns against.
+- The YAML schema and the evals use these terms and no others. The views show the four rungs in the words of the ESSA evidence tiers: rationale, promising, moderate, and strong. They show against as not supported and a formula's links as by definition. Tree review shows as the leadership review, and the ranked questions show as the learning agenda.
 
 ## How the tree changes
 
-Evidence isn't voted on; commitments are. The goal, the nodes, their business definitions, their targets, and the links that initiatives and targets rest on are commitments. Everything else is evidence.
+Evidence isn't voted on; commitments are. The goal, the nodes, their business definitions, their targets, the initiatives, and the drivers that targets and initiatives rest on are commitments. Everything else is evidence.
 
-- Questions live in `questions.yaml`, each with a permanent Q-number. Anyone adds one, leadership ranks them, and the agent tests links in order of the open questions that touch them, the initiatives and targets that rest on them, and how weak their evidence is.
+- Questions form the learning agenda, each with a permanent Q-number. Anyone adds one, and leadership ranks them. Code orders the agent's queue of drivers by the open questions that touch them, the targets and initiatives that rest on them, and how weak their evidence is.
 - Every change is a proposal. Code assigns its lane from what it changes; the agent doesn't choose.
-- **Tree review** (leadership, batched to a monthly review): a change to the goal or a node one level below it, a target on either, adding or retiring a node unless the parent node's owner takes ownership, a change to a business definition, and any change that weakens a link an initiative or target rests on.
-- **Owner review** (the owner of the node the change affects, or for a link or target, the node it feeds): everything else, including new hypotheses, new sources, level changes, other targets, and technical definitions that still reconcile.
+- **Tree review** (leadership, batched to a monthly review): a change to the goal or a node one level below it, a target on either, adding or retiring a node unless the parent node's owner takes ownership, a change to a business definition or an owner, ranking questions, and any change that weakens a driver a target or initiative rests on.
+- **Owner review** (the owner of the node the change affects; for a driver, the node it feeds; for a target, every node its node feeds): everything else, including new drivers, new research, answers, initiatives, other targets, and metrics that still reconcile.
 - Evidence never changes a commitment. When evidence undercuts one, the agent opens a tree review proposal. It does the same when a node is still unmeasured at a review, and it raises a question when a node misses its target two reviews running.
-- A link at against stays in the tree, so nobody proposes it again without new evidence.
+- A driver at against stays in the tree, and a rejected proposal stays in the log, so nobody proposes either again without new research.
 - Each tree review tags the tree in git.
+
+## Data model
+
+The model stores only what nobody can compute, in three layers:
+
+- **The proposal log** (`tree/proposals.yaml`) holds every change anyone decides, in order. It's the only copy of the tree.
+- **Records written once** hold what happened: research, questions as asked, and runs. Nobody edits one, and a rerun is new research that replaces the old.
+- **Everything else is computed** when the build, the agent's tools, or the MCP server replay the log: the tree at any date, levels, rungs, flags, add-up gaps, and what each target and initiative rests on.
+
+Three things sit outside the layers: technical definitions in the metric layer, metric values from the warehouse, and ground truth with the generator.
+
+### Records
+
+| Record | Id | Written | Holds | Computed |
+| --- | --- | --- | --- | --- |
+| Node | `8` | Through the log | Name; business definition (one sentence, owner, and grain); which direction is better; a metric name or the data it needs; a formula over its children, if it adds up from them | Values; state (not defined yet, waiting on data, or measured); target status |
+| Driver | `7→6` | Through the log | Statement; expected sign | Level; strongest research; what rests on it |
+| Target | Node and date | Through the log | Value; links to the docs that set it | Met, on track, or missed; add-up gap; what it rests on; who agreed |
+| Initiative | `I3` | Through the log | Name; one-sentence aim; kind; owner; due date; outside link; what it moves, makes measurable, fixes, or answers | What it rests on; delivered |
+| Research | `R6` | Once, then accepted through the log | Method; author (the agent and run, or a person); date; sample; what it held fixed; a link to the analysis or doc; the questions it was done for; the initiative it delivers; the research it replaces; a caveat; and for each driver it tests, a direction (for, against, or inconclusive), an effect, and a one-sentence finding | Rung |
+| Question | `Q5` | Once; rank and answer through the log | Text; who asked; date; what it's about (nodes, drivers, or initiatives); an answer (partly answered or answered, its text, and the research it cites) | Flags; evidence strength |
+| Proposal | `P9` | The log itself | Changes; origin (a run, a question, or a person); a title and summary; date proposed; status (pending, approved, or rejected); who decided, when, and a note | Lane |
+| Run | `run 2` | Once | Company date; last month of data | None |
+
+- Code assigns every id when a record is proposed or written, and never reuses one, even when its proposal is rejected.
+- Each link between records is stored once, on the record written later, and the views compute the reverse.
+- Research names what it held fixed by node number, or by a plain name for a variable that isn't a node, such as account size.
+- A question can name a driver the tree doesn't have yet, but not a missing node. The agent proposes the node first, since a node can exist before its metric.
+- An initiative's kind sets what it must name. A business initiative names the nodes it moves, a data initiative names the nodes it makes measurable or fixes, and a research initiative names the questions or drivers it answers.
+
+### Changes
+
+A proposal is a set of changes with one decider. Code splits a run's changes by decider and computes the lane when the proposal is decided, from the tree as it stands then.
+
+| Change | Decider |
+| --- | --- |
+| Add a node | Leadership, unless the parent node's owner takes ownership |
+| Change a node | The node's owner for a metric that still reconciles. Leadership for any other change |
+| Retire a node | Same as adding a node |
+| Add a driver | The owner of the node it feeds |
+| Accept research | The owner of each node its drivers feed. Leadership when it weakens a driver that a target or initiative rests on |
+| Set or clear a target | Leadership on the goal or a node one level below it. Otherwise the owners of the nodes its node feeds |
+| Add, change, or close an initiative (**Plan research** for the research kind) | The owner of the node it touches. Leadership for the goal or a node one level below it |
+| Answer a question | The decider of the research it cites |
+| Rank questions | Leadership |
+
+- The approve command stamps the company's date, and git keeps the real one. For the evals, it approves every proposal, so the score measures the agent alone.
+- A rejected proposal stays in the log, and the agent doesn't propose it again without new research.
+- The views show a pending proposal as **Proposed** on the thing it touches.
+
+### What code computes
+
+- **Rung:** code sets it from the method, using the table below.
+- **What a target or initiative rests on:** the path from its node to the goal, flagged at its weakest driver.
+- **The agent's queue:** the priority rule in How the tree changes, as a function the agent's tools call. The views show the same queue as **Up next**.
+- **Add-up check:** for each date where every node in a parent's formula has a target, the formula applied to the children's targets, compared with the parent's target.
+- **Question flags:** waiting on data when a node it's about has no metric, research planned when a research initiative answers it, up next when the queue reaches one of its drivers, and new research when research on its drivers was accepted after its answer. A question's evidence strength is the strongest research its answer cites.
+- **Delivered:** a data initiative when its node gets a metric, and a research initiative when research that cites it is accepted. Any initiative can also close through the log.
+- **On track:** UNCLEAR. The projection method for a target before its date is open.
+
+| Method | Rung |
+| --- | --- |
+| Correlation; interviews or open-ended survey answers | Observed |
+| Comparison within groups; partial correlation; regression with controls, including lagged and fixed-effects models | Adjusted |
+| Difference in differences; regression discontinuity | Quasi-experiment |
+| Randomized experiment | Experiment |
+
+### Metric layer and ground truth
+
+- The generator ships the data team's layer: the warehouse, dbt models, and semantic models. The agent writes one MetricFlow metric per node from them, and a node with no measure to build from isn't measured.
+- A target's value follows its metric's grain. If a metric with a target swings month to month, define it as a trailing metric.
+- Approving a change to a node's metric writes the metric file. The build replays the log and fails if a file differs.
+- Metric values use the current definition, so a definition change restates history, and the charts mark the date of the change.
+- Ground truth is keyed by the generator's measure names, since the agent assigns node numbers. The evals reach it through each node's metric.
+
+### As of
+
+- The picker steps through each date with an approved proposal, grouped by run and labeled with the run's data cut. Leadership reviews show as marked steps.
+- At each step, the views show the tree as of that date, the charts with data through the latest run then, and the proposals still pending then.
+
+### Files
+
+| Path | Holds |
+| --- | --- |
+| `tree/proposals.yaml` | The proposal log |
+| `tree/research/R6/` | A research record, with the agent's query and output |
+| `tree/questions.yaml` | Questions as asked |
+| `tree/runs.yaml` | Runs |
 
 ## The planted trap
 
-The demo data hides a counter-intuitive pattern: customers who use the product more file more bug reports, report higher satisfaction, and renew more. A naive tree assumes bug reports lower satisfaction. The POC passes when the agent's adjusted analysis puts that link at against, names usage as the likely common cause, and an eval confirms the verdict against the generator's ground truth. The memo also sets a naive target, cutting bug reports 30%, so the views must flag that target once 7→6 turns against.
+The demo data hides a counter-intuitive pattern: customers who use the product more file more bug reports, report higher satisfaction, and renew more. A naive tree assumes bug reports lower satisfaction. The POC passes when the agent's adjusted analysis puts that driver at against, holds usage fixed and names it as the likely common cause, and an eval confirms the verdict against the generator's ground truth. The memo also sets a naive target, cutting bug reports 30%, so the views must flag that target once 7→6 turns against.
 
-The generator also plants a mechanical link (ARR from new, expansion, and churned ARR), a true driver backed by a planted A/B test, and a confounded correlation. Each one has a known answer, so the evals score the agent instead of a person grading by eye.
+The generator also plants a formula (ARR from new, expansion, and churned ARR), a true driver backed by a planted A/B test, and a confounded correlation. Each one has a known answer, so the evals score the agent instead of a person grading by eye.
 
-A control company shares the strategy memo, but its data has no trap: bug reports lower satisfaction, and usage isn't a common cause. The evals run the loop on both companies, and the agent passes only if it reaches opposite verdicts on the bug-report link. That shows it read the data rather than a familiar story.
+A control company shares the strategy memo, but its data has no trap: bug reports lower satisfaction, and usage isn't a common cause. The evals run the loop on both companies, and the agent passes only if it reaches opposite verdicts on the bug-report driver. That shows it read the data rather than a familiar story.
 
 ## Components
 
 | Component | POC version |
 | --- | --- |
-| Demo company | A generator that writes a B2B SaaS company's strategy memo and ~2 years of synthetic data in two installments, with planted effects and ground truth, plus a control company without the trap |
+| Demo company | A generator that writes a B2B SaaS company's strategy memo, ~2 years of synthetic data in two installments, and the data team's dbt models and semantic models, with planted effects and ground truth, plus a control company without the trap |
 | Warehouse | A DuckDB file |
-| Metric layer | dbt-duckdb models, with MetricFlow semantic models and metrics on top |
-| Tree | One YAML file of numbered nodes, named links, targets, and initiatives, plus `questions.yaml` and a pending file of proposals. Each approved change is a git commit, so the history is the tree's changelog |
-| Agent | The Claude Agent SDK in Python, with tools to read the memo, query metrics, run analyses, and propose tree changes |
-| Evals | Score the drafted tree, the link kinds, and each driver link's level against ground truth, on both companies |
-| Views | A static React page with React Flow: a tree view (evidence strength per link, metrics with no data yet, a definition on hover) with an "as of" picker over the tree's dated updates, a metric view with a chart and business definition per node, a page per metric with its definitions, target, links' sources, initiatives, and questions, and an evidence panel that lists every link by how sure the company is, with its strongest source |
-| MCP server | Answer questions through the tree, pull a metric, and explain a link's evidence |
+| Metric layer | dbt-duckdb models and MetricFlow semantic models from the generator, and one MetricFlow metric per node from the agent |
+| Tree | The proposal log, plus research, questions, and runs as records written once. The build replays the log to produce the tree at any date |
+| Agent | The Claude Agent SDK in Python, with tools to read the memo, query metrics, run analyses, write research, and propose changes |
+| Evals | Score the drafted tree, its formulas, and each driver's level against ground truth, on both companies |
+| Views | A static React page with React Flow: a tree view (evidence strength per driver, metrics with no data yet, a definition on hover) with an "as of" picker over the tree's decision dates; a metric view with a chart and business definition per node; a page per metric with its definitions, targets, drivers and their research, initiatives, and questions; a page per driver with its research, planned research, initiatives, targets, and questions; a learning agenda of ranked questions with their answers and the research done and planned; an evidence panel that lists every driver by how sure the company is, with its strongest research; and a details panel the views share |
+| MCP server | Answer questions through the tree, pull a metric, and explain a driver's evidence |
 
 ## Not in the POC
 
-- Initiative planning or status sync (the tree only links out), comments, and data bug reports
-- Forecasting what a driver's target buys at the goal, since overlapping links make summed effects count twice
+- Initiative planning or status sync (the tree only links out), late flags on due dates, comments, and data bug reports
+- Forecasting what a driver's target buys at the goal, since overlapping drivers make summed effects count twice
 - An agenda export for the tree review, a form for adding questions, and roles
+- Editing or dropping a question, and restating a driver's sign
 - A Slack bot (the MCP server covers chat clients)
 - Warehouse connectors beyond DuckDB
 - Auth and multiple users
@@ -93,17 +182,19 @@ A control company shares the strategy memo, but its data has no trap: bug report
 ## Decisions
 
 - **Agent runtime:** the Claude Agent SDK in Python. Anyone with an API key runs the loop, and the agent design is visible in the code.
-- **Views:** a static React page with React Flow, built from the tree YAML and precomputed metric JSON, hosted on GitHub Pages.
-- **Link tests:** transparent methods first (correlation, partial correlation, lagged regression, and the planted A/B readout), so a reader can check each source. DoWhy comes later, for sources on the quasi-experiment rung.
+- **Views:** a static React page with React Flow, built from the replayed log and precomputed metric JSON, hosted on GitHub Pages.
+- **Driver tests:** transparent methods first (correlation, partial correlation, lagged regression, and the planted A/B readout), so a reader can check each piece of research. DoWhy comes later, for research on the quasi-experiment rung.
 - **Metric layer:** dbt-duckdb for models and MetricFlow (Apache-2.0 since v0.209.0) for semantic models and metrics. dbt Labs is aligning MetricFlow with the Open Semantic Interchange spec, so the definitions aren't tied to DuckDB. If its Python interface is awkward for the agent, boring-semantic-layer can be added as a query layer later.
+- **Data model:** the approved proposals are the only copy of the tree, and every reader replays them (see Data model).
+- **Vocabulary:** the evidence words follow the [ESSA evidence tiers](https://www.cde.ca.gov/re/es/evidence.asp) (ESEA section 8101(21)(A)). The learning agenda, priority questions, and planned research follow the learning agendas of the Foundations for Evidence-Based Policymaking Act of 2018, as [OMB memo M-19-23](https://www.whitehouse.gov/wp-content/uploads/2019/07/m-19-23.pdf) describes them.
 - **License:** Apache-2.0, matching dbt and MetricFlow.
 
 ## Milestones
 
 1. Spec approved.
-2. Mockups of the tree view, the metric view, and the metric page, at 1280 and 390 wide.
-3. The views on a fixture: a hand-written tree, questions, pending file, and metric JSON in the schemas the agent writes, served as the demo page. Alongside, a spike runs the agent on 7→6 for small versions of both companies, to test the trap early.
-4. The generator and warehouse, with planted effects, the control company, and ground truth.
+2. Mockups of the tree view, the metric view, the metric page, the driver page, and the learning agenda, at 1280 and 390 wide.
+3. The views on a fixture: a hand-written proposal log, research, questions, runs, and metric JSON in the schemas the agent writes, served as the demo page. Alongside, a spike runs the agent on 7→6 for small versions of both companies, to test the trap early.
+4. The generator, warehouse, and semantic models, with planted effects, the control company, and ground truth.
 5. Loop steps 1 to 3: draft, map, and hypothesize.
 6. Loop steps 4 and 5, with the evals. The views switch from the fixture to the agent's output.
 7. The MCP server.

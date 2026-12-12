@@ -153,7 +153,7 @@ A proposal is a set of changes with one decider. Code splits a run's changes by 
 - **What a target or initiative rests on:** the path from its node to the goal, flagged at its weakest driver.
 - **The agent's queue:** the order in The agent's queue, as a function the agent's tools call. The views show it as **Up next**, and the learning agenda follows it.
 - **Add-up check:** for each date where every node in a parent's formula has a target, the formula applied to the children's targets, compared with the parent's target.
-- **Question flags:** waiting on data when a node it's about has no metric, research planned when a research initiative answers it, up next when the queue reaches one of its drivers or nodes, and new research when research on its drivers was accepted after its answer. A question's evidence strength is the strongest research its answer cites. When an answer cites only research that describes a node, its strength is fact finding.
+- **Question flags:** waiting on data when a node it's about has no metric, research planned when a research initiative answers it, up next when the queue reaches one of its drivers or nodes, and new research when research accepted after its answer changes the level of a driver it's about. A question's evidence strength is the strongest research its answer cites. When an answer cites only research that describes a node, its strength is fact finding.
 - **Delivered:** a data initiative when its node gets a metric, and a research initiative when research that cites it is accepted. Any initiative can also close through the log.
 - **Pace, unusual moves, and the constraint chain:** the rules in Pace and unusual moves, at each data cut.
 - **Reconciliation:** for each formula, the month its nodes' metrics stop adding up, if they do. The views show it as "Adds up through July. Off by $0.2M a month since August."
@@ -176,7 +176,7 @@ A proposal is a set of changes with one decider. Code splits a run's changes by 
 
 ### As of
 
-- The picker steps through each date with an approved proposal, grouped by run and labeled with the run's data cut. Leadership reviews show as marked steps. Each run also gets a step when its data lands, before any decision in that run, so the views show unusual moves before the agent explains them.
+- The picker steps through each date with an approved proposal, grouped by run and labeled with the run's data cut. Leadership reviews show as marked steps. Each run after the first also gets a step when its data lands, before any decision in that run, so the views show unusual moves before the agent explains them.
 - At each step, the views show the tree as of that date, the charts with data through the latest run then, and the proposals still pending then. Pace, unusual moves, and the constraint chain come from the values the charts show at that step, so a move appears only from the run whose data holds it.
 
 ### Files
@@ -221,7 +221,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 | Tree | The proposal log, plus research, questions, and runs as records written once. The build replays the log to produce the tree at any date |
 | Agent | The Claude Agent SDK in Python, with tools to read the memo, query metrics, run analyses, write research, and propose changes |
 | Evals | Score the drafted tree, its formulas, each driver's level, the agent's explanation of each planted move, and the constraint chain against ground truth, on both companies |
-| Views | A static React page with React Flow: a tree view (evidence strength per driver, metrics with no data yet, each target's pace, unusual moves, the biggest gap, and a definition on hover) with an "as of" picker over the tree's decision dates; a metric view with a chart, with its pace line and unusual moves, and a business definition per node; a page per metric with its definitions, targets, drivers and their research, initiatives, and questions; a page per driver with its research, planned research, initiatives, targets, and questions; a learning agenda of ranked questions with their answers and the research done and planned; an evidence panel that lists every driver by how sure the company is, with its strongest research; and a details panel the views share |
+| Views | A static React page with React Flow: a tree view (evidence strength per driver, metrics with no data yet, each target's pace, unusual moves, the biggest gap, a definition on hover, and a search that focuses the tree on one metric and everything that drives it) with an "as of" picker over the tree's decision dates; a metric view with a chart, with its pace line and unusual moves, and a business definition per node; a page per metric with its definitions, targets, drivers and their research, initiatives, and questions; a page per driver with its research, planned research, initiatives, targets, and questions; a learning agenda of ranked questions with their answers and the research done and planned; an evidence panel that lists every driver by how sure the company is, with its strongest research; and a details panel the views share |
 | MCP server | Answer questions through the tree, pull a metric, and explain a driver's evidence |
 
 ## Not in the POC

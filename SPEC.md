@@ -221,7 +221,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 | Tree | The proposal log, plus research, questions, and runs as records written once. The build replays the log to produce the tree at any date |
 | Agent | The Claude Agent SDK in Python, with tools to read the memo, query metrics, run analyses, write research, and propose changes |
 | Evals | Score the drafted tree, its formulas, each driver's level, the agent's explanation of each planted move, and the constraint chain against ground truth, on both companies |
-| Views | A static React page with React Flow: a tree view (evidence strength per driver, metrics with no data yet, each target's pace, unusual moves, the biggest gap, a definition on hover, and a search that focuses the tree on one metric and everything that drives it) with an "as of" picker over the tree's decision dates; a metric view with a chart per node, with its pace line and unusual moves, its business definition on hover, a search, and a filter that hides metrics with no data; a page per metric with its definitions, targets, drivers and their research, initiatives, and questions; a page per driver with its research, planned research, initiatives, targets, and questions; a learning agenda of ranked questions with their answers and the research done and planned; an evidence panel that lists every driver by how sure the company is, with its strongest research; and a details panel the views share |
+| Views | A static React page with React Flow: a tree view (evidence strength per driver, metrics with no data yet, each target's pace, unusual moves, the biggest gap, a definition on hover, and a search that focuses the tree on one metric and everything that drives it) with an "as of" picker over the tree's decision dates; a metric view with a chart per node, with its pace line and unusual moves, its business definition on hover, a search, and a filter that hides metrics with no data; a page per metric with its definitions, targets, drivers and their research, initiatives, and questions; a page per driver with its research, planned research, initiatives, targets, and questions; a learning agenda of ranked questions with their answers and the research done and planned; a drivers view that lists every driver by how sure the company is, with its strongest research; and a details panel the views share |
 | MCP server | Answer questions through the tree, pull a metric, and explain a driver's evidence |
 
 ## Not in the POC
@@ -236,7 +236,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 - A Slack bot (the MCP server covers chat clients)
 - Warehouse connectors beyond DuckDB
 - Auth and multiple users
-- Dispatching data science agents to research questions
+- Dispatching data science agents to research questions, and a console where a data scientist starts runs, steers what the agent works on, and reviews its research
 
 ## Decisions
 
@@ -254,7 +254,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 ## Milestones
 
 1. Spec approved.
-2. Mockups of the tree view, the metric view, the metric page, the driver page, and the learning agenda, at 1280 and 390 wide.
+2. Mockups of the tree view, the metric view, the metric page, the drivers view, the driver page, and the learning agenda, at 1280 and 390 wide.
 3. The views on a fixture: a hand-written proposal log, research, questions, runs, and metric JSON in the schemas the agent writes, served as the demo page. Alongside, a spike runs the agent on 7→6 for small versions of both companies, to test the trap early.
 4. The generator, warehouse, and semantic models, with planted effects, the control company, and ground truth.
 5. Loop steps 1 to 3: draft, map, and hypothesize.

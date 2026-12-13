@@ -1,0 +1,14 @@
+id: R1
+method: Correlation
+how: Correlation of satisfaction with renewal, by account and quarter.
+author:
+  agent: true
+  run: 1
+date: '2025-07-02'
+sample: 412 accounts, 6 quarters
+held: []
+tests:
+- driver: 6→5
+  direction: for
+  effect: r = +0.46
+  finding: More satisfied accounts renew more.

@@ -1,0 +1,15 @@
+id: R24
+method: Correlation
+how: Correlation of usage with satisfaction, by account and quarter.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 412 accounts, 8 quarters
+held: []
+replaces: R9
+tests:
+- driver: 8→6
+  direction: for
+  effect: r = +0.52
+  finding: Heavier-use accounts are more satisfied.

@@ -1,0 +1,17 @@
+id: R15
+method: Randomized experiment
+how: A/B test, guided versus standard onboarding, intent to treat, usage at day 60.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 2,140 new accounts, May to August 2025
+held: []
+questions: [Q2]
+delivers: I7
+link: Guided onboarding readout
+tests:
+- driver: 9→8
+  direction: for
+  effect: +6.1 pts weekly usage at day 60 (95% CI +3.8 to +8.4)
+  finding: New accounts given guided onboarding used the product 6.1 pts more at day 60.

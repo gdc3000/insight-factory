@@ -1,0 +1,14 @@
+id: R2
+method: Regression with controls
+how: Lagged regression, one quarter, with account fixed effects.
+author:
+  agent: true
+  run: 1
+date: '2025-07-02'
+sample: 412 accounts, 6 quarters
+held: [each account’s own baseline]
+tests:
+- driver: 6→5
+  direction: for
+  effect: +2.3 pts renewal per satisfaction point (95% CI +1.6 to +3.0)
+  finding: Renewal rises 2.3 pts for each satisfaction point, a quarter later.

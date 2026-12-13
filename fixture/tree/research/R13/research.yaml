@@ -1,0 +1,15 @@
+id: R13
+method: Description
+how: Compared new ARR in the changes table with new subscriptions in the snapshot, by month.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: Months 1 to 24
+held: []
+questions: [Q6]
+describes:
+  node: 2
+  month: 2025-08
+  explanation: data
+  finding: From August on, the CRM sync wrote some new deals twice in the changes table, about $0.2M a month. The subscription snapshot ARR comes from has each deal once.

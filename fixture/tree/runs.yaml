@@ -1,0 +1,9 @@
+# Runs: when each run's data landed, the company date of the run, and its last month of data.
+- run: 1
+  landed: '2025-07-01'
+  date: '2025-07-02'
+  through: 2025-06
+- run: 2
+  landed: '2026-01-05'
+  date: '2026-01-06'
+  through: 2025-12

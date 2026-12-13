@@ -1,0 +1,17 @@
+id: R12
+method: Interviews
+how: Interviews with new accounts two months after signup.
+author:
+  person: M. Osei
+  team: Growth
+date: '2025-07-22'
+sample: 14 new accounts
+held: []
+questions: [Q2]
+delivers: I6
+link: Onboarding interviews
+tests:
+- driver: 9→8
+  direction: for
+  effect: 11 of 14 named templates they set up as the reason they came back
+  finding: Accounts that finished setup name the templates they built as the reason they came back.

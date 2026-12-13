@@ -1,0 +1,16 @@
+id: R11
+method: Correlation
+how: Correlation of onboarding with usage at day 60, by signup cohort.
+author:
+  agent: true
+  run: 1
+date: '2025-07-02'
+sample: 12,480 new accounts, 18 months
+held: []
+questions: [Q2]
+caveat: Accounts that finish onboarding may be the engaged ones already.
+tests:
+- driver: 9→8
+  direction: for
+  effect: r = +0.38
+  finding: Accounts that finish onboarding use the product more.

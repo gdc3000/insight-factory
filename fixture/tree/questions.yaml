@@ -1,0 +1,36 @@
+# Questions as asked. Rank and answers come through the proposal log.
+- id: Q1
+  text: Does cutting bug reports raise satisfaction?
+  asked_by: Product
+  date: '2025-07-01'
+  about: [7→6]
+- id: Q2
+  text: Will guided onboarding lift weekly usage?
+  asked_by: Growth
+  date: '2025-07-01'
+  about: [9→8]
+- id: Q3
+  text: Do success calls drive expansion?
+  asked_by: Customer success
+  date: '2025-07-01'
+  about: [10→3]
+- id: Q4
+  text: Why is qualified pipeline flat?
+  asked_by: Sales
+  date: '2025-07-01'
+  about: [11, 11→2]
+- id: Q5
+  text: Does usage drive renewal directly, or only through satisfaction?
+  asked_by: Customer success
+  date: '2025-07-15'
+  about: [8→5, 8→6, 6→5]
+- id: Q6
+  text: Why did new ARR jump in August 2025?
+  asked_by: data
+  date: '2026-01-05'
+  about: [2]
+- id: Q7
+  text: Why did the onboarding rate jump in September 2025?
+  asked_by: data
+  date: '2026-01-05'
+  about: [9]

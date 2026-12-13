@@ -1,0 +1,2 @@
+/* The tree canvas renders inside React Flow's viewport, which ignores pointer events. */
+.tree-layer button { pointer-events: all; }

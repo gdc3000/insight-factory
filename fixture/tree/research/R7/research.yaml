@@ -1,0 +1,15 @@
+id: R7
+method: Correlation
+how: Correlation of bug reports with satisfaction, by account and quarter.
+author:
+  agent: true
+  run: 1
+date: '2025-07-02'
+sample: 412 accounts, 6 quarters
+held: []
+questions: [Q1]
+tests:
+- driver: 7→6
+  direction: against
+  effect: r = +0.31, the opposite sign
+  finding: Accounts that file more bug reports are more satisfied, the opposite of the claim.

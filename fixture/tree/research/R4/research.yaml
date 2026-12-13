@@ -1,0 +1,14 @@
+id: R4
+method: Regression with controls
+how: Lagged regression, one quarter, with account fixed effects.
+author:
+  agent: true
+  run: 1
+date: '2025-07-02'
+sample: 412 accounts, 6 quarters
+held: [each account’s own baseline]
+tests:
+- driver: 8→3
+  direction: for
+  effect: +$1.9K expansion per account per 10 pts of usage (95% CI +$0.8K to +$3.0K)
+  finding: Each 10 pts of usage brings $1.9K more expansion per account.

@@ -1,0 +1,20 @@
+{
+ "name": "success_calls_per_account",
+ "type": "ratio",
+ "format": "dec2",
+ "unit": "per account a quarter",
+ "grain": "quarter",
+ "model": "fct_crm_activities",
+ "tables": "crm.activities",
+ "definition": "- name: success_calls_per_account\n  type: ratio\n  type_params:\n    numerator: success_calls\n    denominator: active_accounts",
+ "values": {
+  "2024-03": 2.71,
+  "2024-06": 2.76,
+  "2024-09": 2.84,
+  "2024-12": 2.9,
+  "2025-03": 2.98,
+  "2025-06": 3.07,
+  "2025-09": 3.12,
+  "2025-12": 3.18
+ }
+}

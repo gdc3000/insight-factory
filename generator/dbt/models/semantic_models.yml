@@ -1,0 +1,324 @@
+# The data team's semantic models. Metrics are not defined here: the goal tree's agent writes one
+# MetricFlow metric per node from these measures, under models/metrics/.
+
+semantic_models:
+  - name: accounts
+    description: One row per customer account, with its signup date, region, segment, and onboarding flow.
+    model: ref('dim_accounts')
+    entities:
+      - name: account
+        type: primary
+        expr: account_id
+    dimensions:
+      - name: created_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: region
+        type: categorical
+      - name: segment
+        description: smb, mid_market, or enterprise, set from seats at signup.
+        type: categorical
+      - name: acquisition_channel
+        description: self_serve or sales.
+        type: categorical
+      - name: onboarding_flow
+        description: standard or guided, for accounts that signed up from January 2024.
+        type: categorical
+
+  - name: arr_monthly
+    description: Each active account at each month end, from the billing snapshot. ARR comes from here.
+    model: ref('fct_arr_monthly')
+    defaults:
+      agg_time_dimension: month_end
+    entities:
+      - name: account_month
+        type: primary
+        expr: account_month_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: month_end
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: arr
+        description: Annual recurring revenue at month end, in USD.
+        agg: sum
+        non_additive_dimension:
+          name: month_end
+          window_choice: max
+      - name: billed_seats
+        description: Paid seats on the contract at month end.
+        agg: sum
+        non_additive_dimension:
+          name: month_end
+          window_choice: max
+      - name: active_accounts
+        description: Accounts with an active subscription at month end.
+        agg: count_distinct
+        expr: account_id
+        non_additive_dimension:
+          name: month_end
+          window_choice: max
+
+  - name: arr_changes
+    description: New deals, synced from the CRM when they close, and mid-term seat expansions.
+    model: ref('fct_arr_changes')
+    defaults:
+      agg_time_dimension: change_date
+    entities:
+      - name: arr_change
+        type: primary
+        expr: change_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: change_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: change_type
+        description: new or expansion.
+        type: categorical
+      - name: channel
+        description: For new deals, self_serve or sales.
+        type: categorical
+    measures:
+      - name: new_arr
+        description: ARR from new customers' first contracts, in USD.
+        agg: sum
+        expr: case when change_type = 'new' then arr_change else 0 end
+      - name: expansion_arr
+        description: ARR existing customers add through more seats mid-term, in USD.
+        agg: sum
+        expr: case when change_type = 'expansion' then arr_change else 0 end
+      - name: new_deals
+        description: New deals.
+        agg: sum
+        expr: case when change_type = 'new' then 1 else 0 end
+
+  - name: renewals
+    description: One row per annual contract renewal. A cancellation renews to zero; a downgrade renews lower.
+    model: ref('fct_renewals')
+    defaults:
+      agg_time_dimension: renewal_date
+    entities:
+      - name: renewal
+        type: primary
+        expr: renewal_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: renewal_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: outcome
+        description: renewed, downgraded, or cancelled.
+        type: categorical
+    measures:
+      - name: arr_up_for_renewal
+        description: ARR whose contract term ended, before the renewal, in USD.
+        agg: sum
+      - name: renewed_arr
+        description: ARR kept at renewal, before any expansion, in USD.
+        agg: sum
+      - name: churned_arr
+        description: ARR lost at renewal to cancellations and downgrades, in USD.
+        agg: sum
+      - name: renewals
+        description: Contracts up for renewal.
+        agg: count
+        expr: renewal_id
+      - name: cancellations
+        description: Contracts cancelled at renewal.
+        agg: sum
+        expr: case when outcome = 'cancelled' then 1 else 0 end
+
+  - name: seat_activity_weekly
+    description: Paid and active seats per account per week, weeks ending Sunday, from January 2024.
+    model: ref('fct_seat_activity_weekly')
+    defaults:
+      agg_time_dimension: week_ending
+    entities:
+      - name: account_week
+        type: primary
+        expr: account_week_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: week_ending
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: active_seats
+        description: Seats active in the week, summed over weeks.
+        agg: sum
+      - name: paid_seats
+        description: Paid seats in the week, summed over weeks.
+        agg: sum
+
+  - name: support_tickets
+    description: Support tickets, from January 2024.
+    model: ref('fct_support_tickets')
+    defaults:
+      agg_time_dimension: created_at
+    entities:
+      - name: ticket
+        type: primary
+        expr: ticket_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: created_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: ticket_type
+        description: bug, question, or feature_request.
+        type: categorical
+    measures:
+      - name: bug_reports
+        description: Tickets reporting a bug.
+        agg: sum
+        expr: case when ticket_type = 'bug' then 1 else 0 end
+      - name: tickets
+        description: All support tickets.
+        agg: count
+        expr: ticket_id
+
+  - name: survey_responses
+    description: Answers to "How satisfied are you with the product?" on a 1 to 5 scale, from the quarterly in-app survey, from January 2024.
+    model: ref('fct_survey_responses')
+    defaults:
+      agg_time_dimension: responded_at
+    entities:
+      - name: survey_response
+        type: primary
+        expr: response_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: responded_at
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: satisfaction_points
+        description: Sum of the 1 to 5 answers.
+        agg: sum
+        expr: answer
+      - name: satisfaction_responses
+        description: Number of answers.
+        agg: count
+        expr: response_id
+
+  - name: crm_activities
+    description: Customer success activities from the CRM, from January 2024.
+    model: ref('fct_crm_activities')
+    defaults:
+      agg_time_dimension: occurred_at
+    entities:
+      - name: activity
+        type: primary
+        expr: activity_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: occurred_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: activity_type
+        type: categorical
+    measures:
+      - name: success_calls
+        description: Customer success calls.
+        agg: sum
+        expr: case when activity_type = 'success_call' then 1 else 0 end
+
+  - name: signups
+    description: New accounts' signups, from January 2024.
+    model: ref('fct_signups')
+    defaults:
+      agg_time_dimension: signed_up_at
+    entities:
+      - name: signup
+        type: primary
+        expr: signup_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: signed_up_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: onboarding_flow
+        description: standard or guided.
+        type: categorical
+    measures:
+      - name: signups
+        description: New accounts that signed up.
+        agg: count
+        expr: signup_id
+
+  - name: onboarding_completions
+    description: New accounts finishing the onboarding checklist.
+    model: ref('fct_onboarding_completions')
+    defaults:
+      agg_time_dimension: completed_at
+    entities:
+      - name: onboarding_completion
+        type: primary
+        expr: completion_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: completed_at
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: checklist_done
+        description: Accounts that finished the onboarding checklist.
+        agg: count
+        expr: completion_id
+
+  - name: experiment_assignments
+    description: Accounts assigned to a product experiment, with their variant.
+    model: ref('fct_experiment_assignments')
+    defaults:
+      agg_time_dimension: assigned_at
+    entities:
+      - name: experiment_assignment
+        type: primary
+        expr: assignment_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: assigned_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: experiment
+        type: categorical
+      - name: variant
+        type: categorical
+    measures:
+      - name: assigned_accounts
+        description: Accounts assigned.
+        agg: count
+        expr: assignment_id

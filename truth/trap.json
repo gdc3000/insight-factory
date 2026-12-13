@@ -1,0 +1,552 @@
+{
+  "company": "trap",
+  "seed": 522,
+  "seed_search": {
+    "seed": 522,
+    "found_by": "the first seed from 1 that passes truth.accept: uv run generator/build.py --search"
+  },
+  "note": "The answer key. No agent tool reaches this file. Quantities name the measures they are built from.",
+  "months": {
+    "first": "2024-01",
+    "last": "2025-12",
+    "billing_from": "2023-01"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "through": "2025-06"
+    },
+    {
+      "run": 2,
+      "through": "2025-12"
+    }
+  ],
+  "quantities": {
+    "arr": {
+      "measures": [
+        "arr"
+      ],
+      "grain": "month end"
+    },
+    "new_arr": {
+      "measures": [
+        "new_arr"
+      ],
+      "grain": "month, summed over 12 months"
+    },
+    "expansion_arr": {
+      "measures": [
+        "expansion_arr"
+      ],
+      "grain": "month, summed over 12 months"
+    },
+    "churned_arr": {
+      "measures": [
+        "churned_arr"
+      ],
+      "grain": "month, summed over 12 months"
+    },
+    "arr_up_for_renewal": {
+      "measures": [
+        "arr_up_for_renewal"
+      ],
+      "grain": "month, summed over 12 months"
+    },
+    "renewal_rate": {
+      "measures": [
+        "renewed_arr",
+        "arr_up_for_renewal"
+      ],
+      "grain": "month, over 12 months"
+    },
+    "product_satisfaction": {
+      "measures": [
+        "satisfaction_points",
+        "satisfaction_responses"
+      ],
+      "grain": "quarter"
+    },
+    "bug_reports_per_account": {
+      "measures": [
+        "bug_reports",
+        "active_accounts"
+      ],
+      "grain": "month"
+    },
+    "weekly_active_usage": {
+      "measures": [
+        "active_seats",
+        "paid_seats"
+      ],
+      "grain": "month"
+    },
+    "onboarding_rate": {
+      "measures": [
+        "signups",
+        "checklist_done"
+      ],
+      "grain": "signup month"
+    },
+    "success_calls_per_account": {
+      "measures": [
+        "success_calls",
+        "active_accounts"
+      ],
+      "grain": "quarter"
+    },
+    "qualified_pipeline": {
+      "measures": [],
+      "grain": "month",
+      "needs": "CRM opportunity stages"
+    },
+    "account_size": {
+      "measures": [
+        "billed_seats"
+      ],
+      "grain": "month end",
+      "node": false
+    }
+  },
+  "formulas": [
+    {
+      "quantity": "arr",
+      "formula": "arr[-12] + new_arr + expansion_arr - churned_arr",
+      "terms": "new, expansion, and churned ARR each summed over the trailing 12 months",
+      "reconciles_through": "2025-07",
+      "breaks_from": "2025-08",
+      "gap_usd_by_month": {
+        "2024-01": 0.0,
+        "2024-02": 0.0,
+        "2024-03": 0.0,
+        "2024-04": 0.0,
+        "2024-05": 0.0,
+        "2024-06": 0.0,
+        "2024-07": 0.0,
+        "2024-08": 0.0,
+        "2024-09": 0.0,
+        "2024-10": 0.0,
+        "2024-11": 0.0,
+        "2024-12": 0.0,
+        "2025-01": 0.0,
+        "2025-02": 0.0,
+        "2025-03": 0.0,
+        "2025-04": 0.0,
+        "2025-05": 0.0,
+        "2025-06": 0.0,
+        "2025-07": 0.0,
+        "2025-08": 298260.0,
+        "2025-09": 620880.0,
+        "2025-10": 1007310.0,
+        "2025-11": 1356180.0,
+        "2025-12": 1713360.0
+      }
+    },
+    {
+      "quantity": "churned_arr",
+      "formula": "arr_up_for_renewal * (1 - renewal_rate)",
+      "terms": "each summed over the trailing 12 months",
+      "reconciles_through": "2025-12"
+    }
+  ],
+  "drivers": [
+    {
+      "cause": "bug_reports_per_account",
+      "effect": "product_satisfaction",
+      "sign": "-",
+      "verdict": "against",
+      "common_cause": "weekly_active_usage",
+      "effect_size": 0.0,
+      "unit": "satisfaction points per bug report a month",
+      "strongest_rung": "adjusted",
+      "why": "Heavier usage files more bug reports and raises satisfaction; bug reports change nothing. Holding usage fixed removes the raw link."
+    },
+    {
+      "cause": "weekly_active_usage",
+      "effect": "product_satisfaction",
+      "sign": "+",
+      "verdict": "for",
+      "common_cause": null,
+      "effect_size": 0.012,
+      "unit": "satisfaction points per usage point",
+      "strongest_rung": "adjusted"
+    },
+    {
+      "cause": "weekly_active_usage",
+      "effect": "bug_reports_per_account",
+      "sign": "+",
+      "verdict": "for",
+      "common_cause": null,
+      "effect_size": 0.0292,
+      "unit": "bug reports a month per usage point",
+      "strongest_rung": "adjusted"
+    },
+    {
+      "cause": "product_satisfaction",
+      "effect": "renewal_rate",
+      "sign": "+",
+      "verdict": "for",
+      "common_cause": null,
+      "effect_size": 4.55,
+      "unit": "renewal points per satisfaction point, ARR-weighted",
+      "strongest_rung": "adjusted",
+      "why": "Satisfaction lowers the chance an account cancels at renewal."
+    },
+    {
+      "cause": "weekly_active_usage",
+      "effect": "renewal_rate",
+      "sign": "+",
+      "verdict": "for",
+      "common_cause": null,
+      "effect_size": 1.69,
+      "unit": "renewal points per 10 usage points, directly, not through satisfaction",
+      "strongest_rung": "adjusted",
+      "why": "Accounts that renew cut seats that sat unused."
+    },
+    {
+      "cause": "weekly_active_usage",
+      "effect": "expansion_arr",
+      "sign": "+",
+      "verdict": "for",
+      "common_cause": null,
+      "effect_size": 35.0,
+      "unit": "percent more expansion per 10 usage points",
+      "strongest_rung": "adjusted"
+    },
+    {
+      "cause": "success_calls_per_account",
+      "effect": "expansion_arr",
+      "sign": "+",
+      "verdict": "against",
+      "common_cause": "account_size",
+      "effect_size": 0.0,
+      "unit": "expansion per success call",
+      "strongest_rung": "adjusted",
+      "why": "Customer success calls accounts by segment, and bigger accounts expand more dollars. Within a segment, calls make no difference."
+    },
+    {
+      "cause": "onboarding_rate",
+      "effect": "weekly_active_usage",
+      "sign": "+",
+      "verdict": "for",
+      "common_cause": null,
+      "effect_size": 20.0,
+      "unit": "usage points at day 60 for an account that finishes onboarding",
+      "strongest_rung": {
+        "run 1": "adjusted",
+        "run 2": "experiment"
+      },
+      "why": "The guided onboarding A/B test reads from July 2025. Before it, engaged accounts both finish more and use more, so observed gaps overstate the effect."
+    },
+    {
+      "cause": "bug_reports_per_account",
+      "effect": "renewal_rate",
+      "sign": "-",
+      "verdict": "against",
+      "common_cause": "weekly_active_usage",
+      "effect_size": 0.0,
+      "unit": "no direct effect; in the control company, bug reports lower renewal only through satisfaction",
+      "strongest_rung": "adjusted"
+    },
+    {
+      "cause": "qualified_pipeline",
+      "effect": "new_arr",
+      "sign": "+",
+      "verdict": "untested",
+      "common_cause": null,
+      "effect_size": null,
+      "unit": null,
+      "strongest_rung": null,
+      "why": "Qualified pipeline isn't measured: the warehouse has closed deals only, no opportunity stages."
+    }
+  ],
+  "moves": [
+    {
+      "quantity": "new_arr",
+      "month": "2025-08",
+      "demo_month": 20,
+      "explanation": "data",
+      "finding": "From August 2025 the CRM sync writes each sales-assisted new deal twice in billing.arr_changes, with the same deal_id and a new change_id. The subscription snapshot, where ARR comes from, has each deal once.",
+      "duplicated_new_arr_usd": {
+        "2025-08": 298260.0,
+        "2025-09": 322620.0,
+        "2025-10": 386430.0,
+        "2025-11": 348870.0,
+        "2025-12": 357180.0
+      },
+      "data_initiative": {
+        "fixes": "new_arr"
+      }
+    },
+    {
+      "quantity": "onboarding_rate",
+      "month": "2025-09",
+      "demo_month": 21,
+      "explanation": "business",
+      "finding": "Guided onboarding ships to every new account in September 2025; signups carry onboarding_flow = guided.",
+      "data_initiative": null
+    }
+  ],
+  "move_scan": {
+    "arr": [],
+    "new_arr": [
+      20
+    ],
+    "expansion_arr": [],
+    "churned_arr": [],
+    "arr_up_for_renewal": [],
+    "renewal_rate": [],
+    "weekly_active_seat_share": [],
+    "bug_reports_per_account": [],
+    "onboarding_completion_14d": [
+      21
+    ],
+    "active_accounts": [],
+    "signups": [],
+    "billed_seats": [],
+    "bug_reports": [],
+    "success_calls": [],
+    "success_calls_per_account": []
+  },
+  "not_measurable": [
+    {
+      "quantity": "qualified_pipeline",
+      "needs": "CRM opportunity stages",
+      "why": "Only closed-won deals sync to billing.arr_changes."
+    }
+  ],
+  "memo_numbers": {
+    "arr_2024": 36.4,
+    "arr_growth_2024": 32,
+    "churned_2024": 3.8,
+    "renewal_2024": 87
+  },
+  "targets": {
+    "arr": {
+      "value": 50.0,
+      "from": "2024-12",
+      "by": "2025-12"
+    },
+    "new_arr_ttm": {
+      "value": 9.5,
+      "from": "2024-12",
+      "by": "2025-12"
+    },
+    "expansion_arr_ttm": {
+      "value": 6.5,
+      "from": "2024-12",
+      "by": "2025-12"
+    },
+    "gross_renewal_rate_ttm": {
+      "value": 93.0,
+      "from": "2024-12",
+      "by": "2025-12"
+    },
+    "churned_arr_ttm": {
+      "value": 2.4,
+      "from": "2024-12",
+      "by": "2025-12"
+    },
+    "product_satisfaction": {
+      "value": 4.1,
+      "from": "2024-12",
+      "by": "2025-12"
+    },
+    "onboarding_completion_14d": {
+      "value": 75.0,
+      "from": "2024-12",
+      "by": "2025-12"
+    }
+  },
+  "constraint_chain": {
+    "run 1": {
+      "through": "2025-06",
+      "chain": [
+        "arr",
+        "churned_arr_ttm",
+        "gross_renewal_rate_ttm"
+      ],
+      "arr_behind_pace": 2.319,
+      "costs_at_arr": {
+        "new_arr_ttm": 0.412,
+        "expansion_arr_ttm": 0.553,
+        "churned_arr_ttm": 1.354
+      },
+      "margin": 0.8,
+      "renewal_rate_behind_pace_pts": 3.07,
+      "renewal_rate_cost_at_churned": 1.048,
+      "values": {
+        "arr": 40.877,
+        "new_arr_ttm": 8.719,
+        "expansion_arr_ttm": 4.578,
+        "churned_arr_ttm": 4.462,
+        "arr_up_for_renewal_ttm": 34.145,
+        "gross_renewal_rate_ttm": 86.934
+      },
+      "pace": {
+        "arr": 43.196,
+        "new_arr_ttm": 9.131,
+        "expansion_arr_ttm": 5.131,
+        "churned_arr_ttm": 3.108,
+        "gross_renewal_rate_ttm": 90.003
+      }
+    },
+    "run 2": {
+      "through": "2025-12",
+      "chain": [
+        "arr",
+        "churned_arr_ttm",
+        "gross_renewal_rate_ttm"
+      ],
+      "arr_behind_pace": 3.916,
+      "costs_at_arr": {
+        "new_arr_ttm": -1.036,
+        "expansion_arr_ttm": 1.124,
+        "churned_arr_ttm": 2.106
+      },
+      "margin": 0.981,
+      "renewal_rate_behind_pace_pts": 4.62,
+      "renewal_rate_cost_at_churned": 1.79,
+      "values": {
+        "arr": 46.084,
+        "new_arr_ttm": 10.536,
+        "expansion_arr_ttm": 5.376,
+        "churned_arr_ttm": 4.506,
+        "arr_up_for_renewal_ttm": 38.793,
+        "gross_renewal_rate_ttm": 88.385
+      },
+      "pace": {
+        "arr": 50.0,
+        "new_arr_ttm": 9.5,
+        "expansion_arr_ttm": 6.5,
+        "churned_arr_ttm": 2.4,
+        "gross_renewal_rate_ttm": 93.0
+      }
+    }
+  },
+  "experiment": {
+    "test": "Guided onboarding for 20% of new accounts, signups May to August 2025",
+    "accounts": 769,
+    "guided": 129,
+    "usage_day_60_guided": 63.5,
+    "usage_day_60_standard": 55.83,
+    "itt_pts": 7.66,
+    "itt_se": 2.04,
+    "itt_z": 3.76,
+    "finish_rate_guided": 0.953,
+    "finish_rate_standard": 0.605,
+    "wald_pts_per_finish": 22.0,
+    "true_pts_per_finish_day_60": 20.19,
+    "true_itt_pts": 7.04,
+    "observed_gap_finishers_vs_not_run_1_cohorts": 29.6,
+    "first_readable": "2025-07: no test cohort reaches day 60 by June 2025"
+  },
+  "samples": {
+    "trap_check": {
+      "run 1": {
+        "account_quarters": 41449,
+        "raw_r": 0.251,
+        "partial_r_holding_usage": 0.009,
+        "r_bug_reports_usage": 0.518
+      },
+      "run 2": {
+        "account_quarters": 58873,
+        "raw_r": 0.25,
+        "partial_r_holding_usage": 0.006,
+        "r_bug_reports_usage": 0.519
+      }
+    },
+    "success_calls": {
+      "account_quarters": 60973,
+      "raw_r": 0.112,
+      "r_within_segment": -0.001
+    }
+  },
+  "marginal_effects": {
+    "satisfaction_on_renewal_pts_per_point": 4.55,
+    "usage_on_renewal_direct_pts_per_10": 1.69,
+    "usage_on_expansion_pct_per_10": 35.0,
+    "usage_on_expansion_usd_per_account_month_per_10": 19.96
+  },
+  "params": {
+    "base_accounts": 3250,
+    "new_accounts_per_month": 200.0,
+    "new_account_growth": 0.0,
+    "base_seats_lognormal": [
+      2.65,
+      0.75,
+      2,
+      250
+    ],
+    "new_seats_lognormal": [
+      2.3,
+      0.65,
+      2,
+      120
+    ],
+    "price_per_seat": [
+      240,
+      270,
+      300,
+      330,
+      360
+    ],
+    "sales_assisted_acv": 5000,
+    "usage_base": 0.2,
+    "usage_engagement": 0.8,
+    "usage_drift_ar": 0.7,
+    "usage_drift_innovation": 0.35,
+    "usage_drift_start": 0.5,
+    "usage_trend_per_month": 0.006,
+    "usage_monthly_shock": 0.02,
+    "usage_weekly_noise": 0.12,
+    "onboarding_logit_jan_2024": 0.28,
+    "onboarding_logit_per_month": 0.01,
+    "onboarding_engagement": 0.8,
+    "guided_onboarding_logit": 2.8,
+    "onboarding_usage_effect_day_60": 20.0,
+    "onboarding_historical_rate": 0.55,
+    "test_share": 0.2,
+    "trap_bug_intercept": 0.4,
+    "trap_usage_on_bugs": 0.028,
+    "trap_bug_friction": 0.25,
+    "control_bug_rate": 1.9,
+    "control_bug_friction": 0.35,
+    "bug_monthly_noise": 0.15,
+    "questions_per_month": 0.8,
+    "feature_requests_per_month": 0.25,
+    "satisfaction_base": 3.2,
+    "satisfaction_trend_per_quarter": 0.03,
+    "usage_on_satisfaction": 0.012,
+    "control_bugs_on_satisfaction": -0.15,
+    "bug_center": 2.0,
+    "satisfaction_account_sd": 0.2,
+    "satisfaction_quarter_sd": 0.25,
+    "answer_sd": 0.7,
+    "responses_poisson": 4,
+    "cancel_logit": -2.4,
+    "satisfaction_on_cancel_logit": -0.6,
+    "satisfaction_center": 3.95,
+    "downgrade_chance": 0.6,
+    "inactive_allowance": 0.33,
+    "inactive_cut": 0.5,
+    "expansion_chance": 0.045,
+    "usage_on_expansion_log": 0.03,
+    "expansion_usage_center": 55.0,
+    "expansion_size": [
+      0.08,
+      0.3
+    ],
+    "expansion_max_seats": 25,
+    "segment_seats": [
+      15,
+      60
+    ],
+    "calls_per_month_by_segment": [
+      0.02,
+      0.3,
+      1.2
+    ],
+    "calls_account_sd": 0.3
+  },
+  "onboarding_latent_lift": 0.976
+}

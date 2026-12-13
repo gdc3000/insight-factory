@@ -1,0 +1,7 @@
+insight_factory:
+  target: warehouse
+  outputs:
+    warehouse:
+      type: duckdb
+      path: "{{ env_var('IF_WAREHOUSE') }}"
+      threads: 4

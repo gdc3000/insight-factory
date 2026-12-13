@@ -6,6 +6,8 @@ license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
     "claude-agent-sdk",
+    "dbt-duckdb>=1.11.1",
+    "dbt-metricflow[duckdb]>=0.16.0",
     "duckdb",
     "numpy",
     "pyyaml",

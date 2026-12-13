@@ -1,0 +1,64 @@
+# The fixture's metric definitions (fixture/metrics/*.json), in this MetricFlow version's syntax, plus the
+# simple metrics their ratios name. The build copies this file into a check copy of each company's dbt
+# project and queries every metric, to prove each one builds from a measure in the semantic models.
+# It is never in the copy the agent reaches.
+
+metrics:
+  - {name: arr, label: ARR, type: simple, type_params: {measure: arr}}
+  - name: new_arr_ttm
+    label: New ARR
+    type: cumulative
+    type_params: {measure: new_arr, cumulative_type_params: {window: 12 months, period_agg: last}}
+  - name: expansion_arr_ttm
+    label: Expansion ARR
+    type: cumulative
+    type_params: {measure: expansion_arr, cumulative_type_params: {window: 12 months, period_agg: last}}
+  - name: churned_arr_ttm
+    label: Churned ARR
+    type: cumulative
+    type_params: {measure: churned_arr, cumulative_type_params: {window: 12 months, period_agg: last}}
+  - name: arr_up_for_renewal_ttm
+    label: ARR up for renewal
+    type: cumulative
+    type_params: {measure: arr_up_for_renewal, cumulative_type_params: {window: 12 months, period_agg: last}}
+  - name: renewed_arr_ttm
+    label: Renewed ARR
+    type: cumulative
+    type_params: {measure: renewed_arr, cumulative_type_params: {window: 12 months, period_agg: last}}
+  - name: gross_renewal_rate_ttm
+    label: Renewal rate
+    type: ratio
+    type_params: {numerator: renewed_arr_ttm, denominator: arr_up_for_renewal_ttm}
+  - {name: bug_reports, label: Bug reports, type: simple, type_params: {measure: bug_reports}}
+  - {name: active_accounts, label: Active accounts, type: simple, type_params: {measure: active_accounts}}
+  - name: bug_reports_per_account
+    label: Bug reports per account
+    type: ratio
+    type_params: {numerator: bug_reports, denominator: active_accounts}
+  - {name: satisfaction_points, label: Satisfaction points, type: simple, type_params: {measure: satisfaction_points}}
+  - {name: satisfaction_responses, label: Satisfaction responses, type: simple, type_params: {measure: satisfaction_responses}}
+  - name: product_satisfaction
+    label: Product satisfaction
+    type: ratio
+    type_params: {numerator: satisfaction_points, denominator: satisfaction_responses}
+  - {name: success_calls, label: Success calls, type: simple, type_params: {measure: success_calls}}
+  - name: success_calls_per_account
+    label: Success calls per account
+    type: ratio
+    type_params: {numerator: success_calls, denominator: active_accounts}
+  - {name: active_seats, label: Active seats, type: simple, type_params: {measure: active_seats}}
+  - {name: paid_seats, label: Paid seats, type: simple, type_params: {measure: paid_seats}}
+  - name: weekly_active_seat_share
+    label: Weekly active usage
+    type: ratio
+    type_params: {numerator: active_seats, denominator: paid_seats}
+  - name: onboarding_completion_14d
+    label: Onboarding rate
+    type: conversion
+    type_params:
+      conversion_type_params:
+        entity: account
+        calculation: conversion_rate
+        base_measure: {name: signups}
+        conversion_measure: {name: checklist_done}
+        window: 14 days

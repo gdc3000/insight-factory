@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: metricflow_time_spine
+    description: One row per day, for MetricFlow.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+  - name: dim_accounts
+    description: One row per customer account.
+  - name: fct_arr_monthly
+    description: Each active account at each month end, from the billing snapshot.
+  - name: fct_arr_changes
+    description: New deals and seat expansions, from the billing ARR changes table.
+  - name: fct_renewals
+    description: One row per contract renewal, with ARR up for renewal, kept, and lost.
+  - name: fct_seat_activity_weekly
+    description: Paid and active seats per account per week.
+  - name: fct_support_tickets
+    description: Support tickets.
+  - name: fct_survey_responses
+    description: Answers to the quarterly in-app satisfaction survey.
+  - name: fct_crm_activities
+    description: Customer success activities.
+  - name: fct_signups
+    description: New account signups.
+  - name: fct_onboarding_completions
+    description: Onboarding checklist completions.
+  - name: fct_experiment_assignments
+    description: Experiment assignments.

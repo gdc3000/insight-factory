@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: billing
+    description: The billing system. Subscriptions are a month-end snapshot; ARR changes and renewals are event logs.
+    tables:
+      - name: subscriptions
+        description: One row per active account at each month end, with its seats, price, and ARR.
+      - name: arr_changes
+        description: New deals, synced from the CRM when they close, and seat expansions from billing.
+      - name: renewals
+        description: One row per contract renewal, with ARR before and after. Cancellations renew to zero.
+  - name: crm
+    tables:
+      - name: accounts
+        description: One row per customer account.
+      - name: activities
+        description: Customer success activity log.
+  - name: product
+    description: Product analytics, from January 2024.
+    tables:
+      - name: events
+        description: Signup and onboarding checklist events.
+      - name: seat_activity_weekly
+        description: Paid and active seats per account per week, weeks ending Sunday.
+      - name: experiment_assignments
+        description: Accounts assigned to product experiments, and their variant.
+  - name: support
+    tables:
+      - name: tickets
+        description: Support tickets, from January 2024.
+  - name: survey
+    tables:
+      - name: responses
+        description: Answers to the quarterly in-app survey, from January 2024.

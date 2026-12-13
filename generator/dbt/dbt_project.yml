@@ -1,0 +1,14 @@
+# The data team's dbt project. The generator copies it into each company's folder and builds it on each
+# data cut. The agent adds its metric files under models/metrics/ in the company's copy.
+name: insight_factory
+version: 1.0.0
+config-version: 2
+profile: insight_factory
+
+model-paths: ["models"]
+target-path: target
+clean-targets: ["target", "logs"]
+
+models:
+  insight_factory:
+    +materialized: table

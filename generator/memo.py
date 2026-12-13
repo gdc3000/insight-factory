@@ -1,7 +1,13 @@
 """The strategy memo both companies share: the spike's memo, extended with the 2025 targets, pipeline,
-success calls, and the guided onboarding test. It states the company's beliefs, right or wrong."""
+success calls, and the guided onboarding test. It states the company's beliefs, right or wrong.
 
-TEMPLATE = """# Strategy memo, 2025
+Both companies are Crewbook, a fictional maker of scheduling and job tracking software for trade
+contractors."""
+
+TEMPLATE = """# Crewbook strategy memo, 2025
+
+Crewbook sells scheduling and job tracking software to trade contractors: the HVAC, plumbing, and
+electrical firms that run crews of technicians. Customers pay per seat on annual contracts.
 
 ARR closed 2024 at ${arr_2024:.1f}M, up {arr_growth_2024}% on the year. This year's goal is $50M ARR by
 December 2025.

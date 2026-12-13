@@ -15,7 +15,7 @@ Tools exist that draft a metric tree (Mixpanel's AI metric trees) and agents exi
 
 ## Constraints
 
-- Fictional company, fictional data.
+- Fictional company, fictional data. The company is Crewbook, which sells scheduling and job tracking software to trade contractors.
 - Each component is the simplest version that proves the loop.
 - One command runs it locally. The demo page is static, so GitHub Pages hosts it.
 - Metric definitions follow an open standard, so the same definitions run on any warehouse the standard supports.

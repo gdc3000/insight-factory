@@ -170,7 +170,7 @@ A proposal is a set of changes with one decider. Code splits a run's changes by 
 ### Metric layer and ground truth
 
 - The generator ships the data team's layer: the warehouse, dbt models, and semantic models. The agent writes one MetricFlow metric per node from them, and a node with no measure to build from isn't measured.
-- A target's value follows its metric's grain. If a metric with a target swings month to month, define it as a trailing metric.
+- A target's value follows its metric's grain, and a metric's window matches how the memo states the number: a figure for a year, such as last year's renewal rate, is a trailing 12 months, while a figure for a month, a signup cohort, or a quarter keeps that grain. Nodes joined by a formula share a window, so the formula reconciles.
 - Approving a change to a node's metric writes the metric file. The build replays the log and fails if a file differs.
 - Metric values use the current definition, so a definition change restates history, and the charts mark the date of the change.
 - Ground truth is keyed by the generator's measure names, since the agent assigns node numbers. The evals reach it through each node's metric.

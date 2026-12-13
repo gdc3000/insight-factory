@@ -1,0 +1,228 @@
+# Run 1's proposals, all pending, in the proposal log's schema. Nothing here is decided yet.
+- id: P1
+  origin: run 1
+  title: 'Adopt the 2025 goal tree: $50M ARR and the measures behind it'
+  summary: Sets ARR as the goal with a $50M December 2025 target, adding up exactly from new, expansion, and churned
+    ARR (each with the memo's plan), and adds the retention, product, and sales measures beneath them.
+  proposed: '2025-07-02'
+  status: pending
+  decider: Leadership
+  changes:
+  - add_node:
+      node: 1
+      name: ARR
+      goal: true
+      definition: Annual recurring revenue across all active customer contracts at month end, from the billing snapshot.
+      owner: Executive team
+      grain: Month end
+      better: up
+      metric: arr
+      formula: '{1}[-12] + {2} + {3} - {4}'
+  - add_node:
+      node: 2
+      name: New ARR
+      definition: ARR from new customers' first contracts signed over the trailing 12 months.
+      owner: Sales
+      grain: Month
+      better: up
+      metric: new_arr_ttm
+  - add_node:
+      node: 3
+      name: Expansion ARR
+      definition: ARR existing customers added through more seats mid-term over the trailing 12 months.
+      owner: Customer Success
+      grain: Month
+      better: up
+      metric: expansion_arr_ttm
+  - add_node:
+      node: 4
+      name: Churned ARR
+      definition: ARR lost at renewal to cancellations and downgrades over the trailing 12 months.
+      owner: Customer Success
+      grain: Month
+      better: down
+      metric: churned_arr_ttm
+      formula: arr_up_for_renewal_ttm * (1 - {5}%)
+  - add_node:
+      node: 5
+      name: Gross renewal rate
+      definition: The share of ARR up for renewal over the trailing 12 months that renewed, before any expansion.
+      owner: Customer Success
+      grain: Month
+      better: up
+      metric: gross_renewal_rate_ttm
+  - add_node:
+      node: 6
+      name: Product satisfaction
+      definition: The average 1-to-5 answer to the quarterly in-app survey question on product satisfaction.
+      owner: Product
+      grain: Quarter
+      better: up
+      metric: product_satisfaction
+  - add_node:
+      node: 7
+      name: Weekly active seat rate
+      definition: The share of paid seats active in a week, across the weeks ending in the month.
+      owner: Product
+      grain: Month
+      better: up
+      metric: weekly_active_seat_rate
+  - add_node:
+      node: 8
+      name: Bug reports per account
+      definition: Bug-report support tickets filed in the month per active account at month end.
+      owner: Engineering
+      grain: Month
+      better: down
+      metric: bug_reports_per_account
+  - add_node:
+      node: 9
+      name: Onboarding completion within 14 days
+      definition: The share of new accounts signing up in the month that finish the onboarding checklist within
+        14 days of signup.
+      owner: Growth
+      grain: Signup month
+      better: up
+      metric: onboarding_completion_14d
+  - add_node:
+      node: 10
+      name: Qualified pipeline
+      definition: The ARR value of sales opportunities that reached the qualified stage in the month.
+      owner: Sales Ops
+      grain: Month
+      better: up
+      needs: CRM opportunities with cleaned-up stages and stage-change dates, synced to the warehouse; today only
+        closed deals reach billing.
+  - add_node:
+      node: 11
+      name: Customer success calls per account
+      definition: Customer success calls logged in the CRM in the month per active account at month end.
+      owner: Customer Success
+      grain: Month
+      better: up
+      metric: success_calls_per_account
+  - set_target:
+      node: 1
+      value: 50
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - set_target:
+      node: 2
+      value: 9.5
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - set_target:
+      node: 3
+      value: 6.5
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - set_target:
+      node: 4
+      value: 2.4
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+- id: P2
+  origin: run 1
+  title: 'Customer Success: renewal and satisfaction targets and expansion drivers'
+  summary: Targets a 93% gross renewal rate and a 4.1 satisfaction score in Q4 2025, and states that satisfaction
+    lifts renewals while usage and success calls lift expansion.
+  proposed: '2025-07-02'
+  status: pending
+  decider: Customer Success
+  changes:
+  - set_target:
+      node: 5
+      value: 93
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - set_target:
+      node: 6
+      value: 4.1
+      from: 2024-10
+      by: 2025-10
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - add_driver:
+      driver: 6→5
+      statement: Accounts more satisfied with the product renew more of their ARR, raising the gross renewal rate.
+      sign: +
+  - add_driver:
+      driver: 7→3
+      statement: As more of an account's team uses the product weekly, the account adds seats, raising expansion
+        ARR.
+      sign: +
+  - add_driver:
+      driver: 11→3
+      statement: Accounts that customer success calls more often add more seats, raising expansion ARR.
+      sign: +
+- id: P3
+  origin: run 1
+  title: 'Product: cut bugs 30% and get 75% of new accounts onboarded in 14 days'
+  summary: Targets 1.4 bug reports per account and 75% onboarding completion by December 2025, and states how bugs,
+    usage, and onboarding move satisfaction.
+  proposed: '2025-07-02'
+  status: pending
+  decider: Product
+  changes:
+  - set_target:
+      node: 8
+      value: 1.4
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - set_target:
+      node: 9
+      value: 75
+      from: 2024-12
+      by: 2025-12
+      docs:
+      - title: Crewbook strategy memo, 2025
+        by: Crewbook leadership
+  - add_driver:
+      driver: 7→6
+      statement: Accounts whose seats use the product every week get more out of it and report higher satisfaction.
+      sign: +
+  - add_driver:
+      driver: 8→6
+      statement: Accounts that file more bug reports report lower product satisfaction.
+      sign: '-'
+  - add_driver:
+      driver: 8→7
+      statement: Fewer bug reports per account, as the bug bash removes friction, lets weekly active usage climb.
+      sign: '-'
+  - add_driver:
+      driver: 9→7
+      statement: New accounts that finish the onboarding checklist within 14 days of signup go on to use the product
+        more each week.
+      sign: +
+- id: P4
+  origin: run 1
+  title: 'Sales: qualified pipeline drives new ARR'
+  summary: States that qualified pipeline leads new ARR; it can be tested once Sales Ops finishes cleaning up CRM
+    opportunity stages.
+  proposed: '2025-07-02'
+  status: pending
+  decider: Sales
+  changes:
+  - add_driver:
+      driver: 10→2
+      statement: More qualified pipeline in a month leads to more new ARR closed in the following months.
+      sign: +

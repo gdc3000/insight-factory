@@ -1,0 +1,219 @@
+# The MetricFlow metrics run 1's proposals use, for the company's models/metrics/ once approved.
+metrics:
+- name: arr
+  label: ARR
+  type: simple
+  type_params:
+    measure: arr
+  config:
+    meta:
+      format: usd
+      unit: ''
+      grain: month
+- name: new_arr_ttm
+  label: New ARR, trailing 12 months
+  type: cumulative
+  type_params:
+    measure: new_arr
+    cumulative_type_params:
+      window: 12 months
+      period_agg: last
+  config:
+    meta:
+      format: usd
+      unit: TTM
+      grain: month
+- name: expansion_arr_ttm
+  label: Expansion ARR, trailing 12 months
+  type: cumulative
+  type_params:
+    measure: expansion_arr
+    cumulative_type_params:
+      window: 12 months
+      period_agg: last
+  config:
+    meta:
+      format: usd
+      unit: TTM
+      grain: month
+- name: churned_arr_ttm
+  label: Churned ARR, trailing 12 months
+  type: cumulative
+  type_params:
+    measure: churned_arr
+    cumulative_type_params:
+      window: 12 months
+      period_agg: last
+  config:
+    meta:
+      format: usd
+      unit: TTM
+      grain: month
+- name: arr_up_for_renewal_ttm
+  label: ARR up for renewal, trailing 12 months
+  type: cumulative
+  type_params:
+    measure: arr_up_for_renewal
+    cumulative_type_params:
+      window: 12 months
+      period_agg: last
+  config:
+    meta:
+      format: usd
+      unit: TTM
+      grain: month
+- name: renewed_arr_ttm
+  label: Renewed ARR, trailing 12 months
+  type: cumulative
+  type_params:
+    measure: renewed_arr
+    cumulative_type_params:
+      window: 12 months
+      period_agg: last
+  config:
+    meta:
+      format: usd
+      unit: TTM
+      grain: month
+- name: gross_renewal_rate_ttm
+  label: Gross renewal rate, trailing 12 months
+  type: ratio
+  type_params:
+    numerator: renewed_arr_ttm
+    denominator: arr_up_for_renewal_ttm
+  config:
+    meta:
+      format: pct
+      unit: TTM
+      grain: month
+- name: product_satisfaction
+  label: Product satisfaction (1-5)
+  type: ratio
+  type_params:
+    numerator: satisfaction_points
+    denominator: satisfaction_responses
+  config:
+    meta:
+      format: number
+      unit: of 5
+      grain: quarter
+- name: satisfaction_points
+  label: Satisfaction points
+  type: simple
+  type_params:
+    measure: satisfaction_points
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: quarter
+- name: satisfaction_responses
+  label: Satisfaction responses
+  type: simple
+  type_params:
+    measure: satisfaction_responses
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: quarter
+- name: active_seats
+  label: Active seat-weeks
+  type: simple
+  type_params:
+    measure: active_seats
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: month
+- name: paid_seats
+  label: Paid seat-weeks
+  type: simple
+  type_params:
+    measure: paid_seats
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: month
+- name: weekly_active_seat_rate
+  label: Weekly active seat rate
+  type: ratio
+  type_params:
+    numerator: active_seats
+    denominator: paid_seats
+  config:
+    meta:
+      format: pct
+      unit: of paid seats
+      grain: month
+- name: bug_reports
+  label: Bug reports
+  type: simple
+  type_params:
+    measure: bug_reports
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: month
+- name: active_accounts
+  label: Active accounts
+  type: simple
+  type_params:
+    measure: active_accounts
+  config:
+    meta:
+      format: number
+      unit: accounts
+      grain: month
+- name: bug_reports_per_account
+  label: Bug reports per account
+  type: ratio
+  type_params:
+    numerator: bug_reports
+    denominator: active_accounts
+  config:
+    meta:
+      format: number
+      unit: per account per month
+      grain: month
+- name: onboarding_completion_14d
+  label: Onboarding completion within 14 days
+  type: conversion
+  type_params:
+    conversion_type_params:
+      entity: account
+      calculation: conversion_rate
+      base_measure:
+        name: signups
+      conversion_measure:
+        name: checklist_done
+      window: 14 days
+  config:
+    meta:
+      format: pct
+      unit: in 14 days
+      grain: month
+- name: success_calls
+  label: Customer success calls
+  type: simple
+  type_params:
+    measure: success_calls
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: month
+- name: success_calls_per_account
+  label: Customer success calls per account
+  type: ratio
+  type_params:
+    numerator: success_calls
+    denominator: active_accounts
+  config:
+    meta:
+      format: number
+      unit: per account per month
+      grain: month

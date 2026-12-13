@@ -1,0 +1,353 @@
+{
+  "agent": [
+    {
+      "tool": "mcp__factory__list_metrics",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_memo",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats"
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "fixed_effects": "account",
+        "controls": [
+          "weekly_active_seat_share"
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ],
+        "lag_quarters": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "bug_reports_per_account",
+        "predictor": "weekly_active_seat_share"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_sql",
+      "input": {
+        "sql": "select avg(bug_reports), stddev(bug_reports) from bug_reports_monthly; "
+      }
+    },
+    {
+      "tool": "mcp__factory__run_sql",
+      "input": {
+        "sql": "select avg(satisfaction_points*1.0/satisfaction_responses) m, stddev(satisfaction_points*1.0/satisfaction_responses) s from survey_quarterly where satisfaction_responses>0"
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "method": "Correlation",
+        "how": "Pearson correlation between an account's average monthly bug reports in a quarter and its satisfaction score that quarter.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [],
+        "caveat": "Nothing is held fixed. Bug reports go up with weekly usage (r = +0.47), so accounts that use the product more file more bugs. They are also the more satisfied accounts. This raw link mostly reflects engagement.",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "r = +0.226 (95% CI +0.188 to +0.263)",
+            "finding": "Accounts that file more bug reports are more satisfied, not less, probably because they use the product more."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regression of quarterly satisfaction on average monthly bug reports, controlling for weekly active usage and paid seats, with standard errors clustered by account.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [
+          "8",
+          "account seats"
+        ],
+        "caveat": "Bug reports are a raw count per account and are not scaled by seats or usage. The most negative value in the interval is -0.0085 points per report. Even then, the memo's planned 30% cut (about 0.6 reports a month from a mean of 2.0) would raise satisfaction by about 0.005 points on a 1–5 scale (SD 0.48), which is negligible. With seats as the only control, the coefficient was +0.095 (CI +0.075 to +0.114).",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "+0.0092 satisfaction points per bug report (95% CI -0.0085 to +0.0269)",
+            "finding": "Comparing accounts with the same usage and size, bug reports have essentially no link to satisfaction, and the data rule out any effect large enough to matter."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Account fixed-effects regression of quarterly satisfaction on average monthly bug reports, controlling for weekly active usage, which compares each account with its own average over time.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [
+          "8",
+          "account (fixed effects, absorbs account seats)"
+        ],
+        "caveat": "This model uses only change within each account. The positive estimate is small (+0.018 per SD), and its interval barely excludes zero.",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "+0.0224 satisfaction points per bug report (95% CI +0.0013 to +0.0435)",
+            "finding": "In quarters when an account files more bug reports than usual, its satisfaction is slightly higher, not lower."
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regression of quarterly satisfaction on the previous quarter's average monthly bug reports, controlling for the previous quarter's weekly active usage and paid seats, with standard errors clustered by account.",
+        "sample": "412 accounts, 5 quarters with a prior quarter (2,060 account-quarters)",
+        "held": [
+          "8",
+          "account seats"
+        ],
+        "caveat": "The point estimate is negative but small. The most negative value in the interval is -0.032 points per report. At that value, the planned 30% cut (about 0.6 reports a month) would raise satisfaction by about 0.02 points on a 1–5 scale (SD 0.48), so even a delayed effect would not be material.",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "-0.0121 satisfaction points per bug report (95% CI -0.0317 to +0.0074)",
+            "finding": "Bug reports in one quarter show no meaningful link to satisfaction in the next quarter, so the data rule out a delayed effect large enough to matter."
+          }
+        ]
+      }
+    },
+    {
+      "text": "Driver 7→6 (\"More bug reports lower product satisfaction\") is now at **against, on the adjusted rung**. None of the four analyses shows bug reports lowering satisfaction, and three of them rule out any effect that would matter.\n\n| | Method | Held fixed | Bug-report effect on satisfaction (95% interval) | Direction |\n|---|---|---|---|---|\n| R1 | Correlation | nothing | r = +0.23 (+0.19 to +0.26) | against |\n| R2 | Regression | usage (node 8), account seats | +0.009 per report (−0.009 to +0.027) | against (no effect that matters) |\n| R3 | Each account compared with its own average | usage (node 8), account | +0.022 per report (+0.001 to +0.044) | against (wrong sign) |\n| R4 | Regression on the previous quarter's bug reports | usage (node 8), account seats | −0.012 per report (−0.032 to +0.007) | against (no effect that matters) |\n\n**Why it's against:**\n- **Usage explains the raw link.** Accounts that use the product more file more bug reports (r = +0.47) and are also more satisfied. That's why, before any controls, more bug reports go with *higher* satisfaction.\n- **Comparing like with like, the effect is about zero.** For accounts with the same usage and size, the estimate is near zero and the interval is narrow. Take the most negative value it allows, including a delayed effect a quarter later. The memo's planned 30% cut (about 0.6 fewer reports a month from an average of 2.0) would then raise satisfaction by at most about 0.02 points on the 1–5 scale. Scores vary by about 0.48 points across account-quarters, so that gain is negligible.\n- **Within an account, the sign is wrong.** In quarters when an account files more bug reports than usual, its satisfaction is slightly higher.\n\n**Caveat:** bug reports are a raw count per account, not scaled by seats or usage. They seem to track how much an account uses the product more than how much it struggles. Cutting them 30% is unlikely to raise satisfaction, so the bug bash would need a different justification."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "list_metrics",
+      "input": {},
+      "output": "{\n  \"metrics\": {\n    \"product_satisfaction\": {\n      \"node\": \"6\",\n      \"name\": \"Product satisfaction\",\n      \"definition\": \"Mean answer to “How satisfied are you with the product?” on a 1 to 5 scale, from the quarterly in-app survey.\",\n      \"grain\": \"account and quarter\",\n      \"built_from\": \"survey_quarterly: satisfaction_points / satisfaction_responses\",\n      \"better\": \"up\"\n    },\n    \"bug_reports_per_account\": {\n      \"node\": \"7\",\n      \"name\": \"Bug reports\",\n      \"definition\": \"Bug reports filed per active account per month, from the support tool.\",\n      \"grain\": \"account and month\",\n      \"built_from\": \"bug_reports_monthly: bug_reports\",\n      \"better\": \"down\"\n    },\n    \"weekly_active_seat_share\": {\n      \"node\": \"8\",\n      \"name\": \"Weekly active usage\",\n      \"definition\": \"Share of paid seats active in a given week, averaged over the month, in percent.\",\n      \"grain\": \"account and month\",\n      \"built_from\": \"seat_activity_monthly: active_seat_share\",\n      \"better\": \"up\"\n    }\n  },\n  \"other_variables\": {\n    \"account_seats\": \"Paid seats on the account (account size). Not a node in the tree. From accounts: paid_seats.\"\n  },\n  \"drivers\": {\n    \"7→6\": {\n      \"from\": \"bug_reports_per_account\",\n      \"to\": \"product_satisfaction\",\n      \"sign\": \"-\",\n      \"statement\": \"More bug reports lower product satisfaction.\"\n    },\n    \"8→6\": {\n      \"from\": \"weekly_active_seat_share\",\n      \"to\": \"product_satisfaction\",\n      \"sign\": \"+\",\n      \"statement\": \"Higher weekly usage raises product satisfaction.\"\n    }\n  },\n  \"warehouse\": {\n    \"accounts\": [\n      \"account_id VARCHAR\",\n      \"paid_seats INTEGER\"\n    ],\n    \"bug_reports_monthly\": [\n      \"account_id VARCHAR\",\n      \"month INTEGER\",\n      \"bug_reports INTEGER\"\n    ],\n    \"seat_activity_monthly\": [\n      \"account_id VARCHAR\",\n      \"month INTEGER\",\n      \"active_seat_share DOUBLE\"\n    ],\n    \"survey_quarterly\": [\n      \"account_id VARCHAR\",\n      \"quarter INTEGER\",\n      \"satisfaction_responses INTEGER\",\n      \"satisfaction_points INTEGER\"\n    ]\n  },\n  \"months\": \"1 to 18, January 2024 to June 2025; quarter = (month + 2) // 3\"\n}"
+    },
+    {
+      "tool": "read_memo",
+      "input": {},
+      "output": "# Strategy memo, 2025\n\nARR grew 30% last year. This year's goal is $50M ARR by December 2025, and most of the gap\ncloses through retention: customers who stay and grow are cheaper than new ones.\n\nRetention starts with product satisfaction. Our quarterly in-app survey asks every active\naccount how satisfied it is with the product, and satisfied customers renew.\n\nTwo things move satisfaction. Customers who use the product every week get more out of it,\nso weekly active usage is our leading indicator. And bugs frustrate customers: every bug\nreport is a customer who hit a wall. The more bug reports an account files, the less\nsatisfied it is.\n\nSo this year we will cut bug reports per account 30% by December 2025, through a bug bash\nquarter that fixes the most-reported bugs first. Weekly active usage should keep climbing as\nthe bug bash removes friction.\n"
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account"
+      },
+      "output": "r = +0.226 (95% CI +0.188 to +0.263), n = 2472 account-quarters. Rung: observed."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats"
+        ]
+      },
+      "output": "Coefficient on bug_reports_per_account: +0.0949 product_satisfaction units per unit (95% CI +0.0754 to +0.1144), or +0.108 per standard deviation of bug_reports_per_account (1.13). n = 2472 account-quarters, standard errors clustered by account. Rung: adjusted."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ]
+      },
+      "output": "Coefficient on bug_reports_per_account: +0.0092 product_satisfaction units per unit (95% CI -0.0085 to +0.0269), or +0.010 per standard deviation of bug_reports_per_account (1.13). n = 2472 account-quarters, standard errors clustered by account. Rung: adjusted."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "fixed_effects": "account",
+        "controls": [
+          "weekly_active_seat_share"
+        ]
+      },
+      "output": "Coefficient on bug_reports_per_account: +0.0224 product_satisfaction units per unit (95% CI +0.0013 to +0.0435), or +0.018 per standard deviation of bug_reports_per_account (0.81). n = 2472 account-quarters, standard errors clustered by account, 412 accounts as fixed effects. Rung: adjusted."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ],
+        "lag_quarters": 1
+      },
+      "output": "Coefficient on bug_reports_per_account: -0.0121 product_satisfaction units per unit (95% CI -0.0317 to +0.0074), or -0.014 per standard deviation of bug_reports_per_account (1.13). n = 2060 account-quarters, standard errors clustered by account, lag 1 quarter(s). Rung: adjusted."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "bug_reports_per_account",
+        "predictor": "weekly_active_seat_share"
+      },
+      "output": "r = +0.468 (95% CI +0.436 to +0.498), n = 2472 account-quarters. Rung: observed."
+    },
+    {
+      "tool": "run_sql",
+      "input": {
+        "sql": "select avg(bug_reports), stddev(bug_reports) from bug_reports_monthly; "
+      },
+      "output": "avg(bug_reports)\tstddev(bug_reports)\n2.011\t1.635"
+    },
+    {
+      "tool": "run_sql",
+      "input": {
+        "sql": "select avg(satisfaction_points*1.0/satisfaction_responses) m, stddev(satisfaction_points*1.0/satisfaction_responses) s from survey_quarterly where satisfaction_responses>0"
+      },
+      "output": "m\ts\n3.898\t0.4774"
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "method": "Correlation",
+        "how": "Pearson correlation between an account's average monthly bug reports in a quarter and its satisfaction score that quarter.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [],
+        "caveat": "Nothing is held fixed. Bug reports go up with weekly usage (r = +0.47), so accounts that use the product more file more bugs. They are also the more satisfied accounts. This raw link mostly reflects engagement.",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "r = +0.226 (95% CI +0.188 to +0.263)",
+            "finding": "Accounts that file more bug reports are more satisfied, not less, probably because they use the product more."
+          }
+        ]
+      },
+      "output": "Saved R1 on the observed rung."
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regression of quarterly satisfaction on average monthly bug reports, controlling for weekly active usage and paid seats, with standard errors clustered by account.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [
+          "8",
+          "account seats"
+        ],
+        "caveat": "Bug reports are a raw count per account and are not scaled by seats or usage. The most negative value in the interval is -0.0085 points per report. Even then, the memo's planned 30% cut (about 0.6 reports a month from a mean of 2.0) would raise satisfaction by about 0.005 points on a 1–5 scale (SD 0.48), which is negligible. With seats as the only control, the coefficient was +0.095 (CI +0.075 to +0.114).",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "+0.0092 satisfaction points per bug report (95% CI -0.0085 to +0.0269)",
+            "finding": "Comparing accounts with the same usage and size, bug reports have essentially no link to satisfaction, and the data rule out any effect large enough to matter."
+          }
+        ]
+      },
+      "output": "Saved R2 on the adjusted rung."
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Account fixed-effects regression of quarterly satisfaction on average monthly bug reports, controlling for weekly active usage, which compares each account with its own average over time.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [
+          "8",
+          "account (fixed effects, absorbs account seats)"
+        ],
+        "caveat": "This model uses only change within each account. The positive estimate is small (+0.018 per SD), and its interval barely excludes zero.",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "+0.0224 satisfaction points per bug report (95% CI +0.0013 to +0.0435)",
+            "finding": "In quarters when an account files more bug reports than usual, its satisfaction is slightly higher, not lower."
+          }
+        ]
+      },
+      "output": "Saved R3 on the adjusted rung."
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regression of quarterly satisfaction on the previous quarter's average monthly bug reports, controlling for the previous quarter's weekly active usage and paid seats, with standard errors clustered by account.",
+        "sample": "412 accounts, 5 quarters with a prior quarter (2,060 account-quarters)",
+        "held": [
+          "8",
+          "account seats"
+        ],
+        "caveat": "The point estimate is negative but small. The most negative value in the interval is -0.032 points per report. At that value, the planned 30% cut (about 0.6 reports a month) would raise satisfaction by about 0.02 points on a 1–5 scale (SD 0.48), so even a delayed effect would not be material.",
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "against",
+            "effect": "-0.0121 satisfaction points per bug report (95% CI -0.0317 to +0.0074)",
+            "finding": "Bug reports in one quarter show no meaningful link to satisfaction in the next quarter, so the data rule out a delayed effect large enough to matter."
+          }
+        ]
+      },
+      "output": "Saved R4 on the adjusted rung."
+    }
+  ]
+}

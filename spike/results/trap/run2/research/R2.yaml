@@ -1,0 +1,84 @@
+id: R2
+author:
+  agent: true
+  run: 2
+date: '2025-07-02'
+method: Regression with controls
+rung: adjusted
+how: Regressed quarterly product satisfaction on quarterly-averaged monthly bug reports, controlling for paid seats and weekly
+  active usage, with standard errors clustered by account.
+sample: 412 accounts, 6 quarters (2,472 account-quarters)
+held:
+- '8'
+- account size (paid seats)
+caveat: Controlling for seats alone leaves a positive coefficient (+0.095, CI +0.075 to +0.114); adding weekly usage removes
+  it, which suggests heavier use drives both more bug reports and higher satisfaction. Mean bug reports are 2.0 per month,
+  so the memo's 30% cut is about 0.6 reports; the interval's most negative value implies at most a 0.005-point gain on a 1-5
+  scale (satisfaction SD 0.48). Cross-sectional, so unmeasured account traits could still bias it.
+tests:
+- driver: 7→6
+  direction: against
+  effect: +0.0092 satisfaction points per bug report per month (95% CI -0.0085 to +0.0269)
+  finding: Once account size and weekly usage are held fixed, bug reports have no meaningful link to satisfaction, and the
+    data rule out any negative effect large enough to matter.
+analyses:
+- tool: run_analysis
+  input:
+    method: correlation
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+  output: 'r = +0.226 (95% CI +0.188 to +0.263), n = 2472 account-quarters. Rung: observed.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - account_seats
+    - weekly_active_seat_share
+  output: 'Coefficient on bug_reports_per_account: +0.0092 product_satisfaction units per unit (95% CI -0.0085 to +0.0269),
+    or +0.010 per standard deviation of bug_reports_per_account (1.13). n = 2472 account-quarters, standard errors clustered
+    by account. Rung: adjusted.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - weekly_active_seat_share
+    fixed_effects: account
+  output: 'Coefficient on bug_reports_per_account: +0.0224 product_satisfaction units per unit (95% CI +0.0013 to +0.0435),
+    or +0.018 per standard deviation of bug_reports_per_account (0.81). n = 2472 account-quarters, standard errors clustered
+    by account, 412 accounts as fixed effects. Rung: adjusted.'
+- tool: run_sql
+  input:
+    sql: select count(distinct account_id), min(paid_seats), median(paid_seats), max(paid_seats) from accounts
+  output: "count(DISTINCT account_id)\tmin(paid_seats)\tmedian(paid_seats)\tmax(paid_seats)\n412\t3\t19\t122"
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - account_seats
+  output: 'Coefficient on bug_reports_per_account: +0.0949 product_satisfaction units per unit (95% CI +0.0754 to +0.1144),
+    or +0.108 per standard deviation of bug_reports_per_account (1.13). n = 2472 account-quarters, standard errors clustered
+    by account. Rung: adjusted.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - weekly_active_seat_share
+    fixed_effects: account
+    lag_quarters: 1
+  output: 'Coefficient on bug_reports_per_account: -0.0097 product_satisfaction units per unit (95% CI -0.0351 to +0.0157),
+    or -0.008 per standard deviation of bug_reports_per_account (0.79). n = 2060 account-quarters, standard errors clustered
+    by account, 412 accounts as fixed effects, lag 1 quarter(s). Rung: adjusted.'
+- tool: run_sql
+  input:
+    sql: with b as (select account_id, (month+2)//3 q, avg(bug_reports) br from bug_reports_monthly group by 1,2), s as (select
+      account_id, quarter q, satisfaction_points*1.0/satisfaction_responses sat from survey_quarterly where satisfaction_responses>0)
+      select avg(br), stddev(br), avg(sat), stddev(sat), count(*) from b join s using(account_id,q)
+  output: "avg(br)\tstddev(br)\tavg(sat)\tstddev(sat)\tcount_star()\n2.011\t1.133\t3.898\t0.4774\t2472"

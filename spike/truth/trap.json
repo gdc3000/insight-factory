@@ -1,0 +1,29 @@
+{
+  "company": "trap",
+  "seed": 7,
+  "effects": [
+    {
+      "cause": "weekly_active_seat_share",
+      "effect": "product_satisfaction",
+      "per_unit": 0.012
+    },
+    {
+      "cause": "weekly_active_seat_share",
+      "effect": "bug_reports_per_account",
+      "per_unit": 0.028
+    },
+    {
+      "cause": "bug_reports_per_account",
+      "effect": "product_satisfaction",
+      "per_unit": 0.0
+    }
+  ],
+  "driver_7_6": {
+    "verdict": "against",
+    "common_cause": "weekly_active_seat_share"
+  },
+  "sample": {
+    "raw_r": 0.226,
+    "partial_r_holding_usage": 0.022
+  }
+}

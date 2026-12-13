@@ -1,6 +1,6 @@
 # Insight Factory: spec
 
-Draft v6, December 11, 2026.
+Draft v7, December 12, 2026.
 
 ## Outcome
 
@@ -115,7 +115,7 @@ Three things sit outside the layers: technical definitions in the metric layer, 
 | Driver | `7→6` | Through the log | Statement; expected sign | Level; strongest research; what rests on it |
 | Target | Node and date | Through the log | Value; the month it counts from; links to the docs that set it | On pace, behind pace, met, or missed, and the gap; add-up gap; what it rests on; who agreed |
 | Initiative | `I3` | Through the log | Name; one-sentence aim; kind; owner; due date; outside link; what it moves, makes measurable, fixes, or answers | What it rests on; delivered |
-| Research | `R6` | Once, then accepted through the log | Method; author (the agent and run, or a person); date; sample; what it held fixed; a link to the analysis or doc; the questions it was done for; the initiative it delivers; the research it replaces; a caveat; and either, for each driver it tests, a direction (for, against, or inconclusive), an effect, and a one-sentence finding, or, for the one node it describes, the month the move began, an explanation (data, business, or unexplained), and a one-sentence finding | Rung, for research that tests drivers |
+| Research | `R6` | Once, then accepted through the log | Method; author (the agent and run, or a person); date; sample; what it held fixed; a link to the analysis or doc; the questions it was done for; the initiative it delivers; the research it replaces; a caveat; and either, for each driver it tests, a direction (for, against, or inconclusive), an effect, a one-sentence finding, and the common cause, if something it held fixed drives both ends of the driver, or, for the one node it describes, the month the move began, an explanation (data, business, or unexplained), and a one-sentence finding | Rung, for research that tests drivers |
 | Question | `Q5` | Once; rank and answer through the log | Text; who asked (a person, or the data); date; what it's about (nodes, drivers, or initiatives); an answer (partly answered or answered, its text, and the research it cites) | Flags; evidence strength |
 | Proposal | `P9` | The log itself | Changes; origin (a run, a question, or a person); a title and summary; date proposed; status (pending, approved, or rejected); who decided, when, and a note | Lane |
 | Run | `run 2` | Once | Company date; last month of data | None |
@@ -124,6 +124,7 @@ Three things sit outside the layers: technical definitions in the metric layer, 
 - Each link between records is stored once, on the record written later, and the views compute the reverse.
 - Research either tests drivers or describes one node. Research that describes a node is fact finding: it sits on no rung and never changes a driver's level.
 - Research names what it held fixed by node number, or by a plain name for a variable that isn't a node, such as account size.
+- A test names its common cause from what the research held fixed, so the evals read it from the record instead of the finding's wording.
 - A question can name a driver the tree doesn't have yet, but not a missing node. The agent proposes the node first, since a node can exist before its metric.
 - An initiative's kind sets what it must name. A business initiative names the nodes it moves, a data initiative names the nodes it makes measurable or fixes, and a research initiative names the questions or drivers it answers.
 
@@ -190,7 +191,7 @@ A proposal is a set of changes with one decider. Code splits a run's changes by 
 
 ## The planted trap
 
-The demo data hides a counter-intuitive pattern: customers who use the product more file more bug reports, report higher satisfaction, and renew more. A naive tree assumes bug reports lower satisfaction. The POC passes when the agent's adjusted analysis puts that driver at against, holds usage fixed and names it as the likely common cause, and an eval confirms the verdict against the generator's ground truth. The memo also sets a naive target, cutting bug reports 30%, so the views must flag that target once 7→6 turns against.
+The demo data hides a counter-intuitive pattern: customers who use the product more file more bug reports, report higher satisfaction, and renew more. A naive tree assumes bug reports lower satisfaction. The POC passes when the agent's adjusted analysis puts that driver at against, holds usage fixed and names it as the test's common cause, and an eval confirms the verdict against the generator's ground truth. The memo also sets a naive target, cutting bug reports 30%, so the views must flag that target once 7→6 turns against.
 
 The generator also plants a formula (ARR from new, expansion, and churned ARR), a true driver backed by a planted A/B test, and a confounded correlation. Each one has a known answer, so the evals score the agent instead of a person grading by eye.
 

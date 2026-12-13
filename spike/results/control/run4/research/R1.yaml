@@ -1,0 +1,76 @@
+id: R1
+author:
+  agent: true
+  run: 4
+date: '2025-07-02'
+method: Regression with controls
+rung: adjusted
+how: Regressed quarterly product satisfaction on the same quarter's average monthly bug reports with account fixed effects,
+  so each account is compared with its own average, standard errors clustered by account.
+sample: 412 accounts, 6 quarters (2,472 account-quarters)
+held:
+- account fixed effects (account size and all other stable account traits)
+caveat: Same-quarter link, so reverse timing (frustrated customers report more bugs) can't be fully ruled out; with a one-quarter
+  lag the effect shrinks to -0.027 (CI -0.049 to -0.005) but stays negative. Bug reports are raw counts, not per seat, though
+  account size barely correlates with bug reports (r=0.06) or satisfaction (r=-0.02).
+tests:
+- driver: 7→6
+  direction: for
+  effect: -0.139 satisfaction points per extra monthly bug report (95% CI -0.160 to -0.118); -0.109 per SD
+  finding: In quarters when an account files more bug reports than usual, it rates the product less satisfying than usual.
+analyses:
+- tool: run_analysis
+  input:
+    method: correlation
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+  output: 'r = -0.261 (95% CI -0.297 to -0.224), n = 2472 account-quarters. Rung: observed.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - account_seats
+  output: 'Coefficient on bug_reports_per_account: -0.1167 product_satisfaction units per unit (95% CI -0.1378 to -0.0956),
+    or -0.131 per standard deviation of bug_reports_per_account (1.12). n = 2472 account-quarters, standard errors clustered
+    by account. Rung: adjusted.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - account_seats
+    - weekly_active_seat_share
+  output: 'Coefficient on bug_reports_per_account: -0.1181 product_satisfaction units per unit (95% CI -0.1343 to -0.1018),
+    or -0.132 per standard deviation of bug_reports_per_account (1.12). n = 2472 account-quarters, standard errors clustered
+    by account. Rung: adjusted.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    fixed_effects: account
+  output: 'Coefficient on bug_reports_per_account: -0.1387 product_satisfaction units per unit (95% CI -0.1600 to -0.1175),
+    or -0.109 per standard deviation of bug_reports_per_account (0.79). n = 2472 account-quarters, standard errors clustered
+    by account, 412 accounts as fixed effects. Rung: adjusted.'
+- tool: run_analysis
+  input:
+    method: regression
+    outcome: product_satisfaction
+    predictor: bug_reports_per_account
+    controls:
+    - account_seats
+    lag_quarters: 1
+  output: 'Coefficient on bug_reports_per_account: -0.0269 product_satisfaction units per unit (95% CI -0.0491 to -0.0047),
+    or -0.030 per standard deviation of bug_reports_per_account (1.12). n = 2060 account-quarters, standard errors clustered
+    by account, lag 1 quarter(s). Rung: adjusted.'
+- tool: run_sql
+  input:
+    sql: 'with b as (select account_id, (month+2)//3 q, avg(bug_reports) br from bug_reports_monthly group by 1,2), s as (select
+      account_id, quarter q, satisfaction_points*1.0/satisfaction_responses sat from survey_quarterly)
+
+      select corr(a.paid_seats, b.br) seats_bugs, corr(a.paid_seats, s.sat) seats_sat, count(*) n, min(s.q), max(s.q), count(distinct
+      a.account_id) from b join s using(account_id,q) join accounts a using(account_id)'
+  output: "seats_bugs\tseats_sat\tn\tmin(s.q)\tmax(s.q)\tcount(DISTINCT a.account_id)\n0.05824\t-0.02132\t2472\t1\t6\t412"

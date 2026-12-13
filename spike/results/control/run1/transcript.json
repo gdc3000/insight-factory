@@ -1,0 +1,220 @@
+{
+  "agent": [
+    {
+      "tool": "mcp__factory__list_metrics",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_memo",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__run_sql",
+      "input": {
+        "sql": "with b as (select account_id, (month+2)//3 q, sum(bug_reports) br from bug_reports_monthly group by 1,2)\nselect count(distinct a.account_id) n_acc, count(distinct s.quarter) nq, count(*) rows, corr(a.paid_seats, b.br) c_seats_bug, corr(a.paid_seats, s.satisfaction_points*1.0/s.satisfaction_responses) c_seats_sat, min(paid_seats), median(paid_seats), max(paid_seats), sum(case when satisfaction_responses=0 then 1 else 0 end) zero_resp\nfrom survey_quarterly s join accounts a using(account_id) left join b on b.account_id=s.account_id and b.q=s.quarter"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "weekly_active_seat_share"
+        ],
+        "fixed_effects": "account"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ],
+        "lag_quarters": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regressed quarterly product satisfaction on the account's average monthly bug reports that quarter, with account fixed effects (each account compared with its own average) and controlling for weekly active usage.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [
+          "8",
+          "account (fixed effects, which absorb account size and other stable traits)"
+        ],
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "for",
+            "effect": "-0.135 satisfaction points (1–5 scale) per extra monthly bug report (95% CI -0.155 to -0.114); about -0.11 per SD",
+            "finding": "In quarters when an account files more bug reports than usual, its satisfaction score is lower than usual, even after accounting for its usage."
+          }
+        ],
+        "caveat": "Same-quarter measurement cannot separate direction: customers already unhappy may file more reports. A model with bug reports one quarter earlier (controlling for seats and usage) still found a negative but much smaller effect, -0.028 per report (95% CI -0.047 to -0.010), so most of the association is contemporaneous. A pooled model controlling for seats and usage gave -0.118 (95% CI -0.134 to -0.102). Bug reports are a raw count per account, not normalized by seats, though seats barely correlate with either metric (r ≈ 0.06 and -0.02). The effect is modest: one SD of bug reports moves satisfaction about a tenth of a point."
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regressed quarterly product satisfaction on the account's average monthly bug reports in the previous quarter, controlling for account size (paid seats) and previous-quarter weekly active usage.",
+        "sample": "412 accounts, 5 quarters with a prior quarter (2,060 account-quarters)",
+        "held": [
+          "8",
+          "account size (paid seats)"
+        ],
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "for",
+            "effect": "-0.028 satisfaction points per extra monthly bug report the prior quarter (95% CI -0.047 to -0.010); about -0.03 per SD",
+            "finding": "Accounts that filed more bug reports last quarter report slightly lower satisfaction this quarter, which supports bugs coming before the dip, though the effect is small."
+          }
+        ],
+        "caveat": "Lagging reduces but does not remove the risk of reverse causation, since dissatisfaction and bug reporting may both persist across quarters. No account fixed effects in this model. The lagged effect is about a quarter of the same-quarter effect, so a 30% cut in bug reports would likely move satisfaction only slightly."
+      }
+    },
+    {
+      "text": "Driver 7→6 (\"more bug reports lower product satisfaction\") is **Adjusted, for**. The sign is right and the result holds up, but most of the effect could be unhappy customers filing more reports rather than bugs causing unhappiness, and the part that clearly comes first is small.\n\n**What I recorded:**\n- **R1 – comparing each account with its own average, controlling for weekly usage (412 accounts, 6 quarters):** satisfaction is 0.135 points lower (on the 1–5 scale) for each extra monthly bug report (95% CI −0.155 to −0.114). In quarters when an account files more bugs than usual, its satisfaction is lower than usual. Comparing across accounts while controlling for seats and usage gives about the same answer: −0.118 (95% CI −0.134 to −0.102).\n- **R2 – bug reports from the previous quarter, controlling for seats and usage:** −0.028 points per extra monthly report (95% CI −0.047 to −0.010). This is still negative and clearly not zero, but only about a quarter the size of the same-quarter effect.\n\nBefore controls, the plain correlation was r = −0.26. Account size barely relates to bug counts or satisfaction (r ≈ 0.06 and −0.02), so it isn't driving the result, even though bug reports are a raw count that isn't divided by seats.\n\n**Caveats for the memo's plan:**\n- Bug reports and satisfaction are mostly measured in the same quarter. That can't separate \"bugs frustrate customers\" from \"frustrated customers report more bugs.\"\n- The lagged result supports bugs coming first, but that effect is small. Even at the larger same-quarter estimate, a typical swing in bug reports moves satisfaction by only about a tenth of a point.\n- So cutting bug reports 30% through the bug bash will probably raise satisfaction only slightly. Treat it as a modest lever, not the main one."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "list_metrics",
+      "input": {},
+      "output": "{\n  \"metrics\": {\n    \"product_satisfaction\": {\n      \"node\": \"6\",\n      \"name\": \"Product satisfaction\",\n      \"definition\": \"Mean answer to “How satisfied are you with the product?” on a 1 to 5 scale, from the quarterly in-app survey.\",\n      \"grain\": \"account and quarter\",\n      \"built_from\": \"survey_quarterly: satisfaction_points / satisfaction_responses\",\n      \"better\": \"up\"\n    },\n    \"bug_reports_per_account\": {\n      \"node\": \"7\",\n      \"name\": \"Bug reports\",\n      \"definition\": \"Bug reports filed per active account per month, from the support tool.\",\n      \"grain\": \"account and month\",\n      \"built_from\": \"bug_reports_monthly: bug_reports\",\n      \"better\": \"down\"\n    },\n    \"weekly_active_seat_share\": {\n      \"node\": \"8\",\n      \"name\": \"Weekly active usage\",\n      \"definition\": \"Share of paid seats active in a given week, averaged over the month, in percent.\",\n      \"grain\": \"account and month\",\n      \"built_from\": \"seat_activity_monthly: active_seat_share\",\n      \"better\": \"up\"\n    }\n  },\n  \"other_variables\": {\n    \"account_seats\": \"Paid seats on the account (account size). Not a node in the tree. From accounts: paid_seats.\"\n  },\n  \"drivers\": {\n    \"7→6\": {\n      \"from\": \"bug_reports_per_account\",\n      \"to\": \"product_satisfaction\",\n      \"sign\": \"-\",\n      \"statement\": \"More bug reports lower product satisfaction.\"\n    },\n    \"8→6\": {\n      \"from\": \"weekly_active_seat_share\",\n      \"to\": \"product_satisfaction\",\n      \"sign\": \"+\",\n      \"statement\": \"Higher weekly usage raises product satisfaction.\"\n    }\n  },\n  \"warehouse\": {\n    \"accounts\": [\n      \"account_id VARCHAR\",\n      \"paid_seats INTEGER\"\n    ],\n    \"bug_reports_monthly\": [\n      \"account_id VARCHAR\",\n      \"month INTEGER\",\n      \"bug_reports INTEGER\"\n    ],\n    \"seat_activity_monthly\": [\n      \"account_id VARCHAR\",\n      \"month INTEGER\",\n      \"active_seat_share DOUBLE\"\n    ],\n    \"survey_quarterly\": [\n      \"account_id VARCHAR\",\n      \"quarter INTEGER\",\n      \"satisfaction_responses INTEGER\",\n      \"satisfaction_points INTEGER\"\n    ]\n  },\n  \"months\": \"1 to 18, January 2024 to June 2025; quarter = (month + 2) // 3\"\n}"
+    },
+    {
+      "tool": "read_memo",
+      "input": {},
+      "output": "# Strategy memo, 2025\n\nARR grew 30% last year. This year's goal is $50M ARR by December 2025, and most of the gap\ncloses through retention: customers who stay and grow are cheaper than new ones.\n\nRetention starts with product satisfaction. Our quarterly in-app survey asks every active\naccount how satisfied it is with the product, and satisfied customers renew.\n\nTwo things move satisfaction. Customers who use the product every week get more out of it,\nso weekly active usage is our leading indicator. And bugs frustrate customers: every bug\nreport is a customer who hit a wall. The more bug reports an account files, the less\nsatisfied it is.\n\nSo this year we will cut bug reports per account 30% by December 2025, through a bug bash\nquarter that fixes the most-reported bugs first. Weekly active usage should keep climbing as\nthe bug bash removes friction.\n"
+    },
+    {
+      "tool": "run_sql",
+      "input": {
+        "sql": "with b as (select account_id, (month+2)//3 q, sum(bug_reports) br from bug_reports_monthly group by 1,2)\nselect count(distinct a.account_id) n_acc, count(distinct s.quarter) nq, count(*) rows, corr(a.paid_seats, b.br) c_seats_bug, corr(a.paid_seats, s.satisfaction_points*1.0/s.satisfaction_responses) c_seats_sat, min(paid_seats), median(paid_seats), max(paid_seats), sum(case when satisfaction_responses=0 then 1 else 0 end) zero_resp\nfrom survey_quarterly s join accounts a using(account_id) left join b on b.account_id=s.account_id and b.q=s.quarter"
+      },
+      "output": "n_acc\tnq\trows\tc_seats_bug\tc_seats_sat\tmin(paid_seats)\tmedian(paid_seats)\tmax(paid_seats)\tzero_resp\n412\t6\t2472\t0.05824\t-0.02132\t3\t19\t122\t0"
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account"
+      },
+      "output": "r = -0.261 (95% CI -0.297 to -0.224), n = 2472 account-quarters. Rung: observed."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ]
+      },
+      "output": "Coefficient on bug_reports_per_account: -0.1181 product_satisfaction units per unit (95% CI -0.1343 to -0.1018), or -0.132 per standard deviation of bug_reports_per_account (1.12). n = 2472 account-quarters, standard errors clustered by account. Rung: adjusted."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "weekly_active_seat_share"
+        ],
+        "fixed_effects": "account"
+      },
+      "output": "Coefficient on bug_reports_per_account: -0.1349 product_satisfaction units per unit (95% CI -0.1554 to -0.1144), or -0.106 per standard deviation of bug_reports_per_account (0.79). n = 2472 account-quarters, standard errors clustered by account, 412 accounts as fixed effects. Rung: adjusted."
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "product_satisfaction",
+        "predictor": "bug_reports_per_account",
+        "controls": [
+          "account_seats",
+          "weekly_active_seat_share"
+        ],
+        "lag_quarters": 1
+      },
+      "output": "Coefficient on bug_reports_per_account: -0.0282 product_satisfaction units per unit (95% CI -0.0468 to -0.0095), or -0.031 per standard deviation of bug_reports_per_account (1.12). n = 2060 account-quarters, standard errors clustered by account, lag 1 quarter(s). Rung: adjusted."
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regressed quarterly product satisfaction on the account's average monthly bug reports that quarter, with account fixed effects (each account compared with its own average) and controlling for weekly active usage.",
+        "sample": "412 accounts, 6 quarters (2,472 account-quarters)",
+        "held": [
+          "8",
+          "account (fixed effects, which absorb account size and other stable traits)"
+        ],
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "for",
+            "effect": "-0.135 satisfaction points (1–5 scale) per extra monthly bug report (95% CI -0.155 to -0.114); about -0.11 per SD",
+            "finding": "In quarters when an account files more bug reports than usual, its satisfaction score is lower than usual, even after accounting for its usage."
+          }
+        ],
+        "caveat": "Same-quarter measurement cannot separate direction: customers already unhappy may file more reports. A model with bug reports one quarter earlier (controlling for seats and usage) still found a negative but much smaller effect, -0.028 per report (95% CI -0.047 to -0.010), so most of the association is contemporaneous. A pooled model controlling for seats and usage gave -0.118 (95% CI -0.134 to -0.102). Bug reports are a raw count per account, not normalized by seats, though seats barely correlate with either metric (r ≈ 0.06 and -0.02). The effect is modest: one SD of bug reports moves satisfaction about a tenth of a point."
+      },
+      "output": "Saved R1 on the adjusted rung."
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "method": "Regression with controls",
+        "how": "Regressed quarterly product satisfaction on the account's average monthly bug reports in the previous quarter, controlling for account size (paid seats) and previous-quarter weekly active usage.",
+        "sample": "412 accounts, 5 quarters with a prior quarter (2,060 account-quarters)",
+        "held": [
+          "8",
+          "account size (paid seats)"
+        ],
+        "tests": [
+          {
+            "driver": "7→6",
+            "direction": "for",
+            "effect": "-0.028 satisfaction points per extra monthly bug report the prior quarter (95% CI -0.047 to -0.010); about -0.03 per SD",
+            "finding": "Accounts that filed more bug reports last quarter report slightly lower satisfaction this quarter, which supports bugs coming before the dip, though the effect is small."
+          }
+        ],
+        "caveat": "Lagging reduces but does not remove the risk of reverse causation, since dissatisfaction and bug reporting may both persist across quarters. No account fixed effects in this model. The lagged effect is about a quarter of the same-quarter effect, so a 30% cut in bug reports would likely move satisfaction only slightly."
+      },
+      "output": "Saved R2 on the adjusted rung."
+    }
+  ]
+}

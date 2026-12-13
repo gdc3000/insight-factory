@@ -1,0 +1,12 @@
+Driver 7→6 ("more bug reports lower product satisfaction") is rated **against, at the adjusted level**. The data don't support it: with the right controls, bug reports show no meaningful link to satisfaction, and none of the estimates has the expected negative sign with an interval that excludes zero.
+
+The data cover 412 accounts over 6 quarters (2,472 account-quarters).
+
+**Research behind it:**
+- **R1, correlation (observed): against.** r = +0.23 (95% CI +0.19 to +0.26). Accounts that file more bug reports are more satisfied, not less.
+- **R2, regression holding account size (paid seats) and weekly usage (node 8) fixed (adjusted): against.** +0.009 satisfaction points per monthly bug report (95% CI −0.009 to +0.027). That's near zero with a narrow interval. Accounts average 2 bug reports a month, so the memo's 30% cut is about 0.6 fewer reports a month. Even at the most negative end of the interval, that would raise satisfaction by at most about 0.005 points on the 1–5 scale. For scale, satisfaction varies by 0.48 points between account-quarters (one standard deviation).
+- **R3, each account compared with its own average, with weekly usage held fixed (adjusted): against.** +0.022 (95% CI +0.001 to +0.044). When an account files more reports than usual, its satisfaction rises slightly. A version using the previous quarter's bug reports was also null: −0.010 (CI −0.035 to +0.016). At most, that implies a gain of about 0.02 points from the planned cut.
+
+**Why:** Bug reports are counted per account, so they rise with account size and with how much the product is used. When I held size fixed but not usage, bug reports still had a positive link to satisfaction (+0.095). Adding weekly usage made the link disappear. That suggests heavier use produces both more bug reports and more satisfaction. A bug report reads more like a sign of engagement than of frustration.
+
+**For the strategy:** On this evidence, the bug bash quarter's target of 30% fewer bug reports shouldn't be expected to raise satisfaction. Fixing bugs may still be worth doing for other reasons, but using report counts as the success measure could backfire if they fall because people use the product less. Two limits: these are observational estimates, and they don't measure how severe bugs are. They don't show that frustrating bugs are harmless, only that the number of bug reports per account doesn't predict lower satisfaction.

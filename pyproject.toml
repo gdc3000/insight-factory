@@ -1,0 +1,15 @@
+[project]
+name = "insight-factory"
+version = "0.0.1"
+description = "An agent that runs the goal tree refinement loop on a fictional company."
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "claude-agent-sdk",
+    "duckdb",
+    "numpy",
+    "pyyaml",
+]
+
+[tool.uv]
+package = false

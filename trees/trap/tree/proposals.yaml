@@ -312,8 +312,10 @@
     Once each account's prior usage is held fixed, bug reports have no effect on next month's weekly usage, so the
     9→8 driver should be marked against.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2025-07-04'
+  decided_by: Leadership
   changes:
   - accept_research:
       research: R4
@@ -378,8 +380,10 @@
     calls show no lift in expansion ARR. A randomized call test from August to December would settle whether calls
     cause any expansion, with results readable in January 2026.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2025-07-04'
+  decided_by: Leadership
   changes:
   - add_initiative:
       initiative: I4

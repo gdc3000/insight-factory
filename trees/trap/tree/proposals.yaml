@@ -7,8 +7,10 @@
     expansion and churn held to $2.4M. ARR and churned ARR are each defined as a sum of the measures below them,
     and both sums match billing exactly.'
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2025-07-03'
+  decided_by: Leadership
   changes:
   - add_node:
       node: 1

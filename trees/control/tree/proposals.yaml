@@ -200,8 +200,10 @@
   summary: Targets bug reports per account cut 30% to 1.4 and 75% of new accounts onboarded within 14 days, both
     by December 2025. It states how bugs, onboarding and usage move satisfaction.
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-03'
+  decided_by: Product
   changes:
   - set_target:
       node: 10

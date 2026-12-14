@@ -228,8 +228,10 @@
   title: Test qualified pipeline as the lead indicator for new ARR
   summary: Once sales ops finishes cleaning up CRM stages, test whether qualified pipeline predicts new ARR.
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Sales
+  decided: '2025-07-03'
+  decided_by: Sales
   changes:
   - add_driver:
       driver: 5→2

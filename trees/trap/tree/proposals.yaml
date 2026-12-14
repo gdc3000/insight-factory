@@ -246,8 +246,10 @@
     outreach to low-scoring accounts before their Q4 2025 renewals to settle whether raising satisfaction on its
     own lifts renewals, with results readable in January 2026.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2025-07-04'
+  decided_by: Customer success
   changes:
   - add_initiative:
       initiative: I1
@@ -361,8 +363,10 @@
     standard deviation more usage brings about 45% more expansion ARR than average, even after accounting for account
     size and customer success calls.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2025-07-04'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R6

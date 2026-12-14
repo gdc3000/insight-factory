@@ -6,8 +6,10 @@
   summary: 'Sets up the tree: $50M ARR by December 2025, built from new, expansion and churned ARR, along with the
     measures under them. It also sets the memo''s plan of $9.5M new, $6.5M expansion and churn held to $2.4M.'
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2025-07-03'
+  decided_by: Leadership
   changes:
   - add_node:
       node: 1

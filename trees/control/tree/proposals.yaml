@@ -256,8 +256,10 @@
   summary: Cancelling accounts mostly skip the in-app survey, so their satisfaction is missing exactly where it
     matters. An email or exit survey at renewal would close that gap.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I1
@@ -277,8 +279,10 @@
     Because the link is mostly within the same quarter, we propose a randomized usage-nudge test, readable in December
     2025, to confirm that usage causes the higher scores.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I2
@@ -300,8 +304,10 @@
     accounting for its usage and size. Last quarter's bug reports don't predict this quarter's score, though, so
     the dip may not last.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - accept_research:
       research: R3
@@ -313,8 +319,10 @@
     Q4 2025 satisfaction scores in January 2026 would show whether fixing bugs raises satisfaction and whether the
     gain lasts.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I3
@@ -348,8 +356,10 @@
     week than similar accounts that don't. This holds within the same signup month, segment, channel and onboarding
     flow, and with seat count held fixed, but it's observational, so committed accounts may simply do both.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - accept_research:
       research: R5
@@ -360,8 +370,10 @@
   summary: Growth's randomized guided-onboarding test (May–August 2025 signups) can show whether raising 14-day
     completion actually raises weekly usage. The result can be read in October 2025.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I4

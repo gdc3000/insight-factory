@@ -144,8 +144,10 @@
   summary: Raise the gross renewal rate from 87% to 93% and average satisfaction to 4.1 by Q4 2025. We will test
     whether satisfaction lifts renewals, and whether usage and customer success calls lift expansion.
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2025-07-03'
+  decided_by: Customer success
   changes:
   - set_target:
       node: 6

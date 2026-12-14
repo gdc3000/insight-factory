@@ -26,8 +26,19 @@ def dbt(project: pathlib.Path, warehouse: pathlib.Path, *args: str) -> None:
         raise RuntimeError(f"dbt {' '.join(args)} failed in {project}:\n{out.stdout[-3000:]}\n{out.stderr[-2000:]}")
 
 
+def _cell(v):
+    if isinstance(v, (datetime.datetime, datetime.date)):
+        return v.isoformat()[:10]
+    return v
+
+
 def query(project: pathlib.Path, warehouse: pathlib.Path, request: dict) -> dict:
-    """Values for each metric at its grain, keyed by period start (YYYY-MM-DD)."""
+    """Values for each metric at its grain, keyed by period start (YYYY-MM-DD).
+
+    With "group_by" (such as ["account"]), each metric comes back as {"columns": [...], "rows": [[...]]}, one row per
+    period and group. With "dimensions" (such as ["account", "account__segment"]), the result also holds "_dimensions":
+    the distinct values of those dimensions, with no metric.
+    """
     os.environ.update(DBT_ENV)
     os.environ["IF_WAREHOUSE"] = str(warehouse)
     dbt(project, warehouse, "parse")
@@ -38,12 +49,20 @@ def query(project: pathlib.Path, warehouse: pathlib.Path, request: dict) -> dict
     cfg.setup(dbt_profiles_path=project, dbt_project_path=project, configure_file_logging=False)
     start = datetime.datetime.fromisoformat(request["start"])
     end = datetime.datetime.fromisoformat(request["end"])
+    group_by = list(request.get("group_by") or [])
     out = {}
-    for metric, grain in request["metrics"].items():
+    for metric, grain in (request.get("metrics") or {}).items():
         dim = f"metric_time__{grain}"
-        res = cfg.mf.query(MetricFlowQueryRequest.create(metric_names=[metric], group_by_names=[dim], order_by_names=[dim],
+        res = cfg.mf.query(MetricFlowQueryRequest.create(metric_names=[metric], group_by_names=[dim, *group_by], order_by_names=[dim],
                                                          time_constraint_start=start, time_constraint_end=end))
-        out[metric] = {row[0].date().isoformat(): (None if row[1] is None else float(row[1])) for row in res.result_df.rows}
+        if group_by:
+            cols = list(res.result_df.column_names)
+            out[metric] = {"columns": cols, "rows": [[_cell(v) for v in row] for row in res.result_df.rows]}
+        else:
+            out[metric] = {row[0].date().isoformat(): (None if row[1] is None else float(row[1])) for row in res.result_df.rows}
+    if request.get("dimensions"):
+        res = cfg.mf.query(MetricFlowQueryRequest.create(metric_names=[], group_by_names=list(request["dimensions"])))
+        out["_dimensions"] = {"columns": list(res.result_df.column_names), "rows": [[_cell(v) for v in row] for row in res.result_df.rows]}
     return out
 
 

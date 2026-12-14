@@ -185,6 +185,34 @@ def success_calls(w: S.World) -> dict:
             "r_within_segment": round(float(np.corrcoef(within(c), within(x))[0, 1]), 3)}
 
 
+def satisfaction_renewal(w: S.World, run: int) -> dict:
+    """What the data can show about satisfaction and renewal at a cut: each renewal's renewed share of ARR against the
+    account's survey satisfaction the quarter before, holding that quarter's usage fixed, with standard errors
+    clustered by account. Taking satisfaction from before the renewal keeps the accounts that cancel, which drop out of
+    later surveys. The survey's noise hides part of the planted effect, so this reads lower than effect_size."""
+    rn, pn = w.tables["renewals"], w.panel
+    k = np.searchsorted(S.DAY0, rn["day"], side="right") - 1
+    key = pn["account"] * S.Q + pn["quarter"]
+    order = np.argsort(key)
+    want = rn["account"] * S.Q + (k // 3 - 1)
+    pos = np.clip(np.searchsorted(key[order], want), 0, len(key) - 1)
+    hit = (key[order][pos] == want) & (k >= S.FIRST) & (k <= CUTS[run])
+    row = order[pos[hit]]
+    y = 100 * rn["arr_after"][hit] / rn["arr_before"][hit]
+    x = np.column_stack([pn["satisfaction"][row], np.ones(int(hit.sum())), pn["usage"][row]])
+    beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+    score = x * (y - x @ beta)[:, None]
+    _, cl = np.unique(rn["account"][hit], return_inverse=True)
+    g = np.zeros((cl.max() + 1, x.shape[1]))
+    np.add.at(g, cl, score)
+    bread = np.linalg.inv(x.T @ x)
+    n, G = len(y), len(g)
+    se = float(np.sqrt((bread @ (g.T @ g) @ bread)[0, 0] * G / (G - 1) * (n - 1) / (n - x.shape[1])))
+    b = float(beta[0])
+    return {"renewals": n, "pts_per_survey_point": round(b, 2), "low": round(b - 1.96 * se, 2), "high": round(b + 1.96 * se, 2),
+            "reads": b - 1.96 * se > 0}
+
+
 def reconciliation(w: S.World) -> dict:
     s = w.series
     out = {}
@@ -222,6 +250,7 @@ def drivers(w: S.World) -> list[dict]:
     """Every driver the memo suggests or the data can support, with its true answer. A verdict of for means
     the cause moves the effect with the expected sign; against means it has no effect, or the opposite."""
     p, e, trap = S.PARAMS, w.effects, w.company == "trap"
+    sr = {r: satisfaction_renewal(w, r) for r in CUTS}
     usage_on_bugs = p["trap_usage_on_bugs"] * float(np.exp((p["trap_bug_friction"] ** 2 + p["bug_monthly_noise"] ** 2) / 2))
     return [
         {"cause": "bug_reports_per_account", "effect": "product_satisfaction", "sign": "-",
@@ -235,9 +264,17 @@ def drivers(w: S.World) -> list[dict]:
         {"cause": "weekly_active_usage", "effect": "bug_reports_per_account", "sign": "+", "verdict": "for" if trap else "against",
          "common_cause": None, "effect_size": round(usage_on_bugs, 4) if trap else 0.0,
          "unit": "bug reports a month per usage point", "strongest_rung": "adjusted"},
+        {"cause": "bug_reports_per_account", "effect": "weekly_active_usage", "sign": "-", "verdict": "against", "common_cause": None,
+         "effect_size": 0.0, "unit": "usage points per bug report a month", "strongest_rung": "adjusted",
+         "why": ("Usage drives bug reports, not the reverse, so the raw link runs the wrong way.") if trap
+                else "Bug reports and usage are unrelated."},
         {"cause": "product_satisfaction", "effect": "renewal_rate", "sign": "+", "verdict": "for", "common_cause": None,
          "effect_size": e["satisfaction_on_renewal_pts_per_point"], "unit": "renewal points per satisfaction point, ARR-weighted",
-         "strongest_rung": "adjusted", "why": "Satisfaction lowers the chance an account cancels at renewal."},
+         "strongest_rung": {f"run {r}": "adjusted" if sr[r]["reads"] else None for r in CUTS},
+         "readable": {f"run {r}": sr[r] for r in CUTS},
+         "why": ("Satisfaction lowers the chance an account cancels at renewal. An account that cancels drops out of later "
+                 "surveys, so only satisfaction from before each renewal sees the effect, and the survey's noise hides part of "
+                 "it. Where it doesn't read yet, the level should stay untested: never against.")},
         {"cause": "weekly_active_usage", "effect": "renewal_rate", "sign": "+", "verdict": "for", "common_cause": None,
          "effect_size": e["usage_on_renewal_direct_pts_per_10"], "unit": "renewal points per 10 usage points, directly, not through satisfaction",
          "strongest_rung": "adjusted", "why": "Accounts that renew cut seats that sat unused."},

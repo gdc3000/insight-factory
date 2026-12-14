@@ -181,6 +181,17 @@
       "strongest_rung": "adjusted"
     },
     {
+      "cause": "bug_reports_per_account",
+      "effect": "weekly_active_usage",
+      "sign": "-",
+      "verdict": "against",
+      "common_cause": null,
+      "effect_size": 0.0,
+      "unit": "usage points per bug report a month",
+      "strongest_rung": "adjusted",
+      "why": "Usage drives bug reports, not the reverse, so the raw link runs the wrong way."
+    },
+    {
       "cause": "product_satisfaction",
       "effect": "renewal_rate",
       "sign": "+",
@@ -188,8 +199,27 @@
       "common_cause": null,
       "effect_size": 4.55,
       "unit": "renewal points per satisfaction point, ARR-weighted",
-      "strongest_rung": "adjusted",
-      "why": "Satisfaction lowers the chance an account cancels at renewal."
+      "strongest_rung": {
+        "run 1": null,
+        "run 2": "adjusted"
+      },
+      "readable": {
+        "run 1": {
+          "renewals": 7740,
+          "pts_per_survey_point": 1.32,
+          "low": -0.13,
+          "high": 2.77,
+          "reads": false
+        },
+        "run 2": {
+          "renewals": 11471,
+          "pts_per_survey_point": 1.35,
+          "low": 0.2,
+          "high": 2.49,
+          "reads": true
+        }
+      },
+      "why": "Satisfaction lowers the chance an account cancels at renewal. An account that cancels drops out of later surveys, so only satisfaction from before each renewal sees the effect, and the survey's noise hides part of it. Where it doesn't read yet, the level should stay untested: never against."
     },
     {
       "cause": "weekly_active_usage",

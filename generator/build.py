@@ -214,6 +214,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=SEED, help=f"seed to build (default {SEED})")
     ap.add_argument("--search", action="store_true", help="search for the first passing seed from --seed (default 1)")
     ap.add_argument("--limit", type=int, default=3000, help="seeds to try before giving up")
+    ap.add_argument("--truth-only", action="store_true",
+                    help="rewrite only truth/<company>.json from the same simulation, leaving companies/ as built")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -231,6 +233,11 @@ def main() -> None:
     print(f"Seed {seed} passes every acceptance check.")
     numbers = T.memo_numbers(trap, control)
     tg = T.targets(numbers)
+    if args.truth_only:
+        for w in (trap, control):
+            (TRUTH / f"{w.company}.json").write_text(json.dumps(T.ground_truth(w, numbers, tg, info), indent=2, default=_json) + "\n")
+            print(f"{w.company}: wrote truth/{w.company}.json")
+        return
     clear_generated()
     for w in (trap, control):
         counts = write_company(w, numbers, tg, info)

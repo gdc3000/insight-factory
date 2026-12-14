@@ -1,13 +1,19 @@
 """One agent run's tools, without the SDK: the metric layer, the draft tree, and the proposals.
 
 A session is bound to one company and one run. At the start it copies the company's dbt project (models
-and semantic models, never target/ or logs/) and that run's warehouse into a fresh scratch folder, and
-every MetricFlow call runs there. No tool takes a path, so the agent reaches the memo, the semantic
-models, its run's data, and nothing else: not the other run's warehouse, truth/, the generator, or the
-fixture. The run writes only to its own folder, trees/<company>/run<N>/.
+and semantic models, never target/ or logs/) and that run's warehouse into a fresh scratch folder, adds the
+metrics approved so far, and runs every MetricFlow call there. No tool takes a path, so the agent reaches the
+memo, the semantic models, its run's data, the approved tree, and nothing else: not the other run's warehouse,
+truth/, the generator, or the fixture. A run writes only to its own folder, <root>/run<N>/<phase>/, where <root>
+is trees/<company> or a scratch copy for the evals.
+
+Values follow two rules about complete periods. A quarter sits at its last month (Q2 2025 is 2025-06), and a
+quarter that ends after the data cut is left out. A conversion metric's month is left out until every account
+in it has had the whole window by the data cut, since its last month would otherwise read low.
 """
 
 import calendar
+import datetime
 import json
 import pathlib
 import re
@@ -19,6 +25,7 @@ import tempfile
 import yaml
 
 import formula as F
+import tree as T
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 METRIC_LAYER = ROOT / "generator" / "metric_layer.py"
@@ -91,24 +98,85 @@ def fmt(v: float | None, format_: str) -> str:
     return f"{v:,.0f}" if abs(v) >= 1000 else f"{v:.4g}"
 
 
+def quarter_end(ym: str) -> str:
+    """The last month of ym's quarter."""
+    y, m = map(int, ym.split("-"))
+    return f"{y}-{(m - 1) // 3 * 3 + 3:02d}"
+
+
+WINDOW = re.compile(r"^\s*(\d+)\s*(day|week|month)s?\s*$")
+
+
+def complete_through(m: dict, through: str) -> str:
+    """The last month a metric's values are complete at a data cut ending with the month through."""
+    conv = ((m.get("type_params") or {}).get("conversion_type_params") or {}) if m.get("type") == "conversion" else {}
+    w = WINDOW.match(str(conv.get("window", "")))
+    if not w:
+        return through
+    days = int(w[1]) * {"day": 1, "week": 7, "month": 31}[w[2]]
+    cut = datetime.date.fromisoformat(month_end(through))
+    ym = through
+    while datetime.date.fromisoformat(month_end(ym)) + datetime.timedelta(days=days) > cut:
+        ym = F.shift(ym, -1)
+    return ym
+
+
+def approved_metrics(log: "T.Log") -> dict[str, dict]:
+    """The metric definitions the approved tree uses, from the run folder each approving proposal came from.
+    A later approval of the same metric name replaces the earlier definition."""
+    out: dict[str, dict] = {}
+    for p in log.proposals:
+        if p.get("status") != "approved" or not p.get("source"):
+            continue
+        f = log.root / p["source"] / "metrics.yml"
+        defs = {m["name"]: m for m in (yaml.safe_load(f.read_text()) or {}).get("metrics", [])} if f.exists() else {}
+        want = []
+        for c in p["changes"]:
+            x = c.get("add_node") or c.get("change_node") or {}
+            if x.get("metric"):
+                want.append(x["metric"])
+            if x.get("formula"):
+                want += sorted(F.refs(x["formula"])[1])
+        stack = list(want)
+        while stack:
+            name = stack.pop(0)
+            if name in defs:
+                out[name] = defs[name]
+                stack += metric_deps(defs[name])
+    return out
+
+
+LIVE = "if_live_accounts"  # an internal metric: the accounts live in each period, for zero-filling summed metrics
+
+
 class Session:
-    def __init__(self, company: str, run: int, out: pathlib.Path):
+    def __init__(self, company: str, run: int, out: pathlib.Path, root: pathlib.Path | None = None):
         src = ROOT / "companies" / company
         self.run = RUNS[run]
-        self.date, self.through = self.run["date"], self.run["through"]
+        self.root = root or ROOT / "trees" / company
+        self.log = T.Log(self.root)
+        self.state = T.State(self.log)
+        decided = [str(p["decided"]) for p in self.log.proposals if p.get("decided")]
+        self.date, self.through = max([self.run["date"], *decided]), self.run["through"]
         self.out = out
         self.memo = (src / "memo.md").read_text()
         self.semantic = (src / "dbt" / "models" / "semantic_models.yml").read_text()
+        self.agg = {m["name"]: m.get("agg") for sm in yaml.safe_load(self.semantic)["semantic_models"] for m in sm.get("measures") or []}
         self.scratch = pathlib.Path(tempfile.mkdtemp(prefix="if-agent-"))
         shutil.copytree(src / "dbt", self.scratch / "dbt", ignore=shutil.ignore_patterns("target", "logs", "metrics"))
         (self.scratch / "dbt" / "models" / "metrics").mkdir()
         (self.scratch / "tmp").mkdir()
         shutil.copy(src / f"run{run}" / "warehouse.duckdb", self.scratch / "warehouse.duckdb")
         self.metric_file = self.scratch / "dbt" / "models" / "metrics" / "agent.yml"
-        self.metrics: dict[str, dict] = {}  # name -> definition, as the agent wrote it
+        self.approved = approved_metrics(self.log)  # name -> definition, as the approved tree has it
+        self.metrics: dict[str, dict] = dict(self.approved)  # name -> definition: the approved ones plus the agent's
         self.values: dict[str, dict[str, float | None]] = {}  # name -> {YYYY-MM: display value}
+        self.incomplete: dict[str, list[str]] = {}  # name -> months left out because they aren't complete yet
+        self._by_account: dict[str, dict] = {}
+        self._dims: dict | None = None
         self.nodes: dict[int, dict] = {}
-        self.next_node = 1
+        ever = [c["add_node"]["node"] for p in self.log.proposals for c in p["changes"] if "add_node" in c]
+        self.next_node = max(ever, default=0) + 1  # a node's number is never reused
         self.targets: dict[int, dict] = {}
         self.drivers: dict[str, dict] = {}
         self.submitted: list[dict] | None = None
@@ -118,7 +186,8 @@ class Session:
         return self.memo
 
     def read_metric_layer(self) -> str:
-        return (f"The data run through {self.through}. Billing history starts in January 2023.\n\n"
+        return (f"The data run through {self.through}. Billing history starts in January 2023. A quarterly metric's value "
+                f"sits at the quarter's last month: Q2 2025 is 2025-06.\n\n"
                 f"# The data team's semantic models\n\n{self.semantic}")
 
     # ---------- Metrics ----------
@@ -131,21 +200,143 @@ class Session:
         keep = [ln for ln in keep if not ln.startswith(("Running with dbt", "Registered adapter", "Unable to do partial parsing"))]
         return "\n".join(keep)[-2000:]
 
-    def _query(self, metrics: dict[str, dict]) -> dict[str, dict]:
+    def _layer(self, metrics: dict[str, dict], req: dict) -> dict:
+        """Write the metric file and run one request through MetricFlow in the scratch project."""
         self.metric_file.write_text(yaml.safe_dump({"metrics": list(metrics.values())}, sort_keys=False, allow_unicode=True))
-        req = {"metrics": {n: m["config"]["meta"]["grain"] for n, m in metrics.items()},
-               "start": FIRST_QUERY, "end": month_end(self.through)}
+        req = {"start": FIRST_QUERY, "end": month_end(self.through), **req}
         env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(self.scratch), "TMPDIR": str(self.scratch / "tmp"),
                "LANG": "en_US.UTF-8"}  # no API key or other secret for a metric file's Jinja to read
         res = subprocess.run([sys.executable, str(METRIC_LAYER), str(self.scratch / "dbt"), str(self.scratch / "warehouse.duckdb"),
                               json.dumps(req)], capture_output=True, text=True, env=env, cwd=self.scratch)
         if res.returncode:
             raise ToolError("MetricFlow refused the metrics:\n" + self._clean(res.stderr or res.stdout))
-        raw = json.loads(res.stdout.strip().splitlines()[-1])
+        return json.loads(res.stdout.strip().splitlines()[-1])
+
+    def _key(self, name: str, grain: str, period: str) -> str | None:
+        """A period's month as the tree keys it, or None when the period isn't complete at the data cut."""
+        ym = quarter_end(period[:7]) if grain == "quarter" else period[:7]
+        return None if ym > complete_through(self.metrics[name], self.through) else ym
+
+    def _parts(self, name: str) -> tuple[str, str] | None:
+        """A ratio's numerator and denominator, when it divides two metrics with no filter, alias, or offset."""
+        m = self.metrics[name]
+        tp = m.get("type_params") or {}
+        if m.get("type") != "ratio" or m.get("filter"):
+            return None
+        refs = [tp.get(k) for k in ("numerator", "denominator")]
+        if not all(isinstance(r, str) or (isinstance(r, dict) and set(r) <= {"name"}) for r in refs):
+            return None
+        num, den = (ref_name(r) for r in refs)
+        return (num, den) if num in self.metrics and den in self.metrics else None
+
+    def _leaves(self, name: str, grain: str, out: set) -> None:
+        parts = self._parts(name)
+        if parts:
+            for x in parts:
+                self._leaves(x, grain, out)
+        else:
+            out.add((name, grain))
+
+    def _compose(self, name: str, grain: str) -> dict:
+        """Per-account values in MetricFlow's units. A ratio divides its parts here, so a period with no numerator rows reads 0
+        wherever the denominator has a value. A conversion metric's account with a base event and no conversion reads 0."""
+        parts = self._parts(name)
+        if parts:
+            num, den = (self._compose(x, grain) for x in parts)
+            start = self._first(parts[0], grain)
+            return {k: (num.get(k) or 0.0) / d for k, d in den.items() if d and start and k[1] >= start}
+        raw = self._by_account[(name, grain)]
+        if self.metrics[name].get("type") == "conversion":
+            return {k: (0.0 if v is None else v) for k, v in raw.items()}
+        if self._additive(name):
+            cut, start = complete_through(self.metrics[name], self.through), self._first(name, grain)
+            return {**{k: 0.0 for k in self._live(grain) if start and start <= k[1] <= cut},
+                    **{k: (0.0 if v is None else v) for k, v in raw.items()}}
+        return raw
+
+    def _first(self, name: str, grain: str) -> str | None:
+        """The first period any account has rows for a metric: before it the data don't exist yet, so nothing reads 0."""
+        parts = self._parts(name)
+        if parts:
+            return self._first(parts[0], grain)
+        raw = self._by_account[(name, grain)]
+        return min((k[1] for k, v in raw.items() if v is not None), default=None)
+
+    def _additive(self, name: str) -> bool:
+        """A simple or cumulative metric that sums or counts rows, so a live account with no rows in a period has 0."""
+        m = self.metrics[name]
+        tp = m.get("type_params") or {}
+        if m.get("type") not in ("simple", "cumulative"):
+            return False
+        measure = ref_name(tp.get("measure"))
+        if measure is None and tp.get("metric"):  # a cumulative metric over another metric
+            inner = ref_name(tp["metric"])
+            return inner in self.metrics and self._additive(inner)
+        return self.agg.get(measure) in ("sum", "count", "count_distinct", "sum_boolean")
+
+    def _live(self, grain: str) -> set:
+        """The (account, period) pairs where the account was live: it has a month-end ARR row in the period."""
+        key = (LIVE, grain)
+        if key not in self._by_account:
+            live = {"name": LIVE, "label": "Live accounts", "description": "Accounts with a month-end ARR row.", "type": "simple",
+                    "type_params": {"measure": "active_accounts"}, "config": {"meta": {"format": "number", "grain": grain}}}
+            raw = self._layer({**self.metrics, LIVE: live}, {"metrics": {LIVE: grain}, "group_by": ["account"]})[LIVE]
+            cols = raw["columns"]
+            ti, ai = next(i for i, c in enumerate(cols) if c.startswith("metric_time")), cols.index("account")
+            self._by_account[key] = {(row[ai], quarter_end(row[ti][:7]) if grain == "quarter" else row[ti][:7]): 1.0
+                                     for row in raw["rows"]}
+        return set(self._by_account[key])
+
+    def by_account(self, names: list[str]) -> dict[str, dict[tuple[str, str], float | None]]:
+        """Each metric per account and period, at its own grain, in display units: {name: {(account, YYYY-MM): value}}."""
+        need: set = set()
+        for n in names:
+            self._leaves(n, self.metrics[n]["config"]["meta"]["grain"], need)
+        for grain in ("month", "quarter"):
+            todo = sorted(x for x, g in need if g == grain and (x, g) not in self._by_account)
+            if not todo:
+                continue
+            raw = self._layer(self.metrics, {"metrics": {x: grain for x in todo}, "group_by": ["account"]})
+            for x in todo:
+                cols = raw[x]["columns"]
+                ti, ai, vi = next(i for i, c in enumerate(cols) if c.startswith("metric_time")), cols.index("account"), cols.index(x)
+                out = {}
+                for row in raw[x]["rows"]:
+                    ym = self._key(x, grain, row[ti])
+                    if ym is not None:
+                        out[(row[ai], ym)] = row[vi]
+                self._by_account[(x, grain)] = out
+        res = {}
+        for n in names:
+            meta = self.metrics[n]["config"]["meta"]
+            res[n] = {k: (None if v is None else v * SCALE[meta["format"]]) for k, v in self._compose(n, meta["grain"]).items()}
+        return res
+
+    def account_dimensions(self, dims: dict[str, str]) -> dict[str, dict]:
+        """Each account's attributes: {account: {plain name: value}}."""
+        if self._dims is None:
+            raw = self._layer(self.metrics, {"metrics": {}, "dimensions": ["account", *dims.values()]})["_dimensions"]
+            cols = raw["columns"]
+            self._dims = {}
+            for row in raw["rows"]:
+                rec = dict(zip(cols, row))
+                self._dims[rec["account"]] = {k: (str(rec[v])[:7] if rec[v] is not None and k == "signup_month" else rec[v])
+                                              for k, v in dims.items()}
+        return self._dims
+
+    def _query(self, metrics: dict[str, dict]) -> dict[str, dict]:
+        raw = self._layer(metrics, {"metrics": {n: m["config"]["meta"]["grain"] for n, m in metrics.items()}})
         out = {}
         for n, series in raw.items():
-            k = SCALE[metrics[n]["config"]["meta"]["format"]]
-            out[n] = {p[:7]: (None if v is None else v * k) for p, v in series.items()}
+            meta = metrics[n]["config"]["meta"]
+            k, last = SCALE[meta["format"]], complete_through(metrics[n], self.through)
+            out[n], self.incomplete[n] = {}, []
+            for p, v in series.items():
+                ym = quarter_end(p[:7]) if meta["grain"] == "quarter" else p[:7]
+                if ym > last:
+                    self.incomplete[n].append(ym)
+                    continue
+                out[n][ym] = None if v is None else v * k
         return out
 
     def define_metrics(self, text: str) -> str:
@@ -171,10 +362,10 @@ class Session:
             if name in names:
                 raise ToolError(f"{name} is defined twice in this call.")
             meta = (m.get("config") or {}).get("meta") or {}
-            if meta.get("format") not in SCALE:
-                raise ToolError(f"{name}: config.meta.format must be usd, pct, or number.")
-            if meta.get("grain") not in GRAINS:
-                raise ToolError(f"{name}: config.meta.grain must be month or quarter.")
+            bad = ([] if meta.get("format") in SCALE else ["config.meta.format must be usd, pct, or number"]) + (
+                [] if meta.get("grain") in GRAINS else ["config.meta.grain must be month or quarter"])
+            if bad:
+                raise ToolError(f"{name}: " + ", and ".join(bad) + ".")
             if not isinstance(meta.get("unit", ""), str):
                 raise ToolError(f"{name}: config.meta.unit must be a string; use \"\" for none.")
             meta.setdefault("unit", "")
@@ -191,6 +382,7 @@ class Session:
                 self.metric_file.unlink(missing_ok=True)
             raise
         self.metrics, self.values = merged, values
+        self._by_account = {k: v for k, v in self._by_account.items() if k[0] not in names}
         lines = []
         for n in names:
             meta = self.metrics[n]["config"]["meta"]
@@ -201,7 +393,11 @@ class Session:
                 continue
             vals = ", ".join(f"{p} {fmt(v, meta['format'])}" for p, v in series)
             unit = {"usd": "$M", "pct": "percent", "number": "as is"}[meta["format"]]
-            lines.append(f"{n}{replaced} ({meta['grain']}, {unit}): {vals}")
+            grain = "quarter, at each quarter's last month" if meta["grain"] == "quarter" else meta["grain"]
+            late = self.incomplete.get(n) or []
+            note = (f" {', '.join(late)} left out: not every account in it has had the whole window by the end of {self.through}."
+                    if late and self.metrics[n].get("type") == "conversion" else "")
+            lines.append(f"{n}{replaced} ({grain}, {unit}): {vals}.{note}")
         return "\n".join(lines)
 
     # ---------- The draft ----------
@@ -327,6 +523,14 @@ class Session:
         start, by = str(a.get("from", "")), str(a.get("by", ""))
         if not MONTH.match(start) or not MONTH.match(by) or start >= by:
             raise ToolError("from and by are months as YYYY-MM, with from before by.")
+        snapped = ""
+        if node.get("metric") and self.metrics[node["metric"]]["config"]["meta"]["grain"] == "quarter":
+            qs, qb = quarter_end(start), quarter_end(by)
+            if (qs, qb) != (start, by):
+                snapped = f" Node {n} is quarterly, so its target sits at each quarter's last month: {qs} and {qb}."
+            start, by = qs, qb
+            if start >= by:
+                raise ToolError("from and by fall in the same quarter.")
         try:
             value = float(a["value"])
         except (KeyError, TypeError, ValueError):
@@ -338,7 +542,7 @@ class Session:
                            "docs": [{"title": d["title"].strip(), "by": d["by"].strip()} for d in docs]}
         msg = f"Set node {n}'s target: {fmt(value, self._format(n))} by {by}, counting from {start}"
         at = self.latest(n, start) if node.get("metric") else None
-        return msg + (f", when it was {fmt(at[1], self._format(n))} ({at[0]})." if at else ".")
+        return msg + (f", when it was {fmt(at[1], self._format(n))} ({at[0]})." if at else ".") + snapped
 
     def _format(self, n: int) -> str:
         m = self.nodes[n].get("metric")
@@ -464,7 +668,8 @@ class Session:
         if problems:
             raise ToolError("\n".join(problems))
         self.submitted = []
-        for i, (p, items, who) in enumerate(out, 1):
+        first = self.log.next_id("P")
+        for i, (p, items, who) in enumerate(out, first):
             changes = []
             for n in sorted(int(v) for k, v in items if k == "node"):
                 node = self.nodes[n]
@@ -506,6 +711,6 @@ class Session:
         (self.out / "proposals.yaml").write_text(head + yaml.safe_dump(self.submitted, sort_keys=False, allow_unicode=True, width=110))
         metrics = [self.metrics[m] for m in self.used_metrics()]
         (self.out / "metrics.yml").write_text(
-            f"# The MetricFlow metrics run {self.run['run']}'s proposals use, for the company's models/metrics/ once approved.\n"
+            f"# The MetricFlow metrics run {self.run['run']}'s proposals use. Approving a proposal writes the ones it uses to the company's models/metrics/.\n"
             + yaml.safe_dump({"metrics": metrics}, sort_keys=False, allow_unicode=True, width=110))
         (self.out / "run.yaml").write_text(yaml.safe_dump(self.run, sort_keys=False))

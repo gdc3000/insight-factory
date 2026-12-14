@@ -1,16 +1,22 @@
-"""The goal-tree agent: loop steps 1 to 3 (draft, map, and hypothesize) on one company's run.
+"""The goal-tree agent, one phase of one company's run.
 
-    uv run agent/agent.py trap 1
+    uv run agent/agent.py trap 1 draft     loop steps 1 to 3: draft, map, and hypothesize
+    uv run agent/agent.py trap 1 test      loop steps 4 and 5: test the queue and propose the research
 
-The agent reads the strategy memo and the data team's semantic models, drafts the tree with numbered
-nodes and the memo's targets, writes one MetricFlow metric per node, puts formulas on nodes that add up
-from their children, states every other link as a driver, and submits it all as pending proposals in
-trees/<company>/run<N>/. Its only tools are the ones defined here (see session.py for what they reach):
-built-in tools are off, no settings load from the machine, and the agent never learns which company it's
-on. A run stops when it passes MAX_BUDGET_USD.
+The draft phase reads the strategy memo and the data team's semantic models, drafts the tree with numbered nodes
+and the memo's targets, writes one MetricFlow metric per node, puts formulas on nodes that add up from their
+children, states every other link as a driver, and submits it all as pending proposals. The test phase works the
+approved tree's queue in the order code sets, one agent session per driver (see testing.py), and submits its
+research and initiatives as pending proposals. Each phase writes to <root>/run<N>/<phase>/, and
+agent/approve.py moves its proposals into the log.
 
-The API key comes from ANTHROPIC_API_KEY, or the file named by INSIGHT_FACTORY_KEY_FILE
-(default ~/.config/insight-factory/anthropic_api_key).
+The agent's only tools are the ones defined here (see session.py for what they reach): built-in tools are off, no
+settings load from the machine, and the agent never learns which company it's on. A session stops when it passes
+its budget, which the SDK prices at API rates whichever credential runs it.
+
+Credentials: an API key from ANTHROPIC_API_KEY or the file named by INSIGHT_FACTORY_KEY_FILE (default
+~/.config/insight-factory/anthropic_api_key). For the author's local testing only, --auth subscription runs on a
+Claude subscription token from CLAUDE_CODE_OAUTH_TOKEN or ~/.config/insight-factory/claude_oauth_token.
 """
 
 import argparse
@@ -35,12 +41,16 @@ from claude_agent_sdk import (
     tool,
 )
 
-from session import ROOT, Session, ToolError
+import testing
+from session import ROOT, RUNS, Session, ToolError
 
 MODEL = "claude-opus-5-5"
 EFFORT = "high"
 MAX_TURNS = 60
-MAX_BUDGET_USD = 1.25
+MAX_BUDGET_USD = 1.25  # the draft phase
+ITEM_TURNS = 30
+ITEM_BUDGET_USD = 0.50  # one queue item in the test phase
+RUN_BUDGET_USD = 3.00  # the whole test phase: it stops starting items past this
 
 SYSTEM = """You are the goal-tree agent for a company. You draft its goal tree from its strategy memo and map each node to the company's metric layer. A person approves every change you propose.
 
@@ -96,6 +106,41 @@ Proposals
 
 PROMPT = {1: "It's July 2, 2025, and the data run through June 2025. Draft the goal tree from the strategy memo, map each node "
              "to a metric, and state its formulas and drivers. Then submit it as proposals."}
+
+TEST_SYSTEM = """You are the research agent for a company's goal tree. The tree breaks the company's goal into numbered nodes, each measured by a MetricFlow metric, and links them with drivers. A driver is a testable claim that one node moves another, with an expected sign, such as "8→6: higher weekly usage raises product satisfaction." A person accepts every piece of research before it changes a driver's level.
+
+Each session tests one driver. Your tools reach the strategy memo, the approved tree, the data team's semantic models, and the metric layer, and nothing else.
+
+Analyses
+- run_analysis builds a panel with one row per account and period from metrics grouped by account, then runs one method on it. Any metric works: a node's metric, or one you define with define_metrics, such as an account's size.
+- Methods: correlation; partial correlation, holding controls fixed; and regression, the outcome on the predictor plus controls, with standard errors clustered by account. within compares each account with others in the same group, such as its segment, or with its own average (account). lag takes the predictor and controls from earlier periods.
+- Code sets each piece of research's rung on the evidence ladder from the analysis it rests on:
+  - Observed: a correlation, or a regression with no controls.
+  - Adjusted: a partial correlation, a comparison within groups, or a regression with controls, including lagged and fixed-effects models.
+- A driver's level is its highest rung with research for it, or against when research against it sits on that rung or higher. Inconclusive research doesn't change the level.
+
+Research
+- write_research records the research one analysis supports, for the driver you're testing. Give a direction:
+  - for: the estimate has the expected sign and its 95% interval excludes zero.
+  - against: the estimate has the opposite sign with an interval that excludes zero, or it sits near zero with an interval narrow enough to rule out an effect of the expected sign that would matter.
+  - inconclusive: the interval is too wide to tell.
+- Base the verdict on the analysis that isolates the driver best.
+- Code lists what the analysis held fixed. If one of those drives both ends of the driver, so that holding it fixed removes or reverses the raw link, name it as the common cause. Leave the common cause out otherwise.
+- Write each finding as one plain sentence an executive can read. Use the caveat for what a reader needs to weigh the result.
+- When the data can't settle a driver but a test or study could, propose a research initiative for the team that would run it, with the month its result can be read. Propose a data initiative when the data a driver needs is missing or wrong. Don't propose business initiatives.
+
+Proposals
+- End by submitting everything you wrote with submit_proposals: one proposal per decider, each with a plain-language title and a one- or two-sentence summary an executive can read. Code names the decider and rejects a proposal that needs two.
+- Then reply with one or two sentences: the driver's verdict and why."""
+
+
+def test_prompt(t: "testing.TestRun", d: str, i: int, total: int) -> str:
+    S, x = t.state, t.state.drivers[d]
+    sign = {"+": "positive", "-": "negative"}[x["sign"]]
+    return (f"It's {t.s.date}, and the data run through {t.s.through}. This is item {i} of {total} in the queue.\n\n"
+            f"Test driver {d}: \"{x['statement']}\" Expected sign: {sign}. It runs from node {x['from']} "
+            f"({S.nodes[x['from']]['name']}) to node {x['to']} ({S.nodes[x['to']]['name']}).")
+
 
 OBJ = {"type": "object", "properties": {}}
 NODE_SCHEMA = {
@@ -153,7 +198,7 @@ def text(s: str, error: bool = False) -> dict:
     return out
 
 
-def build_tools(s: Session, calls: list) -> list:
+def wrap_tools(specs: list[tuple], calls: list) -> list:
     def wrap(name, fn, blocking=False):
         async def handler(args: dict) -> dict:
             try:
@@ -167,7 +212,11 @@ def build_tools(s: Session, calls: list) -> list:
             return text(out, err)
         return handler
 
-    specs = [
+    return [tool(name, desc, schema)(wrap(name, fn, blocking)) for name, desc, schema, fn, blocking in specs]
+
+
+def draft_tools(s: Session) -> list[tuple]:
+    return [
         ("read_memo", "Read the company's strategy memo.", OBJ, lambda a: s.read_memo(), False),
         ("read_metric_layer", "Read the data team's semantic models: the measures and dimensions metrics are built from.", OBJ,
          lambda a: s.read_metric_layer(), False),
@@ -185,7 +234,6 @@ def build_tools(s: Session, calls: list) -> list:
         ("submit_proposals", "Submit the whole draft as proposals. Every node, target, and driver goes in exactly one proposal.",
          SUBMIT_SCHEMA, lambda a: s.submit(a["proposals"]), False),
     ]
-    return [tool(name, desc, schema)(wrap(name, fn, blocking)) for name, desc, schema, fn, blocking in specs]
 
 
 def api_key() -> str:
@@ -197,36 +245,54 @@ def api_key() -> str:
     return path.read_text().strip()
 
 
-async def run(company: str, run_no: int) -> dict:
-    out = ROOT / "trees" / company / f"run{run_no}"
-    if out.exists():
-        sys.exit(f"{out} exists. Move it aside before running again.")
-    if run_no not in PROMPT:
-        sys.exit(f"Run {run_no} isn't built yet.")
-    s, calls = Session(company, run_no, out), []
-    tools = build_tools(s, calls)
+def credentials(auth: str) -> dict:
+    """The environment that authenticates the CLI. The SDK passes this process's environment through to it, so this
+    removes every inherited CLAUDE* and ANTHROPIC* variable (another credential, which can outrank the one given here,
+    or a parent Claude Code session's settings and messaging socket) once it has read the one it needs."""
+    if auth == "api":
+        env = {"ANTHROPIC_API_KEY": api_key()}
+    else:
+        token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
+        path = pathlib.Path("~/.config/insight-factory/claude_oauth_token").expanduser()
+        if not token and path.exists():
+            token = "".join(path.read_text().split())  # a token has no whitespace; a copy from a terminal can wrap it
+        if not token:
+            sys.exit(f"No subscription token: set CLAUDE_CODE_OAUTH_TOKEN or save one to {path} (claude setup-token makes one).")
+        env = {"CLAUDE_CODE_OAUTH_TOKEN": token}
+    for k in [k for k in os.environ if k.startswith(("CLAUDE", "ANTHROPIC"))]:
+        del os.environ[k]
+    return env
+
+
+INIT_KEYS = ("tools", "mcp_servers", "model", "permissionMode", "apiKeySource", "slash_commands", "skills", "plugins")
+
+
+async def session(prompt: str, system: str, specs: list[tuple], cfg: dict, turns: int, budget: float) -> dict:
+    """One agent session with only the given tools. Returns its transcript, last text, result, and what it saw."""
+    calls: list = []
+    tools = wrap_tools(specs, calls)
     server = create_sdk_mcp_server("factory", "0.1.0", tools)
+    transcript, summary, result, init = [], "", None, None
+    started = time.time()
     with tempfile.TemporaryDirectory() as home:
         options = ClaudeAgentOptions(
-            model=MODEL,
+            model=cfg["model"],
             effort=EFFORT,
-            system_prompt=SYSTEM,
+            system_prompt=system,
             tools=[],
             allowed_tools=[f"mcp__factory__{t.name}" for t in tools],
             mcp_servers={"factory": server},
             strict_mcp_config=True,
             setting_sources=[],
             permission_mode="dontAsk",
-            max_turns=MAX_TURNS,
-            max_budget_usd=MAX_BUDGET_USD,
+            max_turns=turns,
+            max_budget_usd=budget,
             cwd=home,
-            env={"ANTHROPIC_API_KEY": api_key(), "CLAUDE_CONFIG_DIR": home},
+            env={**cfg["env"], "CLAUDE_CONFIG_DIR": home},
         )
-        transcript, summary, result, init = [], "", None, None
-        started = time.time()
-        async for msg in query(prompt=PROMPT[run_no], options=options):
+        async for msg in query(prompt=prompt, options=options):
             if isinstance(msg, SystemMessage) and msg.subtype == "init":
-                init = {k: msg.data.get(k) for k in ("tools", "mcp_servers", "model", "permissionMode", "slash_commands", "skills", "plugins")}
+                init = {k: msg.data.get(k) for k in INIT_KEYS}
             elif isinstance(msg, AssistantMessage):
                 for b in msg.content:
                     if isinstance(b, TextBlock):
@@ -236,35 +302,90 @@ async def run(company: str, run_no: int) -> dict:
                         transcript.append({"tool": b.name, "input": b.input})
             elif isinstance(msg, ResultMessage):
                 result = msg
+    return {"transcript": transcript, "calls": calls, "summary": summary, "init": init,
+            "seconds": round(time.time() - started), "result": result.subtype if result else None,
+            "turns": result.num_turns if result else None, "cost": result.total_cost_usd if result else None,
+            "usage": result.usage if result else None}
+
+
+def meta_head(company: str, run_no: int, phase: str, cfg: dict) -> dict:
+    return {"company": company, "run": run_no, "phase": phase, "model": cfg["model"], "effort": EFFORT, "auth": cfg["auth"],
+            "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+
+
+async def draft(company: str, run_no: int, root: pathlib.Path, out: pathlib.Path, cfg: dict) -> dict:
+    s = Session(company, run_no, out, root)
+    r = await session(PROMPT[run_no], SYSTEM, draft_tools(s), cfg, MAX_TURNS, MAX_BUDGET_USD)
     out.mkdir(parents=True, exist_ok=True)
-    meta = {
-        "company": company,
-        "run": run_no,
-        "model": MODEL,
-        "effort": EFFORT,
-        "finished": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-        "seconds": round(time.time() - started),
-        "result": result.subtype if result else None,
-        "turns": result.num_turns if result else None,
-        "cost_usd_estimate": result.total_cost_usd if result else None,
-        "budget_usd": MAX_BUDGET_USD,
-        "usage": result.usage if result else None,
-        "submitted": [p["id"] for p in s.submitted] if s.submitted else None,
-        "agent_saw": init,
-    }
+    meta = {**meta_head(company, run_no, "draft", cfg), "seconds": r["seconds"], "result": r["result"], "turns": r["turns"],
+            "cost_usd_estimate": r["cost"], "budget_usd": MAX_BUDGET_USD, "usage": r["usage"],
+            "submitted": [p["id"] for p in s.submitted] if s.submitted else None, "agent_saw": r["init"]}
     (out / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
-    (out / "summary.md").write_text(summary.strip() + "\n")
-    (out / "transcript.json").write_text(json.dumps({"agent": transcript, "tool_calls": calls}, indent=2, ensure_ascii=False) + "\n")
+    (out / "summary.md").write_text(r["summary"].strip() + "\n")
+    (out / "transcript.json").write_text(json.dumps({"agent": r["transcript"], "tool_calls": r["calls"]}, indent=2, ensure_ascii=False) + "\n")
     return meta
+
+
+async def test(company: str, run_no: int, root: pathlib.Path, out: pathlib.Path, cfg: dict, only: list[str] | None) -> dict:
+    s = Session(company, run_no, out, root)
+    if not s.state.nodes:
+        sys.exit("The approved tree is empty. Approve the draft first (agent/approve.py).")
+    if any(p.get("status") == "pending" for p in s.log.proposals):
+        sys.exit("The log has pending proposals. Decide them first, so the queue reads the tree as it stands.")
+    t = testing.TestRun(s)
+    items = [q for q in t.queue() if not only or q["id"] in only]
+    spent, done = 0.0, []
+    (out / "items").mkdir(parents=True, exist_ok=True)
+    for i, q in enumerate(items, 1):
+        if spent >= RUN_BUDGET_USD:
+            done.append({"item": q["id"], "result": "skipped: the run's budget is spent"})
+            continue
+        t.start(q["id"])
+        r = await session(test_prompt(t, q["id"], i, len(items)), TEST_SYSTEM, testing.item_tools(t), cfg, ITEM_TURNS, ITEM_BUDGET_USD)
+        fin = t.finish()
+        spent += r["cost"] or 0
+        rec = {"item": q["id"], "chain": q["chain"], "result": r["result"], "turns": r["turns"], "seconds": r["seconds"],
+               "cost_usd_estimate": r["cost"], "dropped_unsubmitted": fin["dropped"], "summary": r["summary"].strip()}
+        done.append(rec)
+        name = f"{i:02d}-{q['id'].replace('→', '-')}.json"
+        (out / "items" / name).write_text(json.dumps({**rec, "init": r["init"], "usage": r["usage"], "agent": r["transcript"],
+                                                      "tool_calls": r["calls"]}, indent=2, ensure_ascii=False) + "\n")
+        print(json.dumps({k: rec[k] for k in ("item", "result", "turns", "seconds", "cost_usd_estimate", "dropped_unsubmitted")}), flush=True)
+    t.write(out)
+    meta = {**meta_head(company, run_no, "test", cfg), "cost_usd_estimate": round(spent, 4), "item_budget_usd": ITEM_BUDGET_USD,
+            "run_budget_usd": RUN_BUDGET_USD, "queue": [q["id"] for q in items], "items": done,
+            "submitted": [p["id"] for p in t.proposals], "research": sorted(t.research, key=lambda x: int(x[1:])),
+            "initiatives": sorted(t.inits)}
+    (out / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
+    (out / "summary.md").write_text("\n\n".join(f"**{d['item']}**: {d.get('summary') or d['result']}" for d in done) + "\n")
+    return meta
+
+
+async def run(company: str, run_no: int, phase: str, root: pathlib.Path, cfg: dict, only: list[str] | None = None) -> dict:
+    out = root / f"run{run_no}" / phase
+    if out.exists():
+        sys.exit(f"{out} exists. Move it aside before running again.")
+    if phase == "draft":
+        if run_no not in PROMPT:
+            sys.exit(f"Run {run_no} has no draft phase.")
+        return await draft(company, run_no, root, out, cfg)
+    return await test(company, run_no, root, out, cfg, only)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("company", choices=["trap", "control"])
-    ap.add_argument("run", type=int)
+    ap.add_argument("run", type=int, choices=sorted(RUNS))
+    ap.add_argument("phase", choices=["draft", "test"])
+    ap.add_argument("--root", type=pathlib.Path, help="the tree's folder (default trees/<company>)")
+    ap.add_argument("--model", default=MODEL, help=f"default {MODEL}")
+    ap.add_argument("--auth", choices=["api", "subscription"], default=os.environ.get("INSIGHT_FACTORY_AUTH", "api"))
+    ap.add_argument("--only", nargs="+", help="test phase: only these drivers, such as 9→7")
     args = ap.parse_args()
-    meta = asyncio.run(run(args.company, args.run))
-    print(json.dumps({k: meta[k] for k in ("company", "run", "result", "turns", "seconds", "cost_usd_estimate", "submitted")}))
+    cfg = {"model": args.model, "auth": args.auth, "env": credentials(args.auth)}
+    root = (args.root or ROOT / "trees" / args.company).resolve()
+    meta = asyncio.run(run(args.company, args.run, args.phase, root, cfg, args.only))
+    print(json.dumps({k: meta.get(k) for k in ("company", "run", "phase", "model", "result", "turns", "cost_usd_estimate", "submitted")}))
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@ def main() -> None:
     ap.add_argument("run", type=int, choices=sorted(RUNS))
     ap.add_argument("--dir", type=pathlib.Path, help="the run folder (default trees/<company>/run<N>)")
     args = ap.parse_args()
-    run_dir = args.dir or ROOT / "trees" / args.company / f"run{args.run}"
+    run_dir = args.dir or ROOT / "trees" / args.company / f"run{args.run}" / "draft"
     through = RUNS[args.run]["through"]
     truth = json.loads((ROOT / "truth" / f"{args.company}.json").read_text())
     nodes, targets, drivers, metrics = load(run_dir)

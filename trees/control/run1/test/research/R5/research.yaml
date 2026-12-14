@@ -1,0 +1,33 @@
+id: R5
+method: Regression with controls
+how: Regressed each account's monthly weekly-active seat rate on whether it finished onboarding within 14 days,
+  comparing accounts within the same signup month and holding billed seats fixed, with standard errors clustered
+  by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 3,425 accounts, 2024-01 to 2025-06 (33,435 account-months)
+held:
+- account_billed_seats
+- signup month
+tests:
+- driver: 11→9
+  direction: for
+  effect: New accounts that finish onboarding within 14 days have about 29 points more of their seats active each
+    week than those that don't (+0.290 points per point of completion, 95% CI +0.278 to +0.302), compared with accounts
+    that signed up in the same month and holding seat count fixed.
+  finding: New accounts that finish the onboarding checklist within 14 days go on to have far more of their seats
+    active each week, about 29 points more, than accounts that signed up in the same month and don't finish it.
+analyses:
+- A22
+- A19
+- A20
+- A21
+- A23
+link: research/R5/analyses.json
+caveat: This is observational. Accounts that are already more committed may both finish onboarding and use the product
+  more, so part of the gap may be selection rather than onboarding itself. The estimate barely moves within segment,
+  acquisition channel, or onboarding flow (+0.288 to +0.290), but none of those controls rules out that selection.
+  Only the 3,425 accounts that signed up from January 2024 have onboarding data. The randomized guided-onboarding
+  test (May to August 2025) is the way to confirm the causal effect.

@@ -1,4 +1,4 @@
-# The MetricFlow metrics run 1's proposals use, for the company's models/metrics/ once approved.
+# The MetricFlow metrics run 1's proposals use. Approving a proposal writes the ones it uses to the company's models/metrics/.
 metrics:
 - name: arr
   label: ARR
@@ -86,17 +86,37 @@ metrics:
       format: pct
       unit: TTM
       grain: month
-- name: product_satisfaction
-  label: Product satisfaction (1-5)
-  type: ratio
+- name: success_calls
+  label: Customer success calls
+  type: simple
   type_params:
-    numerator: satisfaction_points
-    denominator: satisfaction_responses
+    measure: success_calls
   config:
     meta:
       format: number
-      unit: of 5
-      grain: quarter
+      unit: ''
+      grain: month
+- name: active_accounts
+  label: Active accounts
+  type: simple
+  type_params:
+    measure: active_accounts
+  config:
+    meta:
+      format: number
+      unit: ''
+      grain: month
+- name: success_calls_per_account
+  label: Customer success calls per active account
+  type: ratio
+  type_params:
+    numerator: success_calls
+    denominator: active_accounts
+  config:
+    meta:
+      format: number
+      unit: per account
+      grain: month
 - name: satisfaction_points
   label: Satisfaction points
   type: simple
@@ -116,6 +136,17 @@ metrics:
     meta:
       format: number
       unit: ''
+      grain: quarter
+- name: product_satisfaction
+  label: Average product satisfaction
+  type: ratio
+  type_params:
+    numerator: satisfaction_points
+    denominator: satisfaction_responses
+  config:
+    meta:
+      format: number
+      unit: 1-5
       grain: quarter
 - name: active_seats
   label: Active seat-weeks
@@ -158,18 +189,8 @@ metrics:
       format: number
       unit: ''
       grain: month
-- name: active_accounts
-  label: Active accounts
-  type: simple
-  type_params:
-    measure: active_accounts
-  config:
-    meta:
-      format: number
-      unit: accounts
-      grain: month
 - name: bug_reports_per_account
-  label: Bug reports per account
+  label: Bug reports per active account
   type: ratio
   type_params:
     numerator: bug_reports
@@ -177,10 +198,10 @@ metrics:
   config:
     meta:
       format: number
-      unit: per account per month
+      unit: per account
       grain: month
 - name: onboarding_completion_14d
-  label: Onboarding completion within 14 days
+  label: Onboarding completed within 14 days
   type: conversion
   type_params:
     conversion_type_params:
@@ -195,25 +216,4 @@ metrics:
     meta:
       format: pct
       unit: in 14 days
-      grain: month
-- name: success_calls
-  label: Customer success calls
-  type: simple
-  type_params:
-    measure: success_calls
-  config:
-    meta:
-      format: number
-      unit: ''
-      grain: month
-- name: success_calls_per_account
-  label: Customer success calls per account
-  type: ratio
-  type_params:
-    numerator: success_calls
-    denominator: active_accounts
-  config:
-    meta:
-      format: number
-      unit: per account per month
       grain: month

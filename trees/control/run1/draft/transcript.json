@@ -1,0 +1,1008 @@
+{
+  "agent": [
+    {
+      "tool": "mcp__factory__read_memo",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_metric_layer",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: arr\n    label: ARR\n    type: simple\n    type_params: {measure: arr}\n    config:\n      meta: {format: usd, unit: \"\", grain: month}\n  - name: new_arr_ttm\n    label: New ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: new_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: expansion_arr_ttm\n    label: Expansion ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: expansion_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: churned_arr_ttm\n    label: Churned ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: churned_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: arr_up_for_renewal_ttm\n    label: ARR up for renewal, trailing 12 months\n    type: cumulative\n    type_params: {measure: arr_up_for_renewal, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: renewed_arr_ttm\n    label: Renewed ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: renewed_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: gross_renewal_rate_ttm\n    label: Gross renewal rate, trailing 12 months\n    type: ratio\n    type_params: {numerator: renewed_arr_ttm, denominator: arr_up_for_renewal_ttm}\n    config:\n      meta: {format: pct, unit: TTM, grain: month}\n  - name: success_calls\n    label: Customer success calls\n    type: simple\n    type_params: {measure: success_calls}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: active_accounts\n    label: Active accounts\n    type: simple\n    type_params: {measure: active_accounts}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: success_calls_per_account\n    label: Customer success calls per active account\n    type: ratio\n    type_params: {numerator: success_calls, denominator: active_accounts}\n    config:\n      meta: {format: number, unit: per account, grain: month}\n  - name: satisfaction_points\n    label: Satisfaction points\n    type: simple\n    type_params: {measure: satisfaction_points}\n    config:\n      meta: {format: number, unit: \"\", grain: quarter}\n  - name: satisfaction_responses\n    label: Satisfaction responses\n    type: simple\n    type_params: {measure: satisfaction_responses}\n    config:\n      meta: {format: number, unit: \"\", grain: quarter}\n  - name: product_satisfaction\n    label: Average product satisfaction\n    type: ratio\n    type_params: {numerator: satisfaction_points, denominator: satisfaction_responses}\n    config:\n      meta: {format: number, unit: \"1-5\", grain: quarter}\n  - name: active_seats\n    label: Active seat-weeks\n    type: simple\n    type_params: {measure: active_seats}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: paid_seats\n    label: Paid seat-weeks\n    type: simple\n    type_params: {measure: paid_seats}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: weekly_active_seat_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params: {numerator: active_seats, denominator: paid_seats}\n    config:\n      meta: {format: pct, unit: of paid seats, grain: month}\n  - name: bug_reports\n    label: Bug reports\n    type: simple\n    type_params: {measure: bug_reports}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: bug_reports_per_account\n    label: Bug reports per active account\n    type: ratio\n    type_params: {numerator: bug_reports, denominator: active_accounts}\n    config:\n      meta: {format: number, unit: per account, grain: month}\n  - name: onboarding_completion_14d\n    label: Onboarding completed within 14 days\n    type: conversion\n    type_params:\n      conversion_type_params: {entity: account, calculation: conversion_rate, base_measure: {name: signups}, conversion_measure: {name: checklist_done}, window: 14 days}\n    config:\n      meta: {format: pct, unit: in 14 days, grain: month}\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "ARR",
+        "definition": "Annual recurring revenue from all active customer contracts at month end.",
+        "owner": "Executive team",
+        "grain": "Month end",
+        "better": "up",
+        "goal": true,
+        "metric": "arr"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "New ARR",
+        "definition": "ARR from new customers' first contracts, summed over the trailing 12 months.",
+        "owner": "Sales",
+        "grain": "Month",
+        "better": "up",
+        "metric": "new_arr_ttm"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Expansion ARR",
+        "definition": "ARR existing customers add through more seats mid-term, summed over the trailing 12 months.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "up",
+        "metric": "expansion_arr_ttm"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Churned ARR",
+        "definition": "ARR lost at renewal to cancellations and downgrades, summed over the trailing 12 months.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "down",
+        "metric": "churned_arr_ttm"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Gross renewal rate",
+        "definition": "Share of ARR up for renewal that renews before any expansion, over the trailing 12 months.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "up",
+        "metric": "gross_renewal_rate_ttm"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Qualified pipeline",
+        "definition": "Value of sales opportunities that reached the qualified stage in the month.",
+        "owner": "Sales ops",
+        "grain": "Month",
+        "better": "up",
+        "needs": "CRM opportunities with cleaned-up stage history and amounts by date; today only closed deals reach the data."
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Customer success calls per account",
+        "definition": "Customer success calls in the month per active account at month end.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "up",
+        "metric": "success_calls_per_account"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Product satisfaction",
+        "definition": "Average 1-to-5 answer to the quarterly in-app product satisfaction survey.",
+        "owner": "Product",
+        "grain": "Quarter",
+        "better": "up",
+        "metric": "product_satisfaction"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Weekly active usage",
+        "definition": "Share of paid seats active each week, averaged over the weeks ending in the month.",
+        "owner": "Product",
+        "grain": "Month",
+        "better": "up",
+        "metric": "weekly_active_seat_rate"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Bug reports per account",
+        "definition": "Bug-report support tickets filed in the month per active account at month end.",
+        "owner": "Engineering",
+        "grain": "Month",
+        "better": "down",
+        "metric": "bug_reports_per_account"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_node",
+      "input": {
+        "name": "Onboarding completion within 14 days",
+        "definition": "Share of new accounts signing up in the month that finish the onboarding checklist within 14 days of signup.",
+        "owner": "Growth",
+        "grain": "Signup month",
+        "better": "up",
+        "metric": "onboarding_completion_14d"
+      }
+    },
+    {
+      "tool": "mcp__factory__set_formula",
+      "input": {
+        "node": 1,
+        "formula": "{1}[-12] + {2} + {3} - {4}"
+      }
+    },
+    {
+      "tool": "mcp__factory__set_formula",
+      "input": {
+        "node": 4,
+        "formula": "arr_up_for_renewal_ttm * (1 - {5}%)"
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 1,
+        "value": 50,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 2,
+        "value": 9.5,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 3,
+        "value": 6.5,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 4,
+        "value": 2.4,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 5,
+        "value": 93,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 8,
+        "value": 4.1,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 10,
+        "value": 1.4,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__set_target",
+      "input": {
+        "node": 11,
+        "value": 75,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      }
+    },
+    {
+      "text": "All nodes, formulas and targets are in. Next I'm adding the drivers, then I'll submit."
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 6,
+        "to": 2,
+        "statement": "More qualified pipeline leads to more new ARR closed in later months.",
+        "sign": "+"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 7,
+        "to": 3,
+        "statement": "More customer success calls per account lead to more expansion ARR.",
+        "sign": "+"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 9,
+        "to": 3,
+        "statement": "As more of an account's team uses the product weekly, the account adds seats, raising expansion ARR.",
+        "sign": "+"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 8,
+        "to": 5,
+        "statement": "Higher product satisfaction raises the gross renewal rate.",
+        "sign": "+"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 9,
+        "to": 8,
+        "statement": "Higher weekly active usage raises product satisfaction.",
+        "sign": "+"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 10,
+        "to": 8,
+        "statement": "Fewer bug reports per account raise product satisfaction.",
+        "sign": "-"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 10,
+        "to": 9,
+        "statement": "Fewer bug reports per account, as the bug bash removes friction, raise weekly active usage.",
+        "sign": "-"
+      }
+    },
+    {
+      "tool": "mcp__factory__add_driver",
+      "input": {
+        "from": 11,
+        "to": 9,
+        "statement": "More new accounts finishing onboarding within 14 days raises weekly active usage.",
+        "sign": "+"
+      }
+    },
+    {
+      "tool": "mcp__factory__submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "ARR goal of $50M",
+            "summary": "Makes month-end ARR the company goal, with the memo's $50M target for December 2025.",
+            "items": [
+              "node 1",
+              "target 1"
+            ]
+          },
+          {
+            "title": "New ARR and the pipeline that feeds it",
+            "summary": "Tracks new-customer ARR over the trailing year against the $9.5M plan, plus qualified pipeline, which can't be measured until sales ops cleans up CRM stages.",
+            "items": [
+              "node 2",
+              "target 2",
+              "node 6",
+              "driver 6→2"
+            ]
+          },
+          {
+            "title": "Expansion, churn and renewal",
+            "summary": "Tracks expansion ARR ($6.5M plan), churned ARR (held to $2.4M) and the gross renewal rate (93% by December), and ties them into the ARR bridge. It also adds customer success calls as a lever for expansion.",
+            "items": [
+              "node 3",
+              "target 3",
+              "node 5",
+              "target 5",
+              "node 4",
+              "target 4",
+              "node 7",
+              "driver 7→3"
+            ]
+          },
+          {
+            "title": "Product satisfaction, usage and bug reports",
+            "summary": "Tracks survey satisfaction (4.1 by Q4), weekly active usage and bug reports per account (cut 30% to 1.4), and how they're expected to drive renewal and expansion.",
+            "items": [
+              "node 8",
+              "target 8",
+              "node 9",
+              "node 10",
+              "target 10",
+              "driver 8→5",
+              "driver 9→8",
+              "driver 10→8",
+              "driver 10→9",
+              "driver 9→3"
+            ]
+          },
+          {
+            "title": "Onboarding completion within 14 days",
+            "summary": "Tracks the share of new accounts that finish onboarding within 14 days, aiming for 75% by December, as a lever for weekly usage.",
+            "items": [
+              "node 11",
+              "target 11",
+              "driver 11→9"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "The goal tree and the 2025 ARR plan",
+            "summary": "Sets up the tree: $50M ARR by December 2025, built from new, expansion and churned ARR, along with the measures under them. It also sets the memo's plan of $9.5M new, $6.5M expansion and churn held to $2.4M.",
+            "items": [
+              "node 5",
+              "node 4",
+              "node 3",
+              "node 2",
+              "node 1",
+              "target 1",
+              "target 2",
+              "target 3",
+              "target 4",
+              "node 6",
+              "node 7",
+              "node 8",
+              "node 9",
+              "node 10",
+              "node 11"
+            ]
+          },
+          {
+            "title": "Pipeline drives new ARR",
+            "summary": "States that qualified pipeline drives new ARR. It can't be tested until sales ops tracks CRM stages by month.",
+            "items": [
+              "driver 6→2"
+            ]
+          },
+          {
+            "title": "Retention targets and levers",
+            "summary": "Targets a 93% gross renewal rate and 4.1 average satisfaction by December 2025. It states that satisfaction drives renewal, and that success calls and weekly usage drive expansion.",
+            "items": [
+              "target 5",
+              "target 8",
+              "driver 8→5",
+              "driver 7→3",
+              "driver 9→3"
+            ]
+          },
+          {
+            "title": "Product quality, usage and onboarding",
+            "summary": "Targets bug reports per account cut 30% to 1.4 and 75% of new accounts onboarded within 14 days, both by December 2025. It states how bugs, onboarding and usage move satisfaction.",
+            "items": [
+              "target 10",
+              "target 11",
+              "driver 9→8",
+              "driver 10→8",
+              "driver 10→9",
+              "driver 11→9"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "I've drafted the goal tree (11 nodes, 2 formulas, 8 targets, 8 drivers) and submitted it as four proposals: Leadership, Sales, Customer success and Product. Both formulas match the data exactly every month. Nothing has been approved yet, and none of the drivers has been tested.\n\n**How ARR adds up**\n- **ARR (1)**, the goal: $40.9M in June 2025, against a target of $50M by December 2025.\n  - Formula: ARR = ARR 12 months earlier + New ARR (2) + Expansion ARR (3) − Churned ARR (4).\n  - The memo's plan adds up exactly: 36.4 + 9.5 + 6.5 − 2.4 = 50.\n- **New ARR (2):** $8.7M over the last 12 months; target $9.5M.\n- **Expansion ARR (3):** $4.6M over the last 12 months; target $6.5M.\n- **Churned ARR (4):** $4.4M over the last 12 months; target $2.4M.\n  - Formula: churned ARR = ARR up for renewal × (1 − Gross renewal rate (5)).\n- **Gross renewal rate (5):** 87.1%; target 93%.\n\n**What drives them**\n- **Qualified pipeline (6)** → New ARR (+). This node has no data yet: the CRM's opportunity stages aren't tracked by month, so it waits on the sales ops cleanup.\n- **Customer success calls per account (7)** → Expansion ARR (+).\n- **Weekly active usage (9)**, the share of paid seats active each week: 59.2%. It drives Expansion ARR (+) and Product satisfaction (+).\n- **Product satisfaction (8):** 3.99 on the quarterly survey; target 4.1 in Q4. It drives the Gross renewal rate (+).\n- **Bug reports per account (10):** 2.04 a month; target 1.4 (30% below December's 2.01). Fewer bugs should raise satisfaction and weekly usage.\n- **Onboarding completion within 14 days (11):** 66% for May signups; target 75%. It drives Weekly active usage (+). June signups are left out because they haven't had the full 14 days yet.\n\n**What the data shows so far**\n- **ARR:** reaching $50M takes about $9M of growth in the second half, twice the first half's $4.5M.\n- **Renewal and churn:** the renewal rate has stayed around 87% for two years, and churned ARR over the last 12 months is rising ($3.8M → $4.4M) rather than falling towards $2.4M.\n- **Bug reports per account:** flat at about 2.0 a month.\n- **Testing the drivers:**\n  - The link from bug reports to satisfaction may be confounded, because accounts that use the product heavily may file more bugs.\n  - Growth's guided-onboarding test (May to August, 20% of new accounts) gives a clean way to test whether onboarding lifts usage."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "read_memo",
+      "input": {},
+      "output": "# Crewbook strategy memo, 2025\n\nCrewbook sells scheduling and job tracking software to trade contractors: the HVAC, plumbing, and\nelectrical firms that run crews of technicians. Customers pay per seat on annual contracts.\n\nARR closed 2024 at $36.4M, up 32% on the year. This year's goal is $50M ARR by\nDecember 2025.\n\nARR moves three ways: new customers sign, existing customers add seats, and customers cancel or cut seats\nat renewal. Our 2025 plan is $9.5M of new ARR, $6.5M of expansion, and churned ARR held to\n$2.4M, down from $3.8M last year. Most of the gap closes through retention:\ncustomers who stay and grow are cheaper than new ones.\n\nNew ARR follows qualified pipeline. Sales ops is cleaning up opportunity stages in the CRM this year, so\nwe can track qualified pipeline by month. Today only closed deals reach billing.\n\nExpansion comes from accounts that add seats as more of their team uses the product, and our customer\nsuccess team keeps accounts growing: the accounts our team calls most expand the most.\n\nRetention is the biggest lever. Our gross renewal rate, the share of ARR up for renewal that renews\nbefore any expansion, was 87% last year, and the plan takes it to 93% by December 2025.\nRetention starts with product satisfaction. Our quarterly in-app survey asks every active account how\nsatisfied it is with the product, on a 1 to 5 scale, and satisfied customers renew. We want the average\nat 4.1 by the fourth quarter.\n\nTwo things move satisfaction. Customers who use the product every week get more out of it, so weekly\nactive usage is our leading indicator. And bugs frustrate customers: every bug report is a customer who\nhit a wall. The more bug reports an account files, the less satisfied it is.\n\nSo this year we will cut bug reports per account 30% by December 2025, through a bug bash quarter that\nfixes the most-reported bugs first. Weekly active usage should keep climbing as the bug bash removes\nfriction.\n\nUsage starts in the first two weeks. New accounts that finish the onboarding checklist within 14 days of\nsignup use the product more. Growth will test a guided onboarding flow with 20% of new accounts from May\nto August, and ship it to every new account if it lifts usage. We want 75% of new accounts finishing\nonboarding within 14 days by December.\n",
+      "error": false
+    },
+    {
+      "tool": "read_metric_layer",
+      "input": {},
+      "output": "The data run through 2025-06. Billing history starts in January 2023. A quarterly metric's value sits at the quarter's last month: Q2 2025 is 2025-06.\n\n# The data team's semantic models\n\n# The data team's semantic models. Metrics are not defined here: the goal tree's agent writes one\n# MetricFlow metric per node from these measures, under models/metrics/.\n\nsemantic_models:\n  - name: accounts\n    description: One row per customer account, with its signup date, region, segment, and onboarding flow.\n    model: ref('dim_accounts')\n    entities:\n      - name: account\n        type: primary\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: region\n        type: categorical\n      - name: segment\n        description: smb, mid_market, or enterprise, set from seats at signup.\n        type: categorical\n      - name: acquisition_channel\n        description: self_serve or sales.\n        type: categorical\n      - name: onboarding_flow\n        description: standard or guided, for accounts that signed up from January 2024.\n        type: categorical\n\n  - name: arr_monthly\n    description: Each active account at each month end, from the billing snapshot. ARR comes from here.\n    model: ref('fct_arr_monthly')\n    defaults:\n      agg_time_dimension: month_end\n    entities:\n      - name: account_month\n        type: primary\n        expr: account_month_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: month_end\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: arr\n        description: Annual recurring revenue at month end, in USD.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: billed_seats\n        description: Paid seats on the contract at month end.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: active_accounts\n        description: Accounts with an active subscription at month end.\n        agg: count_distinct\n        expr: account_id\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n\n  - name: arr_changes\n    description: New deals, synced from the CRM when they close, and mid-term seat expansions.\n    model: ref('fct_arr_changes')\n    defaults:\n      agg_time_dimension: change_date\n    entities:\n      - name: arr_change\n        type: primary\n        expr: change_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: change_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: change_type\n        description: new or expansion.\n        type: categorical\n      - name: channel\n        description: For new deals, self_serve or sales.\n        type: categorical\n    measures:\n      - name: new_arr\n        description: ARR from new customers' first contracts, in USD.\n        agg: sum\n        expr: case when change_type = 'new' then arr_change else 0 end\n      - name: expansion_arr\n        description: ARR existing customers add through more seats mid-term, in USD.\n        agg: sum\n        expr: case when change_type = 'expansion' then arr_change else 0 end\n      - name: new_deals\n        description: New deals.\n        agg: sum\n        expr: case when change_type = 'new' then 1 else 0 end\n\n  - name: renewals\n    description: One row per annual contract renewal. A cancellation renews to zero; a downgrade renews lower.\n    model: ref('fct_renewals')\n    defaults:\n      agg_time_dimension: renewal_date\n    entities:\n      - name: renewal\n        type: primary\n        expr: renewal_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: renewal_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: outcome\n        description: renewed, downgraded, or cancelled.\n        type: categorical\n    measures:\n      - name: arr_up_for_renewal\n        description: ARR whose contract term ended, before the renewal, in USD.\n        agg: sum\n      - name: renewed_arr\n        description: ARR kept at renewal, before any expansion, in USD.\n        agg: sum\n      - name: churned_arr\n        description: ARR lost at renewal to cancellations and downgrades, in USD.\n        agg: sum\n      - name: renewals\n        description: Contracts up for renewal.\n        agg: count\n        expr: renewal_id\n      - name: cancellations\n        description: Contracts cancelled at renewal.\n        agg: sum\n        expr: case when outcome = 'cancelled' then 1 else 0 end\n\n  - name: seat_activity_weekly\n    description: Paid and active seats per account per week, weeks ending Sunday, from January 2024.\n    model: ref('fct_seat_activity_weekly')\n    defaults:\n      agg_time_dimension: week_ending\n    entities:\n      - name: account_week\n        type: primary\n        expr: account_week_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: week_ending\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: active_seats\n        description: Seats active in the week, summed over weeks.\n        agg: sum\n      - name: paid_seats\n        description: Paid seats in the week, summed over weeks.\n        agg: sum\n\n  - name: support_tickets\n    description: Support tickets, from January 2024.\n    model: ref('fct_support_tickets')\n    defaults:\n      agg_time_dimension: created_at\n    entities:\n      - name: ticket\n        type: primary\n        expr: ticket_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: ticket_type\n        description: bug, question, or feature_request.\n        type: categorical\n    measures:\n      - name: bug_reports\n        description: Tickets reporting a bug.\n        agg: sum\n        expr: case when ticket_type = 'bug' then 1 else 0 end\n      - name: tickets\n        description: All support tickets.\n        agg: count\n        expr: ticket_id\n\n  - name: survey_responses\n    description: Answers to \"How satisfied are you with the product?\" on a 1 to 5 scale, from the quarterly in-app survey, from January 2024.\n    model: ref('fct_survey_responses')\n    defaults:\n      agg_time_dimension: responded_at\n    entities:\n      - name: survey_response\n        type: primary\n        expr: response_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: responded_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: satisfaction_points\n        description: Sum of the 1 to 5 answers.\n        agg: sum\n        expr: answer\n      - name: satisfaction_responses\n        description: Number of answers.\n        agg: count\n        expr: response_id\n\n  - name: crm_activities\n    description: Customer success activities from the CRM, from January 2024.\n    model: ref('fct_crm_activities')\n    defaults:\n      agg_time_dimension: occurred_at\n    entities:\n      - name: activity\n        type: primary\n        expr: activity_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: occurred_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: activity_type\n        type: categorical\n    measures:\n      - name: success_calls\n        description: Customer success calls.\n        agg: sum\n        expr: case when activity_type = 'success_call' then 1 else 0 end\n\n  - name: signups\n    description: New accounts' signups, from January 2024.\n    model: ref('fct_signups')\n    defaults:\n      agg_time_dimension: signed_up_at\n    entities:\n      - name: signup\n        type: primary\n        expr: signup_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: signed_up_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: onboarding_flow\n        description: standard or guided.\n        type: categorical\n    measures:\n      - name: signups\n        description: New accounts that signed up.\n        agg: count\n        expr: signup_id\n\n  - name: onboarding_completions\n    description: New accounts finishing the onboarding checklist.\n    model: ref('fct_onboarding_completions')\n    defaults:\n      agg_time_dimension: completed_at\n    entities:\n      - name: onboarding_completion\n        type: primary\n        expr: completion_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: completed_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: checklist_done\n        description: Accounts that finished the onboarding checklist.\n        agg: count\n        expr: completion_id\n\n  - name: experiment_assignments\n    description: Accounts assigned to a product experiment, with their variant.\n    model: ref('fct_experiment_assignments')\n    defaults:\n      agg_time_dimension: assigned_at\n    entities:\n      - name: experiment_assignment\n        type: primary\n        expr: assignment_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: assigned_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: experiment\n        type: categorical\n      - name: variant\n        type: categorical\n    measures:\n      - name: assigned_accounts\n        description: Accounts assigned.\n        agg: count\n        expr: assignment_id\n",
+      "error": false
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: arr\n    label: ARR\n    type: simple\n    type_params: {measure: arr}\n    config:\n      meta: {format: usd, unit: \"\", grain: month}\n  - name: new_arr_ttm\n    label: New ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: new_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: expansion_arr_ttm\n    label: Expansion ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: expansion_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: churned_arr_ttm\n    label: Churned ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: churned_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: arr_up_for_renewal_ttm\n    label: ARR up for renewal, trailing 12 months\n    type: cumulative\n    type_params: {measure: arr_up_for_renewal, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: renewed_arr_ttm\n    label: Renewed ARR, trailing 12 months\n    type: cumulative\n    type_params: {measure: renewed_arr, cumulative_type_params: {window: 12 months, period_agg: last}}\n    config:\n      meta: {format: usd, unit: TTM, grain: month}\n  - name: gross_renewal_rate_ttm\n    label: Gross renewal rate, trailing 12 months\n    type: ratio\n    type_params: {numerator: renewed_arr_ttm, denominator: arr_up_for_renewal_ttm}\n    config:\n      meta: {format: pct, unit: TTM, grain: month}\n  - name: success_calls\n    label: Customer success calls\n    type: simple\n    type_params: {measure: success_calls}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: active_accounts\n    label: Active accounts\n    type: simple\n    type_params: {measure: active_accounts}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: success_calls_per_account\n    label: Customer success calls per active account\n    type: ratio\n    type_params: {numerator: success_calls, denominator: active_accounts}\n    config:\n      meta: {format: number, unit: per account, grain: month}\n  - name: satisfaction_points\n    label: Satisfaction points\n    type: simple\n    type_params: {measure: satisfaction_points}\n    config:\n      meta: {format: number, unit: \"\", grain: quarter}\n  - name: satisfaction_responses\n    label: Satisfaction responses\n    type: simple\n    type_params: {measure: satisfaction_responses}\n    config:\n      meta: {format: number, unit: \"\", grain: quarter}\n  - name: product_satisfaction\n    label: Average product satisfaction\n    type: ratio\n    type_params: {numerator: satisfaction_points, denominator: satisfaction_responses}\n    config:\n      meta: {format: number, unit: \"1-5\", grain: quarter}\n  - name: active_seats\n    label: Active seat-weeks\n    type: simple\n    type_params: {measure: active_seats}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: paid_seats\n    label: Paid seat-weeks\n    type: simple\n    type_params: {measure: paid_seats}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: weekly_active_seat_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params: {numerator: active_seats, denominator: paid_seats}\n    config:\n      meta: {format: pct, unit: of paid seats, grain: month}\n  - name: bug_reports\n    label: Bug reports\n    type: simple\n    type_params: {measure: bug_reports}\n    config:\n      meta: {format: number, unit: \"\", grain: month}\n  - name: bug_reports_per_account\n    label: Bug reports per active account\n    type: ratio\n    type_params: {numerator: bug_reports, denominator: active_accounts}\n    config:\n      meta: {format: number, unit: per account, grain: month}\n  - name: onboarding_completion_14d\n    label: Onboarding completed within 14 days\n    type: conversion\n    type_params:\n      conversion_type_params: {entity: account, calculation: conversion_rate, base_measure: {name: signups}, conversion_measure: {name: checklist_done}, window: 14 days}\n    config:\n      meta: {format: pct, unit: in 14 days, grain: month}\n"
+      },
+      "output": "arr (month, $M): 2023-01 19.227, 2023-02 20.036, 2023-03 20.789, 2023-04 21.537, 2023-05 22.208, 2023-06 23.004, 2023-07 23.844, 2023-08 24.623, 2023-09 25.332, 2023-10 26.085, 2023-11 26.891, 2023-12 27.671, 2024-01 28.304, 2024-02 28.995, 2024-03 29.730, 2024-04 30.457, 2024-05 31.254, 2024-06 32.057, 2024-07 32.710, 2024-08 33.459, 2024-09 34.120, 2024-10 34.627, 2024-11 35.579, 2024-12 36.406, 2025-01 37.195, 2025-02 37.881, 2025-03 38.596, 2025-04 39.319, 2025-05 40.104, 2025-06 40.934.\nnew_arr_ttm (month, $M): 2023-01 0.817, 2023-02 1.624, 2023-03 2.375, 2023-04 3.146, 2023-05 3.833, 2023-06 4.653, 2023-07 5.442, 2023-08 6.209, 2023-09 6.888, 2023-10 7.670, 2023-11 8.498, 2023-12 9.270, 2024-01 9.154, 2024-02 9.093, 2024-03 9.074, 2024-04 8.993, 2024-05 9.071, 2024-06 9.030, 2024-07 8.923, 2024-08 8.868, 2024-09 8.841, 2024-10 8.682, 2024-11 8.752, 2024-12 8.761, 2025-01 8.834, 2025-02 8.790, 2025-03 8.797, 2025-04 8.787, 2025-05 8.761, 2025-06 8.719.\nexpansion_arr_ttm (month, $M): 2023-01 0.191, 2023-02 0.364, 2023-03 0.529, 2023-04 0.719, 2023-05 0.903, 2023-06 1.133, 2023-07 1.344, 2023-08 1.565, 2023-09 1.789, 2023-10 2.035, 2023-11 2.267, 2023-12 2.538, 2024-01 2.603, 2024-02 2.686, 2024-03 2.818, 2024-04 2.896, 2024-05 3.027, 2024-06 3.067, 2024-07 3.159, 2024-08 3.292, 2024-09 3.422, 2024-10 3.532, 2024-11 3.666, 2024-12 3.761, 2025-01 3.895, 2025-02 4.011, 2025-03 4.052, 2025-04 4.209, 2025-05 4.333, 2025-06 4.580.\nchurned_arr_ttm (month, $M): 2023-01 0.215, 2023-02 0.387, 2023-03 0.549, 2023-04 0.763, 2023-05 0.963, 2023-06 1.218, 2023-07 1.377, 2023-08 1.587, 2023-09 1.780, 2023-10 2.055, 2023-11 2.308, 2023-12 2.572, 2024-01 2.680, 2024-02 2.821, 2024-03 2.952, 2024-04 2.969, 2024-05 3.052, 2024-06 3.043, 2024-07 3.216, 2024-08 3.324, 2024-09 3.475, 2024-10 3.672, 2024-11 3.731, 2024-12 3.787, 2025-01 3.839, 2025-02 3.915, 2025-03 3.982, 2025-04 4.134, 2025-05 4.245, 2025-06 4.422.\narr_up_for_renewal_ttm (month, $M): 2023-01 1.577, 2023-02 2.739, 2023-03 4.246, 2023-04 5.774, 2023-05 7.302, 2023-06 8.713, 2023-07 10.269, 2023-08 12.053, 2023-09 13.704, 2023-10 15.699, 2023-11 17.404, 2023-12 19.562, 2024-01 20.429, 2024-02 21.269, 2024-03 22.057, 2024-04 22.856, 2024-05 23.611, 2024-06 24.435, 2024-07 25.315, 2024-08 26.137, 2024-09 26.887, 2024-10 27.694, 2024-11 28.525, 2024-12 29.344, 2025-01 30.060, 2025-02 30.846, 2025-03 31.607, 2025-04 32.414, 2025-05 33.186, 2025-06 34.163.\nrenewed_arr_ttm (month, $M): 2023-01 1.362, 2023-02 2.353, 2023-03 3.698, 2023-04 5.011, 2023-05 6.339, 2023-06 7.495, 2023-07 8.892, 2023-08 10.466, 2023-09 11.924, 2023-10 13.644, 2023-11 15.096, 2023-12 16.990, 2024-01 17.748, 2024-02 18.448, 2024-03 19.106, 2024-04 19.886, 2024-05 20.559, 2024-06 21.392, 2024-07 22.100, 2024-08 22.813, 2024-09 23.412, 2024-10 24.021, 2024-11 24.794, 2024-12 25.556, 2025-01 26.221, 2025-02 26.931, 2025-03 27.625, 2025-04 28.280, 2025-05 28.942, 2025-06 29.741.\ngross_renewal_rate_ttm (month, percent): 2023-01 86.34, 2023-02 85.88, 2023-03 87.08, 2023-04 86.79, 2023-05 86.82, 2023-06 86.02, 2023-07 86.59, 2023-08 86.84, 2023-09 87.01, 2023-10 86.91, 2023-11 86.74, 2023-12 86.85, 2024-01 86.88, 2024-02 86.74, 2024-03 86.62, 2024-04 87.01, 2024-05 87.07, 2024-06 87.55, 2024-07 87.30, 2024-08 87.28, 2024-09 87.08, 2024-10 86.74, 2024-11 86.92, 2024-12 87.09, 2025-01 87.23, 2025-02 87.31, 2025-03 87.40, 2025-04 87.25, 2025-05 87.21, 2025-06 87.06.\nsuccess_calls (month, as is): 2024-01 870, 2024-02 895, 2024-03 897, 2024-04 868, 2024-05 916, 2024-06 922, 2024-07 993, 2024-08 877, 2024-09 974, 2024-10 943, 2024-11 994, 2024-12 988, 2025-01 987, 2025-02 1,026, 2025-03 1,030, 2025-04 1,109, 2025-05 1,058, 2025-06 1,084.\nactive_accounts (month, as is): 2023-01 3,439, 2023-02 3,616, 2023-03 3,803, 2023-04 3,973, 2023-05 4,128, 2023-06 4,325, 2023-07 4,515, 2023-08 4,693, 2023-09 4,860, 2023-10 5,048, 2023-11 5,242, 2023-12 5,421, 2024-01 5,565, 2024-02 5,737, 2024-03 5,890, 2024-04 6,059, 2024-05 6,219, 2024-06 6,401, 2024-07 6,550, 2024-08 6,709, 2024-09 6,849, 2024-10 6,972, 2024-11 7,162, 2024-12 7,350, 2025-01 7,516, 2025-02 7,650, 2025-03 7,798, 2025-04 7,935, 2025-05 8,088, 2025-06 8,212.\nsuccess_calls_per_account (month, as is): 2024-01 0.1563, 2024-02 0.156, 2024-03 0.1523, 2024-04 0.1433, 2024-05 0.1473, 2024-06 0.144, 2024-07 0.1516, 2024-08 0.1307, 2024-09 0.1422, 2024-10 0.1353, 2024-11 0.1388, 2024-12 0.1344, 2025-01 0.1313, 2025-02 0.1341, 2025-03 0.1321, 2025-04 0.1398, 2025-05 0.1308, 2025-06 0.132.\nsatisfaction_points (quarter, at each quarter's last month, as is): 2024-03 124,474, 2024-06 135,303, 2024-09 145,916, 2024-12 158,912, 2025-03 169,955, 2025-06 181,499.\nsatisfaction_responses (quarter, at each quarter's last month, as is): 2024-03 32,502, 2024-06 35,106, 2024-09 37,514, 2024-12 40,419, 2025-03 42,954, 2025-06 45,474.\nproduct_satisfaction (quarter, at each quarter's last month, as is): 2024-03 3.83, 2024-06 3.854, 2024-09 3.89, 2024-12 3.932, 2025-03 3.957, 2025-06 3.991.\nactive_seats (month, as is): 2024-01 204,885, 2024-02 212,400, 2024-03 271,283, 2024-04 223,546, 2024-05 233,351, 2024-06 294,419, 2024-07 247,372, 2024-08 255,920, 2024-09 321,862, 2024-10 266,334, 2024-11 268,152, 2024-12 351,686, 2025-01 285,096, 2025-02 290,746, 2025-03 376,291, 2025-04 302,391, 2025-05 316,465, 2025-06 399,356.\npaid_seats (month, as is): 2024-01 371,871, 2024-02 380,072, 2024-03 488,379, 2024-04 400,553, 2024-05 411,126, 2024-06 527,215, 2024-07 431,951, 2024-08 440,112, 2024-09 562,226, 2024-10 457,548, 2024-11 466,626, 2024-12 599,358, 2025-01 489,946, 2025-02 498,751, 2025-03 635,779, 2025-04 518,572, 2025-05 527,836, 2025-06 674,530.\nweekly_active_seat_rate (month, percent): 2024-01 55.10, 2024-02 55.88, 2024-03 55.55, 2024-04 55.81, 2024-05 56.76, 2024-06 55.84, 2024-07 57.27, 2024-08 58.15, 2024-09 57.25, 2024-10 58.21, 2024-11 57.47, 2024-12 58.68, 2025-01 58.19, 2025-02 58.29, 2025-03 59.19, 2025-04 58.31, 2025-05 59.96, 2025-06 59.21.\nbug_reports (month, as is): 2024-01 11,289, 2024-02 11,515, 2024-03 12,096, 2024-04 12,256, 2024-05 12,701, 2024-06 13,017, 2024-07 13,319, 2024-08 13,539, 2024-09 14,028, 2024-10 13,927, 2024-11 14,493, 2024-12 14,772, 2025-01 15,084, 2025-02 15,428, 2025-03 15,682, 2025-04 16,168, 2025-05 16,334, 2025-06 16,730.\nbug_reports_per_account (month, as is): 2024-01 2.029, 2024-02 2.007, 2024-03 2.054, 2024-04 2.023, 2024-05 2.042, 2024-06 2.034, 2024-07 2.033, 2024-08 2.018, 2024-09 2.048, 2024-10 1.998, 2024-11 2.024, 2024-12 2.01, 2025-01 2.007, 2025-02 2.017, 2025-03 2.011, 2025-04 2.038, 2025-05 2.02, 2025-06 2.037.\nonboarding_completion_14d (month, percent): 2024-01 53.51, 2024-02 57.35, 2024-03 61.42, 2024-04 61.93, 2024-05 60.78, 2024-06 60.54, 2024-07 54.21, 2024-08 57.14, 2024-09 54.19, 2024-10 54.44, 2024-11 59.91, 2024-12 60.27, 2025-01 61.11, 2025-02 57.67, 2025-03 54.90, 2025-04 61.54, 2025-05 66.01. 2025-06 left out: not every account in it has had the whole window by the end of 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "ARR",
+        "definition": "Annual recurring revenue from all active customer contracts at month end.",
+        "owner": "Executive team",
+        "grain": "Month end",
+        "better": "up",
+        "goal": true,
+        "metric": "arr"
+      },
+      "output": "Added node 1, ARR. Latest value: 40.934 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "New ARR",
+        "definition": "ARR from new customers' first contracts, summed over the trailing 12 months.",
+        "owner": "Sales",
+        "grain": "Month",
+        "better": "up",
+        "metric": "new_arr_ttm"
+      },
+      "output": "Added node 2, New ARR. Latest value: 8.719 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Expansion ARR",
+        "definition": "ARR existing customers add through more seats mid-term, summed over the trailing 12 months.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "up",
+        "metric": "expansion_arr_ttm"
+      },
+      "output": "Added node 3, Expansion ARR. Latest value: 4.580 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Churned ARR",
+        "definition": "ARR lost at renewal to cancellations and downgrades, summed over the trailing 12 months.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "down",
+        "metric": "churned_arr_ttm"
+      },
+      "output": "Added node 4, Churned ARR. Latest value: 4.422 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Gross renewal rate",
+        "definition": "Share of ARR up for renewal that renews before any expansion, over the trailing 12 months.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "up",
+        "metric": "gross_renewal_rate_ttm"
+      },
+      "output": "Added node 5, Gross renewal rate. Latest value: 87.06 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Qualified pipeline",
+        "definition": "Value of sales opportunities that reached the qualified stage in the month.",
+        "owner": "Sales ops",
+        "grain": "Month",
+        "better": "up",
+        "needs": "CRM opportunities with cleaned-up stage history and amounts by date; today only closed deals reach the data."
+      },
+      "output": "Added node 6, Qualified pipeline, not measured: it needs CRM opportunities with cleaned-up stage history and amounts by date; today only closed deals reach the data..",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Customer success calls per account",
+        "definition": "Customer success calls in the month per active account at month end.",
+        "owner": "Customer success",
+        "grain": "Month",
+        "better": "up",
+        "metric": "success_calls_per_account"
+      },
+      "output": "Added node 7, Customer success calls per account. Latest value: 0.132 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Product satisfaction",
+        "definition": "Average 1-to-5 answer to the quarterly in-app product satisfaction survey.",
+        "owner": "Product",
+        "grain": "Quarter",
+        "better": "up",
+        "metric": "product_satisfaction"
+      },
+      "output": "Added node 8, Product satisfaction. Latest value: 3.991 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Weekly active usage",
+        "definition": "Share of paid seats active each week, averaged over the weeks ending in the month.",
+        "owner": "Product",
+        "grain": "Month",
+        "better": "up",
+        "metric": "weekly_active_seat_rate"
+      },
+      "output": "Added node 9, Weekly active usage. Latest value: 59.21 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Bug reports per account",
+        "definition": "Bug-report support tickets filed in the month per active account at month end.",
+        "owner": "Engineering",
+        "grain": "Month",
+        "better": "down",
+        "metric": "bug_reports_per_account"
+      },
+      "output": "Added node 10, Bug reports per account. Latest value: 2.037 in 2025-06.",
+      "error": false
+    },
+    {
+      "tool": "add_node",
+      "input": {
+        "name": "Onboarding completion within 14 days",
+        "definition": "Share of new accounts signing up in the month that finish the onboarding checklist within 14 days of signup.",
+        "owner": "Growth",
+        "grain": "Signup month",
+        "better": "up",
+        "metric": "onboarding_completion_14d"
+      },
+      "output": "Added node 11, Onboarding completion within 14 days. Latest value: 66.01 in 2025-05.",
+      "error": false
+    },
+    {
+      "tool": "set_formula",
+      "input": {
+        "node": 1,
+        "formula": "{1}[-12] + {2} + {3} - {4}"
+      },
+      "output": "Set node 1's formula. It reconciles every month from 2024-01 to 2025-06 (largest gap 0.0000).",
+      "error": false
+    },
+    {
+      "tool": "set_formula",
+      "input": {
+        "node": 4,
+        "formula": "arr_up_for_renewal_ttm * (1 - {5}%)"
+      },
+      "output": "Set node 4's formula. It reconciles every month from 2023-01 to 2025-06 (largest gap 0.0000).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 1,
+        "value": 50,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 1's target: 50.000 by 2025-12, counting from 2024-12, when it was 36.406 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 2,
+        "value": 9.5,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 2's target: 9.500 by 2025-12, counting from 2024-12, when it was 8.761 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 3,
+        "value": 6.5,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 3's target: 6.500 by 2025-12, counting from 2024-12, when it was 3.761 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 4,
+        "value": 2.4,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 4's target: 2.400 by 2025-12, counting from 2024-12, when it was 3.787 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 5,
+        "value": 93,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 5's target: 93.00 by 2025-12, counting from 2024-12, when it was 87.09 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 8,
+        "value": 4.1,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 8's target: 4.1 by 2025-12, counting from 2024-12, when it was 3.932 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 10,
+        "value": 1.4,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 10's target: 1.4 by 2025-12, counting from 2024-12, when it was 2.01 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "set_target",
+      "input": {
+        "node": 11,
+        "value": 75,
+        "from": "2024-12",
+        "by": "2025-12",
+        "docs": [
+          {
+            "title": "Crewbook strategy memo, 2025",
+            "by": "Crewbook leadership"
+          }
+        ]
+      },
+      "output": "Set node 11's target: 75.00 by 2025-12, counting from 2024-12, when it was 60.27 (2024-12).",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 6,
+        "to": 2,
+        "statement": "More qualified pipeline leads to more new ARR closed in later months.",
+        "sign": "+"
+      },
+      "output": "Added driver 6→2.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 7,
+        "to": 3,
+        "statement": "More customer success calls per account lead to more expansion ARR.",
+        "sign": "+"
+      },
+      "output": "Added driver 7→3.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 9,
+        "to": 3,
+        "statement": "As more of an account's team uses the product weekly, the account adds seats, raising expansion ARR.",
+        "sign": "+"
+      },
+      "output": "Added driver 9→3.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 8,
+        "to": 5,
+        "statement": "Higher product satisfaction raises the gross renewal rate.",
+        "sign": "+"
+      },
+      "output": "Added driver 8→5.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 9,
+        "to": 8,
+        "statement": "Higher weekly active usage raises product satisfaction.",
+        "sign": "+"
+      },
+      "output": "Added driver 9→8.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 10,
+        "to": 8,
+        "statement": "Fewer bug reports per account raise product satisfaction.",
+        "sign": "-"
+      },
+      "output": "Added driver 10→8.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 10,
+        "to": 9,
+        "statement": "Fewer bug reports per account, as the bug bash removes friction, raise weekly active usage.",
+        "sign": "-"
+      },
+      "output": "Added driver 10→9.",
+      "error": false
+    },
+    {
+      "tool": "add_driver",
+      "input": {
+        "from": 11,
+        "to": 9,
+        "statement": "More new accounts finishing onboarding within 14 days raises weekly active usage.",
+        "sign": "+"
+      },
+      "output": "Added driver 11→9.",
+      "error": false
+    },
+    {
+      "tool": "submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "ARR goal of $50M",
+            "summary": "Makes month-end ARR the company goal, with the memo's $50M target for December 2025.",
+            "items": [
+              "node 1",
+              "target 1"
+            ]
+          },
+          {
+            "title": "New ARR and the pipeline that feeds it",
+            "summary": "Tracks new-customer ARR over the trailing year against the $9.5M plan, plus qualified pipeline, which can't be measured until sales ops cleans up CRM stages.",
+            "items": [
+              "node 2",
+              "target 2",
+              "node 6",
+              "driver 6→2"
+            ]
+          },
+          {
+            "title": "Expansion, churn and renewal",
+            "summary": "Tracks expansion ARR ($6.5M plan), churned ARR (held to $2.4M) and the gross renewal rate (93% by December), and ties them into the ARR bridge. It also adds customer success calls as a lever for expansion.",
+            "items": [
+              "node 3",
+              "target 3",
+              "node 5",
+              "target 5",
+              "node 4",
+              "target 4",
+              "node 7",
+              "driver 7→3"
+            ]
+          },
+          {
+            "title": "Product satisfaction, usage and bug reports",
+            "summary": "Tracks survey satisfaction (4.1 by Q4), weekly active usage and bug reports per account (cut 30% to 1.4), and how they're expected to drive renewal and expansion.",
+            "items": [
+              "node 8",
+              "target 8",
+              "node 9",
+              "node 10",
+              "target 10",
+              "driver 8→5",
+              "driver 9→8",
+              "driver 10→8",
+              "driver 10→9",
+              "driver 9→3"
+            ]
+          },
+          {
+            "title": "Onboarding completion within 14 days",
+            "summary": "Tracks the share of new accounts that finish onboarding within 14 days, aiming for 75% by December, as a lever for weekly usage.",
+            "items": [
+              "node 11",
+              "target 11",
+              "driver 11→9"
+            ]
+          }
+        ]
+      },
+      "output": "Proposal 1: node 1 uses node(s) [2, 3, 4], which no earlier proposal adds.\nProposal 2 needs more than one decider; split it: node 2: Leadership; target 2: Leadership; node 6: Leadership; driver 6→2: Sales.\nProposal 3 needs more than one decider; split it: node 3: Leadership; target 3: Leadership; node 5: Leadership; target 5: Customer success; node 4: Leadership; target 4: Leadership; node 7: Leadership; driver 7→3: Customer success.\nProposal 4 needs more than one decider; split it: node 8: Leadership; target 8: Customer success; node 9: Leadership; node 10: Leadership; target 10: Product; driver 8→5: Customer success; driver 9→8: Product; driver 10→8: Product; driver 10→9: Product; driver 9→3: Customer success.\nProposal 5 needs more than one decider; split it: node 11: Leadership; target 11: Product; driver 11→9: Product.",
+      "error": true
+    },
+    {
+      "tool": "submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "The goal tree and the 2025 ARR plan",
+            "summary": "Sets up the tree: $50M ARR by December 2025, built from new, expansion and churned ARR, along with the measures under them. It also sets the memo's plan of $9.5M new, $6.5M expansion and churn held to $2.4M.",
+            "items": [
+              "node 5",
+              "node 4",
+              "node 3",
+              "node 2",
+              "node 1",
+              "target 1",
+              "target 2",
+              "target 3",
+              "target 4",
+              "node 6",
+              "node 7",
+              "node 8",
+              "node 9",
+              "node 10",
+              "node 11"
+            ]
+          },
+          {
+            "title": "Pipeline drives new ARR",
+            "summary": "States that qualified pipeline drives new ARR. It can't be tested until sales ops tracks CRM stages by month.",
+            "items": [
+              "driver 6→2"
+            ]
+          },
+          {
+            "title": "Retention targets and levers",
+            "summary": "Targets a 93% gross renewal rate and 4.1 average satisfaction by December 2025. It states that satisfaction drives renewal, and that success calls and weekly usage drive expansion.",
+            "items": [
+              "target 5",
+              "target 8",
+              "driver 8→5",
+              "driver 7→3",
+              "driver 9→3"
+            ]
+          },
+          {
+            "title": "Product quality, usage and onboarding",
+            "summary": "Targets bug reports per account cut 30% to 1.4 and 75% of new accounts onboarded within 14 days, both by December 2025. It states how bugs, onboarding and usage move satisfaction.",
+            "items": [
+              "target 10",
+              "target 11",
+              "driver 9→8",
+              "driver 10→8",
+              "driver 10→9",
+              "driver 11→9"
+            ]
+          }
+        ]
+      },
+      "output": "Submitted P1 (Leadership): The goal tree and the 2025 ARR plan; P2 (Sales): Pipeline drives new ARR; P3 (Customer success): Retention targets and levers; P4 (Product): Product quality, usage and onboarding.",
+      "error": false
+    }
+  ]
+}

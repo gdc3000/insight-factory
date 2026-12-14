@@ -1,0 +1,30 @@
+id: R4
+method: Regression with controls
+how: Regressed each account's monthly weekly active seat rate on its bug reports per account the month before, comparing
+  each account with its own average and holding its seat count fixed, with standard errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,796 accounts, 2024-02 to 2025-06 (116,361 account-months)
+held:
+- Billed seats
+- account
+tests:
+- driver: 10→9
+  direction: against
+  effect: +0.023 points of weekly active seat rate per extra bug report per account the month before (95% CI −0.025
+    to +0.070), or +0.04 points per standard deviation of bug reports (1.65); the interval rules out any drop larger
+    than about 0.04 points per standard deviation on a rate that averages about 55%.
+  finding: When an account files more bug reports than it usually does, its share of seats active each week doesn't
+    fall the next month, so cutting bug reports is unlikely to raise weekly usage.
+analyses:
+- A17
+- A15
+- A16
+- A18
+link: research/R4/analyses.json
+caveat: In the same month, more bug reports go with slightly higher usage (+0.08 points per report, CI +0.03 to
+  +0.13), likely because heavier use surfaces more bugs, so the lagged model is the cleaner test. Accounts with
+  no bug data in the prior month (mostly newer, lower-usage accounts) drop out. This is observational and covers
+  2024-01 to 2025-06, before the bug bash's effects would fully show.

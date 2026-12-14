@@ -1,0 +1,33 @@
+id: R4
+method: Regression with controls
+how: Regressed each account's weekly active seat rate on its bug reports per account the month before, comparing
+  each account with its own average and holding its prior-month usage share fixed, with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,751 accounts, 2024-02 to 2025-06 (115,895 account-months)
+held:
+- 8
+- account
+tests:
+- driver: 9→8
+  direction: against
+  effect: -0.011 points of weekly active seat rate per extra bug report per account the month before (95% CI -0.055
+    to +0.033), or -0.02 points per standard deviation of bug reports (1.7 reports). That rules out any drop larger
+    than about 0.1 point per standard deviation.
+  finding: Filing more bug reports doesn't lower an account's weekly usage. The raw link is positive because accounts
+    that use the product more also report more bugs, and once an account's prior usage is held fixed, bug reports
+    have no effect on its usage the next month.
+  common_cause: 8
+analyses:
+- A17
+- A15
+- A16
+link: research/R4/analyses.json
+caveat: The raw correlation is r = +0.39 (A15), and the within-account lagged estimate without a usage control is
+  +0.49 points per report (A16). Both are positive because heavier usage creates more bug reports. Bug tickets measure
+  only the friction customers report, not all the friction they hit. Silent friction, or bugs that make seats stop
+  using the product without filing a ticket, would go unseen here. Holding prior usage fixed inside an account fixed-effects
+  model can bias the estimate slightly, but with about 17 months per account that bias is small. This matches R3,
+  which found bug reports don't lower satisfaction once usage is held fixed.

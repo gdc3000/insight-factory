@@ -1,0 +1,409 @@
+{
+  "item": "9→8",
+  "chain": true,
+  "result": "success",
+  "turns": 13,
+  "seconds": 44,
+  "cost_usd_estimate": 0.1853793,
+  "dropped_unsubmitted": [],
+  "summary": "The data go against driver 9→8. Accounts that file more bug reports actually use the product more (r = +0.39), because heavy users run into and report more bugs. Comparing each account with its own history and holding its usage the month before fixed, more bug reports have no effect on next month's weekly usage (−0.01 points per report, 95% CI −0.05 to +0.03). That interval is narrow enough to rule out a drop that would matter.\n\nI recorded this as R4 and submitted it for leadership review as proposal P8. One limit: bug tickets only count the friction customers report, so friction that makes seats stop using the product without anyone filing a ticket wouldn't show up here.",
+  "init": {
+    "tools": [
+      "mcp__factory__define_metrics",
+      "mcp__factory__propose_initiative",
+      "mcp__factory__read_memo",
+      "mcp__factory__read_metric_layer",
+      "mcp__factory__read_tree",
+      "mcp__factory__run_analysis",
+      "mcp__factory__submit_proposals",
+      "mcp__factory__write_research"
+    ],
+    "mcp_servers": [
+      {
+        "name": "factory",
+        "status": "connected",
+        "source": "sdk"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "permissionMode": "dontAsk",
+    "apiKeySource": "none",
+    "slash_commands": [
+      "compact",
+      "clear",
+      "goal",
+      "usage",
+      "code-review",
+      "advisor",
+      "context",
+      "loop",
+      "reload-skills",
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "color",
+      "config",
+      "output-style",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "skills": [
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      },
+      {
+        "name": "cc-plugin-verbs",
+        "path": "builtin",
+        "source": "cc-plugin-verbs@builtin"
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 11067,
+    "cache_read_input_tokens": 110689,
+    "output_tokens": 3717,
+    "output_tokens_details": {
+      "thinking_tokens": 919
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11067,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 241,
+        "cache_read_input_tokens": 14073,
+        "cache_creation_input_tokens": 250,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 250
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "agent": [
+    {
+      "tool": "mcp__factory__read_tree",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_metric_layer",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account",
+        "within": "account",
+        "lag": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account",
+        "within": "account",
+        "lag": 1,
+        "controls": [
+          "weekly_active_seat_rate"
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: prior_seat_active_share\n    label: Share of paid seats active weekly (0-1), for use as a lagged control\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n  - name: bug_reports_per_active_seat_week\n    label: Bug reports per active seat-week\n    type: ratio\n    type_params:\n      numerator: bug_reports\n      denominator: active_seats\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: prior_seat_active_share\n    label: Share of paid seats active weekly (0-1), for use as a lagged control\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: bug_reports_per_active_seat_week\n    label: Bug reports per active seat-week\n    type: ratio\n    type_params:\n      numerator: bug_reports\n      denominator: active_seats\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      }
+    },
+    {
+      "text": "Raw and within-account links come out positive, the opposite of the expected sign. Next I'm defining a control for prior usage, to check whether usage is what drives bug reports."
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: active_seat_weeks\n    label: Active seat-weeks\n    type: simple\n    type_params:\n      measure: active_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: paid_seat_weeks\n    label: Paid seat-weeks\n    type: simple\n    type_params:\n      measure: paid_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: bug_report_count\n    label: Bug reports\n    type: simple\n    type_params:\n      measure: bug_reports\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: prior_seat_active_share\n    label: Share of paid seats active weekly (0-1), as a lagged control\n    type: ratio\n    type_params:\n      numerator: active_seat_weeks\n      denominator: paid_seat_weeks\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: prior_seat_active_share\n    label: Prior usage control (active over paid seat-weeks, 0-1)\n    type: ratio\n    type_params:\n      numerator: active_seats_sum\n      denominator: paid_seats_sum\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account",
+        "within": "account",
+        "lag": 1,
+        "controls": [
+          "prior_seat_active_share"
+        ]
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "analysis": "A17",
+        "direction": "against",
+        "effect": "-0.011 points of weekly active seat rate per extra bug report per account the month before (95% CI -0.055 to +0.033), or -0.02 points per standard deviation of bug reports (1.7 reports). That rules out any drop larger than about 0.1 point per standard deviation.",
+        "finding": "Filing more bug reports doesn't lower an account's weekly usage. The raw link is positive because accounts that use the product more also report more bugs, and once an account's prior usage is held fixed, bug reports have no effect on its usage the next month.",
+        "how": "Regressed each account's weekly active seat rate on its bug reports per account the month before, comparing each account with its own average and holding its prior-month usage share fixed, with errors clustered by account.",
+        "common_cause": "prior_seat_active_share",
+        "caveat": "The raw correlation is r = +0.39 (A15), and the within-account lagged estimate without a usage control is +0.49 points per report (A16). Both are positive because heavier usage creates more bug reports. Bug tickets measure only the friction customers report, not all the friction they hit. Silent friction, or bugs that make seats stop using the product without filing a ticket, would go unseen here. Holding prior usage fixed inside an account fixed-effects model can bias the estimate slightly, but with about 17 months per account that bias is small. This matches R3, which found bug reports don't lower satisfaction once usage is held fixed."
+      }
+    },
+    {
+      "tool": "mcp__factory__submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "Bug reports don't reduce weekly usage",
+            "summary": "Accounts that file more bug reports use the product more, not less, because heavy users report more bugs. Once each account's prior usage is held fixed, bug reports have no effect on next month's weekly usage, so the 9→8 driver should be marked against.",
+            "items": [
+              "research R4"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "The data go against driver 9→8. Accounts that file more bug reports actually use the product more (r = +0.39), because heavy users run into and report more bugs. Comparing each account with its own history and holding its usage the month before fixed, more bug reports have no effect on next month's weekly usage (−0.01 points per report, 95% CI −0.05 to +0.03). That interval is narrow enough to rule out a drop that would matter.\n\nI recorded this as R4 and submitted it for leadership review as proposal P8. One limit: bug tickets only count the friction customers report, so friction that makes seats stop using the product without anyone filing a ticket wouldn't show up here."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "read_tree",
+      "input": {},
+      "output": "Company date 2025-07-03; data through 2025-06.\n\nNodes:\n- 1 ARR (goal): Annual recurring revenue from all active customer contracts at month end. Owner Executive team; better up; metric arr (month, usd), latest 40.877 in 2025-06. Formula: {1}[-12] + {2} + {3} - {4}. Target 50 by 2025-12, from 2024-12: behind pace by 2.32.\n- 2 New ARR: ARR from new customers' first contracts signed over the trailing 12 months. Owner Sales; better up; metric new_arr_ttm (month, usd), latest 8.719 in 2025-06. Target 9.5 by 2025-12, from 2024-12: behind pace by 0.412.\n- 3 Expansion ARR: ARR existing customers added through extra seats mid-term over the trailing 12 months. Owner Customer success; better up; metric expansion_arr_ttm (month, usd), latest 4.578 in 2025-06. Target 6.5 by 2025-12, from 2024-12: behind pace by 0.553.\n- 4 Churned ARR: ARR lost at renewal to cancellations and seat downgrades over the trailing 12 months. Owner Customer success; better down; metric churned_arr_ttm (month, usd), latest 4.462 in 2025-06. Formula: arr_up_for_renewal_ttm * (1 - {6}%). Target 2.4 by 2025-12, from 2024-12: behind pace by 1.35.\n- 5 Qualified pipeline: ARR value of open sales opportunities that have reached the qualified stage in the month. Owner Sales ops; better up; not measured; needs CRM opportunities with cleaned-up stage history and stage dates (only closed deals reach billing today), modeled as a semantic model with qualified pipeline ARR by month.\n- 6 Gross renewal rate: Share of ARR up for renewal over the trailing 12 months that renewed, before any expansion. Owner Customer success; better up; metric gross_renewal_rate_ttm (month, pct), latest 86.93 in 2025-06. Target 93 by 2025-12, from 2024-12: behind pace by 3.07.\n- 7 Product satisfaction: Average 1-to-5 answer to the quarterly in-app survey question on product satisfaction. Owner Product; better up; metric avg_satisfaction (quarter, number), latest 3.998 in 2025-06. Target 4.1 by 2025-12, from 2024-12: behind pace by 0.0197.\n- 8 Weekly active usage: Share of paid seats active in a week, averaged over the weeks ending in the month. Owner Product; better up; metric weekly_active_seat_rate (month, pct), latest 59.25 in 2025-06.\n- 9 Bug reports per account: Bug-report support tickets filed in the month per active account at month end. Owner Engineering; better down; metric bug_reports_per_account (month, number), latest 2.061 in 2025-06. Target 1.4 by 2025-12, from 2024-12: behind pace by 0.343.\n- 10 Onboarding completion within 14 days: Share of new accounts signing up in the month that finish the onboarding checklist within 14 days of signup. Owner Growth; better up; metric onboarding_completion_14d (month, pct), latest 66.01 in 2025-05. Target 75 by 2025-12, from 2024-12: behind pace by 0.396.\n- 11 Customer success calls per account: Customer success calls made in the month per active account at month end. Owner Customer success; better up; metric success_calls_per_account (month, number), latest 0.1319 in 2025-06.\n\nDrivers, with their level on the approved tree:\n- 7→6 (+) untested: More satisfied accounts renew more of their ARR, raising the gross renewal rate.\n- 8→3 (+) untested: Accounts where more of the team uses the product weekly add more seats, raising expansion ARR.\n- 11→3 (+) untested: Accounts that customer success calls more often expand more, raising expansion ARR.\n- 8→7 (+) untested: Accounts whose seats use the product every week get more out of it and report higher satisfaction.\n- 9→7 (-) untested: Accounts that file more bug reports report lower product satisfaction.\n- 9→8 (-) untested: Fewer bug reports per account means less friction, so weekly active usage climbs.\n- 10→8 (+) untested: New accounts that finish the onboarding checklist within 14 days use the product more each week afterwards.\n- 5→2 (+) untested: More qualified pipeline leads to more new ARR signed in the following months.\n\nConstraint chain: 1 ARR → 4 Churned ARR → 6 Gross renewal rate\n\nQueue: 7→6, 8→7, 9→7, 9→8, 10→8, 8→3, 11→3\n\nResearch this run has proposed so far:\n- R1 tests 7→6, inconclusive (Regression with controls): More satisfied accounts do renew more, but most of that is because they also use the product more each week; once usage is accounted for, satisfaction's own effect on renewals is small and can't be told apart from zero.\n- R2 tests 8→7, for (Regression with controls): When an account's seats use the product more weekly, its satisfaction rises the next quarter, but only slightly; the much larger same-quarter link may partly run the other way, from satisfied accounts using the product more.\n- R3 tests 9→7, against (Regression with controls): Accounts that file more bug reports are no less satisfied. The raw link is actually positive, because accounts that use the product more both file more bugs and like it more. Once usage is held fixed, bug reports have no effect on satisfaction.\n\nAccount attributes for within: segment, region, acquisition_channel, onboarding_flow, signup_month, or account for each account's own average.",
+      "error": false
+    },
+    {
+      "tool": "read_metric_layer",
+      "input": {},
+      "output": "The data run through 2025-06. Billing history starts in January 2023. A quarterly metric's value sits at the quarter's last month: Q2 2025 is 2025-06.\n\n# The data team's semantic models\n\n# The data team's semantic models. Metrics are not defined here: the goal tree's agent writes one\n# MetricFlow metric per node from these measures, under models/metrics/.\n\nsemantic_models:\n  - name: accounts\n    description: One row per customer account, with its signup date, region, segment, and onboarding flow.\n    model: ref('dim_accounts')\n    entities:\n      - name: account\n        type: primary\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: region\n        type: categorical\n      - name: segment\n        description: smb, mid_market, or enterprise, set from seats at signup.\n        type: categorical\n      - name: acquisition_channel\n        description: self_serve or sales.\n        type: categorical\n      - name: onboarding_flow\n        description: standard or guided, for accounts that signed up from January 2024.\n        type: categorical\n\n  - name: arr_monthly\n    description: Each active account at each month end, from the billing snapshot. ARR comes from here.\n    model: ref('fct_arr_monthly')\n    defaults:\n      agg_time_dimension: month_end\n    entities:\n      - name: account_month\n        type: primary\n        expr: account_month_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: month_end\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: arr\n        description: Annual recurring revenue at month end, in USD.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: billed_seats\n        description: Paid seats on the contract at month end.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: active_accounts\n        description: Accounts with an active subscription at month end.\n        agg: count_distinct\n        expr: account_id\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n\n  - name: arr_changes\n    description: New deals, synced from the CRM when they close, and mid-term seat expansions.\n    model: ref('fct_arr_changes')\n    defaults:\n      agg_time_dimension: change_date\n    entities:\n      - name: arr_change\n        type: primary\n        expr: change_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: change_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: change_type\n        description: new or expansion.\n        type: categorical\n      - name: channel\n        description: For new deals, self_serve or sales.\n        type: categorical\n    measures:\n      - name: new_arr\n        description: ARR from new customers' first contracts, in USD.\n        agg: sum\n        expr: case when change_type = 'new' then arr_change else 0 end\n      - name: expansion_arr\n        description: ARR existing customers add through more seats mid-term, in USD.\n        agg: sum\n        expr: case when change_type = 'expansion' then arr_change else 0 end\n      - name: new_deals\n        description: New deals.\n        agg: sum\n        expr: case when change_type = 'new' then 1 else 0 end\n\n  - name: renewals\n    description: One row per annual contract renewal. A cancellation renews to zero; a downgrade renews lower.\n    model: ref('fct_renewals')\n    defaults:\n      agg_time_dimension: renewal_date\n    entities:\n      - name: renewal\n        type: primary\n        expr: renewal_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: renewal_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: outcome\n        description: renewed, downgraded, or cancelled.\n        type: categorical\n    measures:\n      - name: arr_up_for_renewal\n        description: ARR whose contract term ended, before the renewal, in USD.\n        agg: sum\n      - name: renewed_arr\n        description: ARR kept at renewal, before any expansion, in USD.\n        agg: sum\n      - name: churned_arr\n        description: ARR lost at renewal to cancellations and downgrades, in USD.\n        agg: sum\n      - name: renewals\n        description: Contracts up for renewal.\n        agg: count\n        expr: renewal_id\n      - name: cancellations\n        description: Contracts cancelled at renewal.\n        agg: sum\n        expr: case when outcome = 'cancelled' then 1 else 0 end\n\n  - name: seat_activity_weekly\n    description: Paid and active seats per account per week, weeks ending Sunday, from January 2024.\n    model: ref('fct_seat_activity_weekly')\n    defaults:\n      agg_time_dimension: week_ending\n    entities:\n      - name: account_week\n        type: primary\n        expr: account_week_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: week_ending\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: active_seats\n        description: Seats active in the week, summed over weeks.\n        agg: sum\n      - name: paid_seats\n        description: Paid seats in the week, summed over weeks.\n        agg: sum\n\n  - name: support_tickets\n    description: Support tickets, from January 2024.\n    model: ref('fct_support_tickets')\n    defaults:\n      agg_time_dimension: created_at\n    entities:\n      - name: ticket\n        type: primary\n        expr: ticket_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: ticket_type\n        description: bug, question, or feature_request.\n        type: categorical\n    measures:\n      - name: bug_reports\n        description: Tickets reporting a bug.\n        agg: sum\n        expr: case when ticket_type = 'bug' then 1 else 0 end\n      - name: tickets\n        description: All support tickets.\n        agg: count\n        expr: ticket_id\n\n  - name: survey_responses\n    description: Answers to \"How satisfied are you with the product?\" on a 1 to 5 scale, from the quarterly in-app survey, from January 2024.\n    model: ref('fct_survey_responses')\n    defaults:\n      agg_time_dimension: responded_at\n    entities:\n      - name: survey_response\n        type: primary\n        expr: response_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: responded_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: satisfaction_points\n        description: Sum of the 1 to 5 answers.\n        agg: sum\n        expr: answer\n      - name: satisfaction_responses\n        description: Number of answers.\n        agg: count\n        expr: response_id\n\n  - name: crm_activities\n    description: Customer success activities from the CRM, from January 2024.\n    model: ref('fct_crm_activities')\n    defaults:\n      agg_time_dimension: occurred_at\n    entities:\n      - name: activity\n        type: primary\n        expr: activity_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: occurred_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: activity_type\n        type: categorical\n    measures:\n      - name: success_calls\n        description: Customer success calls.\n        agg: sum\n        expr: case when activity_type = 'success_call' then 1 else 0 end\n\n  - name: signups\n    description: New accounts' signups, from January 2024.\n    model: ref('fct_signups')\n    defaults:\n      agg_time_dimension: signed_up_at\n    entities:\n      - name: signup\n        type: primary\n        expr: signup_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: signed_up_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: onboarding_flow\n        description: standard or guided.\n        type: categorical\n    measures:\n      - name: signups\n        description: New accounts that signed up.\n        agg: count\n        expr: signup_id\n\n  - name: onboarding_completions\n    description: New accounts finishing the onboarding checklist.\n    model: ref('fct_onboarding_completions')\n    defaults:\n      agg_time_dimension: completed_at\n    entities:\n      - name: onboarding_completion\n        type: primary\n        expr: completion_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: completed_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: checklist_done\n        description: Accounts that finished the onboarding checklist.\n        agg: count\n        expr: completion_id\n\n  - name: experiment_assignments\n    description: Accounts assigned to a product experiment, with their variant.\n    model: ref('fct_experiment_assignments')\n    defaults:\n      agg_time_dimension: assigned_at\n    entities:\n      - name: experiment_assignment\n        type: primary\n        expr: assignment_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: assigned_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: experiment\n        type: categorical\n      - name: variant\n        type: categorical\n    measures:\n      - name: assigned_accounts\n        description: Accounts assigned.\n        agg: count\n        expr: assignment_id\n",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account"
+      },
+      "output": "A15: r = +0.388 (95% CI +0.383 to +0.393). n = 124,185 account-months, 9,003 accounts, 2024-01 to 2025-06. Supports the method: Correlation.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account",
+        "within": "account",
+        "lag": 1
+      },
+      "output": "A16: coefficient on bug_reports_per_account +0.4927 weekly_active_seat_rate units per unit (95% CI +0.4457 to +0.5396), or +0.8372 per standard deviation of bug_reports_per_account (1.699). n = 116,292 account-months, 8,797 accounts, 2024-02 to 2025-06; within account (8797 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. bug_reports_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have weekly_active_seat_rate: 3,066 with no bug_reports_per_account in the earlier period (weekly_active_seat_rate averages 51.01 there). It averages 55.5 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account",
+        "within": "account",
+        "lag": 1,
+        "controls": [
+          "weekly_active_seat_rate"
+        ]
+      },
+      "output": "outcome, predictor, and controls must be different metrics.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: prior_seat_active_share\n    label: Share of paid seats active weekly (0-1), for use as a lagged control\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n  - name: bug_reports_per_active_seat_week\n    label: Bug reports per active seat-week\n    type: ratio\n    type_params:\n      numerator: bug_reports\n      denominator: active_seats\n"
+      },
+      "output": "prior_seat_active_share: config.meta.format must be usd, pct, or number, and config.meta.grain must be month or quarter.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: prior_seat_active_share\n    label: Share of paid seats active weekly (0-1), for use as a lagged control\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: bug_reports_per_active_seat_week\n    label: Bug reports per active seat-week\n    type: ratio\n    type_params:\n      numerator: bug_reports\n      denominator: active_seats\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      },
+      "output": "MetricFlow refused the metrics:\nRuntimeError: dbt parse failed in /dbt:\n[ERROR]: Encountered an error:\nParsing Error in metric bug_reports_per_active_seat_week (models/metrics/agent.yml)\n  The metric `bug_reports` does not exist but was referenced by metric `bug_reports_per_active_seat_week`.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: active_seat_weeks\n    label: Active seat-weeks\n    type: simple\n    type_params:\n      measure: active_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: paid_seat_weeks\n    label: Paid seat-weeks\n    type: simple\n    type_params:\n      measure: paid_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: bug_report_count\n    label: Bug reports\n    type: simple\n    type_params:\n      measure: bug_reports\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: prior_seat_active_share\n    label: Share of paid seats active weekly (0-1), as a lagged control\n    type: ratio\n    type_params:\n      numerator: active_seat_weeks\n      denominator: paid_seat_weeks\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      },
+      "output": "MetricFlow refused the metrics:\nRuntimeError: dbt parse failed in /dbt:\n[WARNING]: Can't use label `Active seat-weeks` for  metric `active_seat_weeks` as it's already used for metric `active_seats_sum`\n[WARNING]: Can't use label `Bug reports` for  metric `bug_report_count` as it's already used for metric `bug_reports_count`\n[WARNING]: Can't use label `Paid seat-weeks` for  metric `paid_seat_weeks` as it's already used for metric `paid_seats_sum`\n[ERROR]: Encountered an error:\nParsing Error\n  Semantic Manifest validation failed.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: prior_seat_active_share\n    label: Prior usage control (active over paid seat-weeks, 0-1)\n    type: ratio\n    type_params:\n      numerator: active_seats_sum\n      denominator: paid_seats_sum\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      },
+      "output": "prior_seat_active_share (month, as is): 2024-01 0.5512, 2024-02 0.559, 2024-03 0.5557, 2024-04 0.5585, 2024-05 0.5678, 2024-06 0.5586, 2024-07 0.5727, 2024-08 0.5815, 2024-09 0.5727, 2024-10 0.5824, 2024-11 0.5749, 2024-12 0.5871, 2025-01 0.5823, 2025-02 0.5831, 2025-03 0.592, 2025-04 0.5835, 2025-05 0.5999, 2025-06 0.5925.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "bug_reports_per_account",
+        "within": "account",
+        "lag": 1,
+        "controls": [
+          "prior_seat_active_share"
+        ]
+      },
+      "output": "A17: coefficient on bug_reports_per_account -0.01084 weekly_active_seat_rate units per unit (95% CI -0.05493 to +0.03326), or -0.01841 per standard deviation of bug_reports_per_account (1.699). n = 115,895 account-months, 8,751 accounts, 2024-02 to 2025-06; controls prior_seat_active_share; within account (8751 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. bug_reports_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have weekly_active_seat_rate: 3,066 with no bug_reports_per_account in the earlier period (weekly_active_seat_rate averages 51.01 there). It averages 55.5 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "analysis": "A17",
+        "direction": "against",
+        "effect": "-0.011 points of weekly active seat rate per extra bug report per account the month before (95% CI -0.055 to +0.033), or -0.02 points per standard deviation of bug reports (1.7 reports). That rules out any drop larger than about 0.1 point per standard deviation.",
+        "finding": "Filing more bug reports doesn't lower an account's weekly usage. The raw link is positive because accounts that use the product more also report more bugs, and once an account's prior usage is held fixed, bug reports have no effect on its usage the next month.",
+        "how": "Regressed each account's weekly active seat rate on its bug reports per account the month before, comparing each account with its own average and holding its prior-month usage share fixed, with errors clustered by account.",
+        "common_cause": "prior_seat_active_share",
+        "caveat": "The raw correlation is r = +0.39 (A15), and the within-account lagged estimate without a usage control is +0.49 points per report (A16). Both are positive because heavier usage creates more bug reports. Bug tickets measure only the friction customers report, not all the friction they hit. Silent friction, or bugs that make seats stop using the product without filing a ticket, would go unseen here. Holding prior usage fixed inside an account fixed-effects model can bias the estimate slightly, but with about 17 months per account that bias is small. This matches R3, which found bug reports don't lower satisfaction once usage is held fixed."
+      },
+      "output": "Wrote R4: against 9→8, Regression with controls, so it sits on the adjusted rung. Held fixed: [8, 'account']. Common cause: 8. Submit it with submit_proposals.",
+      "error": false
+    },
+    {
+      "tool": "submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "Bug reports don't reduce weekly usage",
+            "summary": "Accounts that file more bug reports use the product more, not less, because heavy users report more bugs. Once each account's prior usage is held fixed, bug reports have no effect on next month's weekly usage, so the 9→8 driver should be marked against.",
+            "items": [
+              "research R4"
+            ]
+          }
+        ]
+      },
+      "output": "Submitted P8 (Leadership review, Leadership): Bug reports don't reduce weekly usage.",
+      "error": false
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+id: R7
+method: Regression with controls
+how: Regressed each account's trailing-12-month expansion ARR on its customer success calls the month before, holding
+  weekly active seat rate fixed and comparing accounts within the same size segment (set from seats at signup).
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,744 accounts, 2024-02 to 2025-06 (115,673 account-months)
+held:
+- 8
+- segment
+tests:
+- driver: 11→3
+  direction: against
+  effect: −$9 of trailing-12-month expansion ARR per account for each standard deviation (0.43) more customer success
+    calls the month before (95% CI −$24 to +$5), against an average of $520, so −4.6% to +1.0%. With no controls
+    the same link is +$167 per SD (+32%).
+  finding: Accounts that customer success calls more don't expand more. The team calls bigger accounts more, and
+    bigger accounts expand more. Among accounts of the same size segment and usage, more calls show no lift in expansion
+    ARR.
+  common_cause: segment
+analyses:
+- A35
+- A26
+- A27
+- A28
+- A29
+- A30
+- A31
+- A32
+- A33
+- A34
+link: research/R7/analyses.json
+caveat: Observational. Segment is fixed at signup, so it captures account size without counting seats the expansion
+  itself added. Controlling for current billed seats instead gives the same null on monthly expansion within accounts
+  (A28, A31). That version even turns negative across accounts (A32), but current seats already include past expansion,
+  so it overcontrols. Calls aimed at struggling accounts could hide a small benefit. The interval rules out the
+  effect the memo assumes, but not one under about 1% of average. Call data start in January 2024.

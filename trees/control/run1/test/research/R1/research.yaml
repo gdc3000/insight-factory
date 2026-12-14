@@ -1,0 +1,35 @@
+id: R1
+method: Regression with controls
+how: Regressed each account's quarterly gross renewal rate on its product satisfaction one quarter earlier, controlling
+  for billed seats and weekly active seat rate (also lagged), within segment, with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 6,514 accounts, 2024-06 to 2025-06 (7,744 account-quarters)
+held:
+- Billed seats
+- 9
+- segment
+tests:
+- driver: 8→5
+  direction: inconclusive
+  effect: +1.06 renewal-rate points per survey point (95% CI -0.29 to +2.42), or +0.55 points per SD of satisfaction;
+    this compares with +5.57 (+4.36 to +6.77) when weekly active usage isn't held fixed (A4)
+  finding: Satisfied accounts renew more, but most of that link comes from weekly usage, which drives both, and
+    once usage is held fixed the remaining effect of satisfaction on renewal is small and not distinguishable from
+    zero.
+  common_cause: 9
+analyses:
+- A5
+- A1
+- A2
+- A3
+- A4
+- A6
+link: research/R1/analyses.json
+caveat: 'Holding bug reports fixed instead leaves the effect intact (A6, +6.1), so the drop comes from usage specifically.
+  Survey coverage is biased: 627 renewal quarters with no satisfaction score had a renewal rate near 0, which means
+  cancelling accounts mostly don''t answer the in-app survey. The upper bound (about +2.4 points per survey point)
+  means the planned 0.1-point rise in satisfaction would add at most about 0.25 renewal points. The plan needs about
+  6.'

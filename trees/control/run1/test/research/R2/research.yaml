@@ -1,0 +1,30 @@
+id: R2
+method: Regression with controls
+how: Regressed each account-quarter's average satisfaction score on its weekly active seat rate, controlling for
+  bug reports per account and comparing each account with its own average, with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,753 accounts, 2024-03 to 2025-06 (41,480 account-quarters)
+held:
+- 10
+- account
+tests:
+- driver: 9→8
+  direction: for
+  effect: +0.0115 satisfaction points per percentage point of weekly active seat rate (95% CI +0.0110 to +0.0121),
+    about +0.25 points on the 1–5 scale per standard deviation (21 points) of usage.
+  finding: In quarters when more of an account's seats are active each week, that account rates the product higher,
+    even after accounting for bug reports and for each account's usual level.
+analyses:
+- A8
+- A7
+- A9
+- A10
+link: research/R2/analyses.json
+caveat: 'The raw correlation is r = +0.45 and the link holds within segment too (+0.011, A9). But it is mostly same-quarter:
+  usage from the previous quarter predicts satisfaction only a tenth as strongly (+0.0011, CI +0.0005 to +0.0018,
+  A10). So some of the link may run the other way, from satisfaction to usage, or both may move with things this
+  panel doesn''t measure, such as product releases. This is adjusted observational evidence, not proof that raising
+  usage will raise scores.'

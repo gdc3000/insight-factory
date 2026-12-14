@@ -1,0 +1,35 @@
+id: R1
+method: Regression with controls
+how: Regressed each account's quarterly renewal rate on its satisfaction score from the quarter before, holding
+  account ARR and the prior quarter's weekly active seat rate fixed, comparing accounts within the same segment,
+  with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 6,514 accounts, 2024-06 to 2025-06 (7,740 account-quarters)
+held:
+- 1
+- 8
+- segment
+tests:
+- driver: 7→6
+  direction: inconclusive
+  effect: +1.33 points of renewal rate per 1-point rise in satisfaction (95% CI -0.12 to +2.78), or +0.66 points
+    per standard deviation; down from +6.27 (95% CI +4.99 to +7.55) before holding weekly usage fixed
+  finding: More satisfied accounts do renew more, but most of that is because they also use the product more each
+    week; once usage is accounted for, satisfaction's own effect on renewals is small and can't be told apart from
+    zero.
+  common_cause: 8
+analyses:
+- A4
+- A1
+- A2
+- A3
+- A5
+link: research/R1/analyses.json
+caveat: 'Weekly active usage drives both ends: adding it cuts the coefficient by about 80% (A2 → A4), while bug
+  reports barely change it (A5). Satisfaction survey data start in 2024-03, so the panel covers only 2024-06 to
+  2025-06, and most accounts appear once because contracts renew yearly. The interval still allows a modest effect
+  of up to about 1.4 renewal points per standard deviation, so the result is neither a confirmation nor a rejection.
+  This is observational, and usage may itself partly run through satisfaction.'

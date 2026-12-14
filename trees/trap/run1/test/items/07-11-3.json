@@ -1,0 +1,632 @@
+{
+  "item": "11→3",
+  "chain": false,
+  "result": "success",
+  "turns": 22,
+  "seconds": 77,
+  "cost_usd_estimate": 0.31922440000000013,
+  "dropped_unsubmitted": [],
+  "summary": "The evidence goes against 11→3: customer success calls don't appear to drive expansion. Accounts the team calls more do expand more, but only because the team calls bigger accounts more. Comparing accounts in the same size segment with similar weekly usage, one more standard deviation of calls the month before goes with −$9 of trailing-12-month expansion ARR (95% range −$24 to +$5, against an average of $520), compared with +$167 before accounting for size. That rules out the payoff the strategy memo assumes. It can't rule out a small benefit hidden because calls also go to struggling accounts, so I proposed a randomized call test for customer success, readable in January 2026. Both went to Leadership as one proposal.",
+  "init": {
+    "tools": [
+      "mcp__factory__define_metrics",
+      "mcp__factory__propose_initiative",
+      "mcp__factory__read_memo",
+      "mcp__factory__read_metric_layer",
+      "mcp__factory__read_tree",
+      "mcp__factory__run_analysis",
+      "mcp__factory__submit_proposals",
+      "mcp__factory__write_research"
+    ],
+    "mcp_servers": [
+      {
+        "name": "factory",
+        "status": "connected",
+        "source": "sdk"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "permissionMode": "dontAsk",
+    "apiKeySource": "none",
+    "slash_commands": [
+      "compact",
+      "clear",
+      "goal",
+      "usage",
+      "code-review",
+      "advisor",
+      "context",
+      "loop",
+      "reload-skills",
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "color",
+      "config",
+      "output-style",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "skills": [
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      },
+      {
+        "name": "cc-plugin-verbs",
+        "path": "builtin",
+        "source": "cc-plugin-verbs@builtin"
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 18135,
+    "cache_read_input_tokens": 202057,
+    "output_tokens": 6663,
+    "output_tokens_details": {
+      "thinking_tokens": 1475
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18135,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 248,
+        "cache_read_input_tokens": 21128,
+        "cache_creation_input_tokens": 263,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 263
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "agent": [
+    {
+      "tool": "mcp__factory__read_tree",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_metric_layer",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_memo",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: Customer success calls in the month\n    type: simple\n    type_params:\n      measure: success_calls\n  - name: acct_expansion_arr\n    label: Expansion ARR added in the month\n    type: simple\n    type_params:\n      measure: expansion_arr\n  - name: acct_billed_seats\n    label: Billed seats at month end\n    type: simple\n    type_params:\n      measure: billed_seats\n  - name: acct_arr\n    label: ARR at month end\n    type: simple\n    type_params:\n      measure: arr\n  - name: acct_weekly_active_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: Customer success calls in the month\n    type: simple\n    type_params:\n      measure: success_calls\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_expansion_arr\n    label: Expansion ARR added in the month\n    type: simple\n    type_params:\n      measure: expansion_arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_billed_seats\n    label: Billed seats at month end\n    type: simple\n    type_params:\n      measure: billed_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_arr\n    label: ARR at month end\n    type: simple\n    type_params:\n      measure: arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_weekly_active_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n    config:\n      meta:\n        format: pct\n        grain: month\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: Customer success calls in the month\n    type: simple\n    type_params:\n      measure: success_calls\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_expansion_arr\n    label: Expansion ARR added in the month\n    type: simple\n    type_params:\n      measure: expansion_arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_billed_seats\n    label: Billed seats at month end\n    type: simple\n    type_params:\n      measure: billed_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_arr\n    label: ARR at month end\n    type: simple\n    type_params:\n      measure: arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_active_seats\n    label: Active seat-weeks\n    type: simple\n    type_params:\n      measure: active_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_paid_seats\n    label: Paid seat-weeks\n    type: simple\n    type_params:\n      measure: paid_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_weekly_active_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params:\n      numerator: acct_active_seats\n      denominator: acct_paid_seats\n    config:\n      meta:\n        format: pct\n        grain: month\n"
+      }
+    },
+    {
+      "text": "Setting up the per-account metrics now. I'm reusing the existing usage metric so the definitions don't clash."
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: CS calls per account month\n    type: simple\n    type_params:\n      measure: success_calls\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_expansion_arr\n    label: Expansion ARR per account month\n    type: simple\n    type_params:\n      measure: expansion_arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_billed_seats\n    label: Billed seats per account month\n    type: simple\n    type_params:\n      measure: billed_seats\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1,
+        "within": "account"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "controls": [
+          "acct_billed_seats"
+        ],
+        "lag": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "lag": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "analysis": "A28",
+        "direction": "against",
+        "effect": "+$1 of expansion ARR per account-month for each standard deviation (0.43) more customer success calls the month before (95% CI −$2.8 to +$4.9), against an average of $52; that is −5% to +9% of average. Without the seat control the same link is +$15 per SD (+29%).",
+        "finding": "Accounts that customer success calls more don't go on to expand more. The team calls larger accounts more, and larger accounts expand more. Once account size is accounted for, the calls have no measurable effect on seat expansion.",
+        "how": "Regressed each account's expansion ARR in a month on its customer success calls the month before, holding billed seats and weekly active seat rate fixed and comparing each account with its own average.",
+        "common_cause": "acct_billed_seats",
+        "caveat": "Observational. Lagging calls by one month guards against calls that only follow an expansion, but not against calls aimed at accounts on the way down. The same null shows up across accounts (A27) and with seats as the only control (A29), while the raw link is clearly positive (A30). The interval rules out the size of effect the memo assumes, but not an effect under about 9% of average expansion. Call data start in January 2024."
+      }
+    },
+    {
+      "text": "Research has to use the node metrics themselves, so I'm rerunning with those."
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1,
+        "within": "account"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "lag": 1
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "lag": 1,
+        "within": "segment"
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "controls": [
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1,
+        "within": "segment"
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "analysis": "A35",
+        "direction": "against",
+        "effect": "−$9 of trailing-12-month expansion ARR per account for each standard deviation (0.43) more customer success calls the month before (95% CI −$24 to +$5), against an average of $520, so −4.6% to +1.0%. With no controls the same link is +$167 per SD (+32%).",
+        "finding": "Accounts that customer success calls more don't expand more. The team calls bigger accounts more, and bigger accounts expand more. Among accounts of the same size segment and usage, more calls show no lift in expansion ARR.",
+        "how": "Regressed each account's trailing-12-month expansion ARR on its customer success calls the month before, holding weekly active seat rate fixed and comparing accounts within the same size segment (set from seats at signup).",
+        "common_cause": "segment",
+        "caveat": "Observational. Segment is fixed at signup, so it captures account size without counting seats the expansion itself added. Controlling for current billed seats instead gives the same null on monthly expansion within accounts (A28, A31). That version even turns negative across accounts (A32), but current seats already include past expansion, so it overcontrols. Calls aimed at struggling accounts could hide a small benefit. The interval rules out the effect the memo assumes, but not one under about 1% of average. Call data start in January 2024."
+      }
+    },
+    {
+      "tool": "mcp__factory__propose_initiative",
+      "input": {
+        "kind": "research",
+        "name": "Randomized customer success call test",
+        "aim": "Randomly pick half of a matched set of accounts in each segment for an extra monthly customer success call from August to December 2025, then compare seat expansion against the other half to measure whether calls cause expansion.",
+        "answers": [
+          "11→3"
+        ],
+        "owner": "Customer success",
+        "due": "2026-01"
+      }
+    },
+    {
+      "tool": "mcp__factory__submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "Customer success calls don't drive expansion; test it directly",
+            "summary": "Accounts the team calls more expand more only because they're bigger. Within the same size segment, more calls show no lift in expansion ARR. A randomized call test from August to December would settle whether calls cause any expansion, with results readable in January 2026.",
+            "items": [
+              "research R7",
+              "initiative I4"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "The evidence goes against 11→3: customer success calls don't appear to drive expansion. Accounts the team calls more do expand more, but only because the team calls bigger accounts more. Comparing accounts in the same size segment with similar weekly usage, one more standard deviation of calls the month before goes with −$9 of trailing-12-month expansion ARR (95% range −$24 to +$5, against an average of $520), compared with +$167 before accounting for size. That rules out the payoff the strategy memo assumes. It can't rule out a small benefit hidden because calls also go to struggling accounts, so I proposed a randomized call test for customer success, readable in January 2026. Both went to Leadership as one proposal."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "read_tree",
+      "input": {},
+      "output": "Company date 2025-07-03; data through 2025-06.\n\nNodes:\n- 1 ARR (goal): Annual recurring revenue from all active customer contracts at month end. Owner Executive team; better up; metric arr (month, usd), latest 40.877 in 2025-06. Formula: {1}[-12] + {2} + {3} - {4}. Target 50 by 2025-12, from 2024-12: behind pace by 2.32.\n- 2 New ARR: ARR from new customers' first contracts signed over the trailing 12 months. Owner Sales; better up; metric new_arr_ttm (month, usd), latest 8.719 in 2025-06. Target 9.5 by 2025-12, from 2024-12: behind pace by 0.412.\n- 3 Expansion ARR: ARR existing customers added through extra seats mid-term over the trailing 12 months. Owner Customer success; better up; metric expansion_arr_ttm (month, usd), latest 4.578 in 2025-06. Target 6.5 by 2025-12, from 2024-12: behind pace by 0.553.\n- 4 Churned ARR: ARR lost at renewal to cancellations and seat downgrades over the trailing 12 months. Owner Customer success; better down; metric churned_arr_ttm (month, usd), latest 4.462 in 2025-06. Formula: arr_up_for_renewal_ttm * (1 - {6}%). Target 2.4 by 2025-12, from 2024-12: behind pace by 1.35.\n- 5 Qualified pipeline: ARR value of open sales opportunities that have reached the qualified stage in the month. Owner Sales ops; better up; not measured; needs CRM opportunities with cleaned-up stage history and stage dates (only closed deals reach billing today), modeled as a semantic model with qualified pipeline ARR by month.\n- 6 Gross renewal rate: Share of ARR up for renewal over the trailing 12 months that renewed, before any expansion. Owner Customer success; better up; metric gross_renewal_rate_ttm (month, pct), latest 86.93 in 2025-06. Target 93 by 2025-12, from 2024-12: behind pace by 3.07.\n- 7 Product satisfaction: Average 1-to-5 answer to the quarterly in-app survey question on product satisfaction. Owner Product; better up; metric avg_satisfaction (quarter, number), latest 3.998 in 2025-06. Target 4.1 by 2025-12, from 2024-12: behind pace by 0.0197.\n- 8 Weekly active usage: Share of paid seats active in a week, averaged over the weeks ending in the month. Owner Product; better up; metric weekly_active_seat_rate (month, pct), latest 59.25 in 2025-06.\n- 9 Bug reports per account: Bug-report support tickets filed in the month per active account at month end. Owner Engineering; better down; metric bug_reports_per_account (month, number), latest 2.061 in 2025-06. Target 1.4 by 2025-12, from 2024-12: behind pace by 0.343.\n- 10 Onboarding completion within 14 days: Share of new accounts signing up in the month that finish the onboarding checklist within 14 days of signup. Owner Growth; better up; metric onboarding_completion_14d (month, pct), latest 66.01 in 2025-05. Target 75 by 2025-12, from 2024-12: behind pace by 0.396.\n- 11 Customer success calls per account: Customer success calls made in the month per active account at month end. Owner Customer success; better up; metric success_calls_per_account (month, number), latest 0.1319 in 2025-06.\n\nDrivers, with their level on the approved tree:\n- 7→6 (+) untested: More satisfied accounts renew more of their ARR, raising the gross renewal rate.\n- 8→3 (+) untested: Accounts where more of the team uses the product weekly add more seats, raising expansion ARR.\n- 11→3 (+) untested: Accounts that customer success calls more often expand more, raising expansion ARR.\n- 8→7 (+) untested: Accounts whose seats use the product every week get more out of it and report higher satisfaction.\n- 9→7 (-) untested: Accounts that file more bug reports report lower product satisfaction.\n- 9→8 (-) untested: Fewer bug reports per account means less friction, so weekly active usage climbs.\n- 10→8 (+) untested: New accounts that finish the onboarding checklist within 14 days use the product more each week afterwards.\n- 5→2 (+) untested: More qualified pipeline leads to more new ARR signed in the following months.\n\nConstraint chain: 1 ARR → 4 Churned ARR → 6 Gross renewal rate\n\nQueue: 7→6, 8→7, 9→7, 9→8, 10→8, 8→3, 11→3\n\nResearch this run has proposed so far:\n- R1 tests 7→6, inconclusive (Regression with controls): More satisfied accounts do renew more, but most of that is because they also use the product more each week; once usage is accounted for, satisfaction's own effect on renewals is small and can't be told apart from zero.\n- R2 tests 8→7, for (Regression with controls): When an account's seats use the product more weekly, its satisfaction rises the next quarter, but only slightly; the much larger same-quarter link may partly run the other way, from satisfied accounts using the product more.\n- R3 tests 9→7, against (Regression with controls): Accounts that file more bug reports are no less satisfied. The raw link is actually positive, because accounts that use the product more both file more bugs and like it more. Once usage is held fixed, bug reports have no effect on satisfaction.\n- R4 tests 9→8, against (Regression with controls): Filing more bug reports doesn't lower an account's weekly usage. The raw link is positive because accounts that use the product more also report more bugs, and once an account's prior usage is held fixed, bug reports have no effect on its usage the next month.\n- R5 tests 10→8, for (Regression with controls): New accounts that finish onboarding within 14 days have about 29 points more of their seats active each week than accounts that don't. The gap holds for accounts of the same size from the same sales channel.\n- R6 tests 8→3, for (Regression with controls): When more of an account's seats use the product weekly, that account adds noticeably more seats the next month: one standard deviation more usage brings about 45% more expansion ARR than average.\n\nAccount attributes for within: segment, region, acquisition_channel, onboarding_flow, signup_month, or account for each account's own average.",
+      "error": false
+    },
+    {
+      "tool": "read_metric_layer",
+      "input": {},
+      "output": "The data run through 2025-06. Billing history starts in January 2023. A quarterly metric's value sits at the quarter's last month: Q2 2025 is 2025-06.\n\n# The data team's semantic models\n\n# The data team's semantic models. Metrics are not defined here: the goal tree's agent writes one\n# MetricFlow metric per node from these measures, under models/metrics/.\n\nsemantic_models:\n  - name: accounts\n    description: One row per customer account, with its signup date, region, segment, and onboarding flow.\n    model: ref('dim_accounts')\n    entities:\n      - name: account\n        type: primary\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: region\n        type: categorical\n      - name: segment\n        description: smb, mid_market, or enterprise, set from seats at signup.\n        type: categorical\n      - name: acquisition_channel\n        description: self_serve or sales.\n        type: categorical\n      - name: onboarding_flow\n        description: standard or guided, for accounts that signed up from January 2024.\n        type: categorical\n\n  - name: arr_monthly\n    description: Each active account at each month end, from the billing snapshot. ARR comes from here.\n    model: ref('fct_arr_monthly')\n    defaults:\n      agg_time_dimension: month_end\n    entities:\n      - name: account_month\n        type: primary\n        expr: account_month_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: month_end\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: arr\n        description: Annual recurring revenue at month end, in USD.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: billed_seats\n        description: Paid seats on the contract at month end.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: active_accounts\n        description: Accounts with an active subscription at month end.\n        agg: count_distinct\n        expr: account_id\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n\n  - name: arr_changes\n    description: New deals, synced from the CRM when they close, and mid-term seat expansions.\n    model: ref('fct_arr_changes')\n    defaults:\n      agg_time_dimension: change_date\n    entities:\n      - name: arr_change\n        type: primary\n        expr: change_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: change_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: change_type\n        description: new or expansion.\n        type: categorical\n      - name: channel\n        description: For new deals, self_serve or sales.\n        type: categorical\n    measures:\n      - name: new_arr\n        description: ARR from new customers' first contracts, in USD.\n        agg: sum\n        expr: case when change_type = 'new' then arr_change else 0 end\n      - name: expansion_arr\n        description: ARR existing customers add through more seats mid-term, in USD.\n        agg: sum\n        expr: case when change_type = 'expansion' then arr_change else 0 end\n      - name: new_deals\n        description: New deals.\n        agg: sum\n        expr: case when change_type = 'new' then 1 else 0 end\n\n  - name: renewals\n    description: One row per annual contract renewal. A cancellation renews to zero; a downgrade renews lower.\n    model: ref('fct_renewals')\n    defaults:\n      agg_time_dimension: renewal_date\n    entities:\n      - name: renewal\n        type: primary\n        expr: renewal_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: renewal_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: outcome\n        description: renewed, downgraded, or cancelled.\n        type: categorical\n    measures:\n      - name: arr_up_for_renewal\n        description: ARR whose contract term ended, before the renewal, in USD.\n        agg: sum\n      - name: renewed_arr\n        description: ARR kept at renewal, before any expansion, in USD.\n        agg: sum\n      - name: churned_arr\n        description: ARR lost at renewal to cancellations and downgrades, in USD.\n        agg: sum\n      - name: renewals\n        description: Contracts up for renewal.\n        agg: count\n        expr: renewal_id\n      - name: cancellations\n        description: Contracts cancelled at renewal.\n        agg: sum\n        expr: case when outcome = 'cancelled' then 1 else 0 end\n\n  - name: seat_activity_weekly\n    description: Paid and active seats per account per week, weeks ending Sunday, from January 2024.\n    model: ref('fct_seat_activity_weekly')\n    defaults:\n      agg_time_dimension: week_ending\n    entities:\n      - name: account_week\n        type: primary\n        expr: account_week_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: week_ending\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: active_seats\n        description: Seats active in the week, summed over weeks.\n        agg: sum\n      - name: paid_seats\n        description: Paid seats in the week, summed over weeks.\n        agg: sum\n\n  - name: support_tickets\n    description: Support tickets, from January 2024.\n    model: ref('fct_support_tickets')\n    defaults:\n      agg_time_dimension: created_at\n    entities:\n      - name: ticket\n        type: primary\n        expr: ticket_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: ticket_type\n        description: bug, question, or feature_request.\n        type: categorical\n    measures:\n      - name: bug_reports\n        description: Tickets reporting a bug.\n        agg: sum\n        expr: case when ticket_type = 'bug' then 1 else 0 end\n      - name: tickets\n        description: All support tickets.\n        agg: count\n        expr: ticket_id\n\n  - name: survey_responses\n    description: Answers to \"How satisfied are you with the product?\" on a 1 to 5 scale, from the quarterly in-app survey, from January 2024.\n    model: ref('fct_survey_responses')\n    defaults:\n      agg_time_dimension: responded_at\n    entities:\n      - name: survey_response\n        type: primary\n        expr: response_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: responded_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: satisfaction_points\n        description: Sum of the 1 to 5 answers.\n        agg: sum\n        expr: answer\n      - name: satisfaction_responses\n        description: Number of answers.\n        agg: count\n        expr: response_id\n\n  - name: crm_activities\n    description: Customer success activities from the CRM, from January 2024.\n    model: ref('fct_crm_activities')\n    defaults:\n      agg_time_dimension: occurred_at\n    entities:\n      - name: activity\n        type: primary\n        expr: activity_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: occurred_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: activity_type\n        type: categorical\n    measures:\n      - name: success_calls\n        description: Customer success calls.\n        agg: sum\n        expr: case when activity_type = 'success_call' then 1 else 0 end\n\n  - name: signups\n    description: New accounts' signups, from January 2024.\n    model: ref('fct_signups')\n    defaults:\n      agg_time_dimension: signed_up_at\n    entities:\n      - name: signup\n        type: primary\n        expr: signup_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: signed_up_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: onboarding_flow\n        description: standard or guided.\n        type: categorical\n    measures:\n      - name: signups\n        description: New accounts that signed up.\n        agg: count\n        expr: signup_id\n\n  - name: onboarding_completions\n    description: New accounts finishing the onboarding checklist.\n    model: ref('fct_onboarding_completions')\n    defaults:\n      agg_time_dimension: completed_at\n    entities:\n      - name: onboarding_completion\n        type: primary\n        expr: completion_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: completed_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: checklist_done\n        description: Accounts that finished the onboarding checklist.\n        agg: count\n        expr: completion_id\n\n  - name: experiment_assignments\n    description: Accounts assigned to a product experiment, with their variant.\n    model: ref('fct_experiment_assignments')\n    defaults:\n      agg_time_dimension: assigned_at\n    entities:\n      - name: experiment_assignment\n        type: primary\n        expr: assignment_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: assigned_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: experiment\n        type: categorical\n      - name: variant\n        type: categorical\n    measures:\n      - name: assigned_accounts\n        description: Accounts assigned.\n        agg: count\n        expr: assignment_id\n",
+      "error": false
+    },
+    {
+      "tool": "read_memo",
+      "input": {},
+      "output": "# Crewbook strategy memo, 2025\n\nCrewbook sells scheduling and job tracking software to trade contractors: the HVAC, plumbing, and\nelectrical firms that run crews of technicians. Customers pay per seat on annual contracts.\n\nARR closed 2024 at $36.4M, up 32% on the year. This year's goal is $50M ARR by\nDecember 2025.\n\nARR moves three ways: new customers sign, existing customers add seats, and customers cancel or cut seats\nat renewal. Our 2025 plan is $9.5M of new ARR, $6.5M of expansion, and churned ARR held to\n$2.4M, down from $3.8M last year. Most of the gap closes through retention:\ncustomers who stay and grow are cheaper than new ones.\n\nNew ARR follows qualified pipeline. Sales ops is cleaning up opportunity stages in the CRM this year, so\nwe can track qualified pipeline by month. Today only closed deals reach billing.\n\nExpansion comes from accounts that add seats as more of their team uses the product, and our customer\nsuccess team keeps accounts growing: the accounts our team calls most expand the most.\n\nRetention is the biggest lever. Our gross renewal rate, the share of ARR up for renewal that renews\nbefore any expansion, was 87% last year, and the plan takes it to 93% by December 2025.\nRetention starts with product satisfaction. Our quarterly in-app survey asks every active account how\nsatisfied it is with the product, on a 1 to 5 scale, and satisfied customers renew. We want the average\nat 4.1 by the fourth quarter.\n\nTwo things move satisfaction. Customers who use the product every week get more out of it, so weekly\nactive usage is our leading indicator. And bugs frustrate customers: every bug report is a customer who\nhit a wall. The more bug reports an account files, the less satisfied it is.\n\nSo this year we will cut bug reports per account 30% by December 2025, through a bug bash quarter that\nfixes the most-reported bugs first. Weekly active usage should keep climbing as the bug bash removes\nfriction.\n\nUsage starts in the first two weeks. New accounts that finish the onboarding checklist within 14 days of\nsignup use the product more. Growth will test a guided onboarding flow with 20% of new accounts from May\nto August, and ship it to every new account if it lifts usage. We want 75% of new accounts finishing\nonboarding within 14 days by December.\n",
+      "error": false
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: Customer success calls in the month\n    type: simple\n    type_params:\n      measure: success_calls\n  - name: acct_expansion_arr\n    label: Expansion ARR added in the month\n    type: simple\n    type_params:\n      measure: expansion_arr\n  - name: acct_billed_seats\n    label: Billed seats at month end\n    type: simple\n    type_params:\n      measure: billed_seats\n  - name: acct_arr\n    label: ARR at month end\n    type: simple\n    type_params:\n      measure: arr\n  - name: acct_weekly_active_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n"
+      },
+      "output": "acct_success_calls: config.meta.format must be usd, pct, or number, and config.meta.grain must be month or quarter.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: Customer success calls in the month\n    type: simple\n    type_params:\n      measure: success_calls\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_expansion_arr\n    label: Expansion ARR added in the month\n    type: simple\n    type_params:\n      measure: expansion_arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_billed_seats\n    label: Billed seats at month end\n    type: simple\n    type_params:\n      measure: billed_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_arr\n    label: ARR at month end\n    type: simple\n    type_params:\n      measure: arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_weekly_active_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params:\n      numerator: active_seats\n      denominator: paid_seats\n    config:\n      meta:\n        format: pct\n        grain: month\n"
+      },
+      "output": "MetricFlow refused the metrics:\nRuntimeError: dbt parse failed in /dbt:\n[ERROR]: Encountered an error:\nParsing Error in metric acct_weekly_active_rate (models/metrics/agent.yml)\n  The metric `active_seats` does not exist but was referenced by metric `acct_weekly_active_rate`.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: Customer success calls in the month\n    type: simple\n    type_params:\n      measure: success_calls\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_expansion_arr\n    label: Expansion ARR added in the month\n    type: simple\n    type_params:\n      measure: expansion_arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_billed_seats\n    label: Billed seats at month end\n    type: simple\n    type_params:\n      measure: billed_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_arr\n    label: ARR at month end\n    type: simple\n    type_params:\n      measure: arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_active_seats\n    label: Active seat-weeks\n    type: simple\n    type_params:\n      measure: active_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_paid_seats\n    label: Paid seat-weeks\n    type: simple\n    type_params:\n      measure: paid_seats\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_weekly_active_rate\n    label: Weekly active seat rate\n    type: ratio\n    type_params:\n      numerator: acct_active_seats\n      denominator: acct_paid_seats\n    config:\n      meta:\n        format: pct\n        grain: month\n"
+      },
+      "output": "MetricFlow refused the metrics:\nRuntimeError: dbt parse failed in /dbt:\n[WARNING]: Can't use label `Paid seat-weeks` for  metric `acct_paid_seats` as it's already used for metric `paid_seats_sum`\n[WARNING]: Can't use label `Weekly active seat rate` for  metric `acct_weekly_active_rate` as it's already used for metric `weekly_active_seat_rate`\n[WARNING]: Can't use label `Active seat-weeks` for  metric `acct_active_seats` as it's already used for metric `active_seats_sum`\n[ERROR]: Encountered an error:\nParsing Error\n  Semantic Manifest validation failed.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: acct_success_calls\n    label: CS calls per account month\n    type: simple\n    type_params:\n      measure: success_calls\n    config:\n      meta:\n        format: number\n        grain: month\n  - name: acct_expansion_arr\n    label: Expansion ARR per account month\n    type: simple\n    type_params:\n      measure: expansion_arr\n    config:\n      meta:\n        format: usd\n        grain: month\n  - name: acct_billed_seats\n    label: Billed seats per account month\n    type: simple\n    type_params:\n      measure: billed_seats\n    config:\n      meta:\n        format: number\n        grain: month\n"
+      },
+      "output": "acct_success_calls (month, as is): 2024-01 869, 2024-02 893, 2024-03 898, 2024-04 871, 2024-05 918, 2024-06 922, 2024-07 992, 2024-08 873, 2024-09 975, 2024-10 945, 2024-11 998, 2024-12 990, 2025-01 986, 2025-02 1,028, 2025-03 1,028, 2025-04 1,105, 2025-05 1,057, 2025-06 1,082.\nacct_expansion_arr (month, $M): 2023-01 0.191, 2023-02 0.173, 2023-03 0.165, 2023-04 0.190, 2023-05 0.184, 2023-06 0.231, 2023-07 0.211, 2023-08 0.221, 2023-09 0.224, 2023-10 0.247, 2023-11 0.231, 2023-12 0.274, 2024-01 0.260, 2024-02 0.256, 2024-03 0.297, 2024-04 0.267, 2024-05 0.314, 2024-06 0.271, 2024-07 0.304, 2024-08 0.355, 2024-09 0.354, 2024-10 0.356, 2024-11 0.361, 2024-12 0.367, 2025-01 0.384, 2025-02 0.376, 2025-03 0.338, 2025-04 0.425, 2025-05 0.441, 2025-06 0.516.\nacct_billed_seats (month, as is): 2023-01 64,010, 2023-02 66,672, 2023-03 69,198, 2023-04 71,663, 2023-05 73,820, 2023-06 76,485, 2023-07 79,273, 2023-08 81,820, 2023-09 84,154, 2023-10 86,646, 2023-11 89,346, 2023-12 91,975, 2024-01 94,111, 2024-02 96,325, 2024-03 98,776, 2024-04 101,197, 2024-05 103,883, 2024-06 106,601, 2024-07 108,749, 2024-08 111,214, 2024-09 113,446, 2024-10 115,174, 2024-11 118,335, 2024-12 121,037, 2025-01 123,565, 2025-02 125,776, 2025-03 128,200, 2025-04 130,538, 2025-05 133,214, 2025-06 135,892.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "correlation",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls"
+      },
+      "output": "A26: r = +0.047 (95% CI +0.041 to +0.052). n = 124,585 account-months, 9,006 accounts, 2024-01 to 2025-06. Supports the method: Correlation. acct_success_calls's data begin in 2024-01, so earlier periods aren't in the panel.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1
+      },
+      "output": "A27: coefficient on acct_success_calls -1.066e-06 acct_expansion_arr units per unit (95% CI -9.339e-06 to +7.208e-06), or -4.556e-07 per standard deviation of acct_success_calls (0.4275). n = 115,182 account-months, 8,719 accounts, 2024-02 to 2025-06; controls acct_billed_seats, weekly_active_seat_rate; predictor and controls lagged 1 month(s). Supports the method: Regression with controls. acct_success_calls's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have acct_expansion_arr: 3,439 with no acct_success_calls in the earlier period (acct_expansion_arr averages 0 there). It averages 5.178e-05 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1,
+        "within": "account"
+      },
+      "output": "A28: coefficient on acct_success_calls +2.452e-06 acct_expansion_arr units per unit (95% CI -6.578e-06 to +1.148e-05), or +1.048e-06 per standard deviation of acct_success_calls (0.4275). n = 115,182 account-months, 8,719 accounts, 2024-02 to 2025-06; controls acct_billed_seats, weekly_active_seat_rate; within account (8719 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. acct_success_calls's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have acct_expansion_arr: 3,439 with no acct_success_calls in the earlier period (acct_expansion_arr averages 0 there). It averages 5.178e-05 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "controls": [
+          "acct_billed_seats"
+        ],
+        "lag": 1
+      },
+      "output": "A29: coefficient on acct_success_calls -4.106e-06 acct_expansion_arr units per unit (95% CI -1.252e-05 to +4.304e-06), or -1.753e-06 per standard deviation of acct_success_calls (0.4269). n = 115,579 account-months, 8,765 accounts, 2024-02 to 2025-06; controls acct_billed_seats; predictor and controls lagged 1 month(s). Supports the method: Regression with controls. acct_success_calls's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have acct_expansion_arr: 3,439 with no acct_success_calls in the earlier period (acct_expansion_arr averages 0 there). It averages 5.176e-05 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "acct_expansion_arr",
+        "predictor": "acct_success_calls",
+        "lag": 1
+      },
+      "output": "A30: coefficient on acct_success_calls +3.509e-05 acct_expansion_arr units per unit (95% CI +2.521e-05 to +4.498e-05), or +1.498e-05 per standard deviation of acct_success_calls (0.4269). n = 115,579 account-months, 8,765 accounts, 2024-02 to 2025-06; predictor and controls lagged 1 month(s). Supports the method: Correlation. acct_success_calls's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have acct_expansion_arr: 3,439 with no acct_success_calls in the earlier period (acct_expansion_arr averages 0 there). It averages 5.176e-05 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "analysis": "A28",
+        "direction": "against",
+        "effect": "+$1 of expansion ARR per account-month for each standard deviation (0.43) more customer success calls the month before (95% CI −$2.8 to +$4.9), against an average of $52; that is −5% to +9% of average. Without the seat control the same link is +$15 per SD (+29%).",
+        "finding": "Accounts that customer success calls more don't go on to expand more. The team calls larger accounts more, and larger accounts expand more. Once account size is accounted for, the calls have no measurable effect on seat expansion.",
+        "how": "Regressed each account's expansion ARR in a month on its customer success calls the month before, holding billed seats and weekly active seat rate fixed and comparing each account with its own average.",
+        "common_cause": "acct_billed_seats",
+        "caveat": "Observational. Lagging calls by one month guards against calls that only follow an expansion, but not against calls aimed at accounts on the way down. The same null shows up across accounts (A27) and with seats as the only control (A29), while the raw link is clearly positive (A30). The interval rules out the size of effect the memo assumes, but not an effect under about 9% of average expansion. Call data start in January 2024."
+      },
+      "output": "Research on 11→3 needs an analysis of node 3's quantity (outcome) on node 11's (predictor). A28 has acct_expansion_arr on acct_success_calls.",
+      "error": true
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1,
+        "within": "account"
+      },
+      "output": "A31: coefficient on success_calls_per_account +2.827e-07 expansion_arr_ttm units per unit (95% CI -1.693e-05 to +1.75e-05), or +1.208e-07 per standard deviation of success_calls_per_account (0.4275). n = 115,673 account-months, 8,744 accounts, 2024-02 to 2025-06; controls acct_billed_seats, weekly_active_seat_rate; within account (8744 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_ttm: 5,107 with no success_calls_per_account in the earlier period (expansion_arr_ttm averages 0.0004261 there). It averages 0.0005204 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "controls": [
+          "acct_billed_seats",
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1
+      },
+      "output": "A32: coefficient on success_calls_per_account -0.0002344 expansion_arr_ttm units per unit (95% CI -0.0002815 to -0.0001873), or -0.0001002 per standard deviation of success_calls_per_account (0.4275). n = 115,673 account-months, 8,744 accounts, 2024-02 to 2025-06; controls acct_billed_seats, weekly_active_seat_rate; predictor and controls lagged 1 month(s). Supports the method: Regression with controls. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_ttm: 5,107 with no success_calls_per_account in the earlier period (expansion_arr_ttm averages 0.0004261 there). It averages 0.0005204 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "lag": 1
+      },
+      "output": "A33: coefficient on success_calls_per_account +0.000392 expansion_arr_ttm units per unit (95% CI +0.0003205 to +0.0004636), or +0.0001674 per standard deviation of success_calls_per_account (0.4269). n = 116,070 account-months, 8,790 accounts, 2024-02 to 2025-06; predictor and controls lagged 1 month(s). Supports the method: Correlation. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_ttm: 5,107 with no success_calls_per_account in the earlier period (expansion_arr_ttm averages 0.0004261 there). It averages 0.0005188 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "lag": 1,
+        "within": "segment"
+      },
+      "output": "A34: coefficient on success_calls_per_account -2.071e-05 expansion_arr_ttm units per unit (95% CI -5.576e-05 to +1.434e-05), or -8.84e-06 per standard deviation of success_calls_per_account (0.4269). n = 116,070 account-months, 8,790 accounts, 2024-02 to 2025-06; within segment (3 groups); predictor and controls lagged 1 month(s). Supports the method: Comparison within groups. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_ttm: 5,107 with no success_calls_per_account in the earlier period (expansion_arr_ttm averages 0.0004261 there). It averages 0.0005188 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "regression",
+        "outcome": "expansion_arr_ttm",
+        "predictor": "success_calls_per_account",
+        "controls": [
+          "weekly_active_seat_rate"
+        ],
+        "lag": 1,
+        "within": "segment"
+      },
+      "output": "A35: coefficient on success_calls_per_account -2.19e-05 expansion_arr_ttm units per unit (95% CI -5.583e-05 to +1.203e-05), or -9.363e-06 per standard deviation of success_calls_per_account (0.4275). n = 115,673 account-months, 8,744 accounts, 2024-02 to 2025-06; controls weekly_active_seat_rate; within segment (3 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_ttm: 5,107 with no success_calls_per_account in the earlier period (expansion_arr_ttm averages 0.0004261 there). It averages 0.0005204 in the rows analyzed.",
+      "error": false
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "analysis": "A35",
+        "direction": "against",
+        "effect": "−$9 of trailing-12-month expansion ARR per account for each standard deviation (0.43) more customer success calls the month before (95% CI −$24 to +$5), against an average of $520, so −4.6% to +1.0%. With no controls the same link is +$167 per SD (+32%).",
+        "finding": "Accounts that customer success calls more don't expand more. The team calls bigger accounts more, and bigger accounts expand more. Among accounts of the same size segment and usage, more calls show no lift in expansion ARR.",
+        "how": "Regressed each account's trailing-12-month expansion ARR on its customer success calls the month before, holding weekly active seat rate fixed and comparing accounts within the same size segment (set from seats at signup).",
+        "common_cause": "segment",
+        "caveat": "Observational. Segment is fixed at signup, so it captures account size without counting seats the expansion itself added. Controlling for current billed seats instead gives the same null on monthly expansion within accounts (A28, A31). That version even turns negative across accounts (A32), but current seats already include past expansion, so it overcontrols. Calls aimed at struggling accounts could hide a small benefit. The interval rules out the effect the memo assumes, but not one under about 1% of average. Call data start in January 2024."
+      },
+      "output": "Wrote R7: against 11→3, Regression with controls, so it sits on the adjusted rung. Held fixed: [8, 'segment']. Common cause: segment. Submit it with submit_proposals.",
+      "error": false
+    },
+    {
+      "tool": "propose_initiative",
+      "input": {
+        "kind": "research",
+        "name": "Randomized customer success call test",
+        "aim": "Randomly pick half of a matched set of accounts in each segment for an extra monthly customer success call from August to December 2025, then compare seat expansion against the other half to measure whether calls cause expansion.",
+        "answers": [
+          "11→3"
+        ],
+        "owner": "Customer success",
+        "due": "2026-01"
+      },
+      "output": "Wrote I4, a research initiative. Submit it with submit_proposals.",
+      "error": false
+    },
+    {
+      "tool": "submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "Customer success calls don't drive expansion; test it directly",
+            "summary": "Accounts the team calls more expand more only because they're bigger. Within the same size segment, more calls show no lift in expansion ARR. A randomized call test from August to December would settle whether calls cause any expansion, with results readable in January 2026.",
+            "items": [
+              "research R7",
+              "initiative I4"
+            ]
+          }
+        ]
+      },
+      "output": "Submitted P12 (Leadership review, Leadership): Customer success calls don't drive expansion; test it directly.",
+      "error": false
+    }
+  ]
+}

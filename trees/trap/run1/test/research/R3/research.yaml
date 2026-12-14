@@ -1,0 +1,33 @@
+id: R3
+method: Regression with controls
+how: Regressed each account's quarterly satisfaction on its bug reports per account, comparing each account with
+  its own average and holding weekly active usage and billed seats fixed, with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,752 accounts, 2024-03 to 2025-06 (41,449 account-quarters)
+held:
+- 8
+- Billed seats
+- account
+tests:
+- driver: 9→7
+  direction: against
+  effect: +0.0015 satisfaction points per extra bug report per account per month (95% CI -0.0041 to +0.0071), or
+    +0.0018 per standard deviation (1.19 reports), on the 1-to-5 scale.
+  finding: Accounts that file more bug reports are no less satisfied. The raw link is actually positive, because
+    accounts that use the product more both file more bugs and like it more. Once usage is held fixed, bug reports
+    have no effect on satisfaction.
+  common_cause: 8
+analyses:
+- A12
+- A10
+- A11
+- A13
+- A14
+link: research/R3/analyses.json
+caveat: The raw correlation is +0.25, and controlling for weekly usage alone brings it to zero (A11). Taking bug
+  reports a quarter earlier also gives zero (A14, +0.0035, CI -0.0029 to +0.0099). Even at the low end of the interval,
+  cutting bug reports from 2.06 to the 1.4 target would add under 0.003 points of satisfaction. This counts every
+  bug report, not how severe it is or whether it was fixed. Severe or unresolved bugs could still matter.

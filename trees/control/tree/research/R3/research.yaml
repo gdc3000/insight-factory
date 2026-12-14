@@ -1,0 +1,30 @@
+id: R3
+method: Regression with controls
+how: Regressed each account's quarterly satisfaction score on its bug reports per account in the same quarter, against
+  the account's own average, holding weekly active seat rate and billed seats fixed, with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,753 accounts, 2024-03 to 2025-06 (41,480 account-quarters)
+held:
+- 9
+- Billed seats
+- account
+tests:
+- driver: 10→8
+  direction: for
+  effect: -0.135 satisfaction points per extra monthly bug report per account (95% CI -0.141 to -0.130); about -0.15
+    points per standard deviation of bug reports.
+  finding: In quarters when an account files more bug reports than it usually does, it rates the product lower,
+    even after accounting for its weekly usage and seat count.
+analyses:
+- A13
+- A11
+- A12
+- A14
+link: research/R3/analyses.json
+caveat: 'Bug reports and survey answers come from the same quarter, so part of the link could run the other way,
+  with frustrated accounts reporting more bugs, or come from a bad quarter that drives both. Bug reports from the
+  previous quarter don''t predict lower satisfaction (A14: +0.031, CI +0.024 to +0.038), so the dip looks short-lived
+  rather than lasting. The raw correlation is r = -0.29 (A11).'

@@ -1,0 +1,28 @@
+id: R7
+method: Regression with controls
+how: Regressed each account's expansion ARR in a month on its weekly active seat rate the month before, compared
+  each account with its own average, held its prior-month billed seats fixed, and clustered errors by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,720 accounts, 2024-02 to 2025-06 (115,261 account-months)
+held:
+- Paid seats at month end
+- account
+tests:
+- driver: 9→3
+  direction: for
+  effect: Each extra percentage point of seats active weekly is followed by about $1.03 more expansion ARR in the
+    next month per account (95% CI $0.89 to $1.18). One standard deviation (22.6 points) is worth about $23, against
+    an average of about $52 per account-month.
+  finding: In months when more of an account's seats are active each week than usual, that account adds more expansion
+    ARR the following month, even after accounting for its seat count.
+analyses:
+- A30
+- A29
+link: research/R7/analyses.json
+caveat: This is observational, from 2024-02 to 2025-06, because usage data start in 2024-01. Comparing each account
+  with itself rules out fixed differences such as size or segment. It doesn't rule out shifts within an account
+  that raise both usage and expansion, such as a team that is growing. The raw correlation is weak (r = 0.09) because
+  most account-months have no expansion. A test that raises usage on purpose would confirm that the link is causal.

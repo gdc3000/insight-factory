@@ -237,3 +237,175 @@
       driver: 11→9
       statement: More new accounts finishing onboarding within 14 days raises weekly active usage.
       sign: +
+- id: P5
+  origin: run 1
+  source: run1/test
+  title: Satisfaction's effect on renewal is unproven once usage is accounted for
+  summary: Accounts with higher satisfaction renew more, but that link mostly comes from weekly usage, which drives
+    both. With usage held fixed, satisfaction's own effect is small and not distinguishable from zero.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R1
+- id: P6
+  origin: run 1
+  source: run1/test
+  title: Get satisfaction scores from accounts that are about to churn
+  summary: Cancelling accounts mostly skip the in-app survey, so their satisfaction is missing exactly where it
+    matters. An email or exit survey at renewal would close that gap.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Product
+  changes:
+  - add_initiative:
+      initiative: I1
+      name: Satisfaction scores for accounts heading to cancellation
+      kind: data
+      aim: Capture product satisfaction for accounts that stop answering the in-app survey before renewal, for example
+        with an email or exit survey at the renewal notice, so the score isn't missing for the accounts that churn.
+      owner: Product
+      fixes:
+      - 8
+- id: P7
+  origin: run 1
+  source: run1/test
+  title: Weekly usage and satisfaction move together, plus an experiment to confirm cause
+  summary: When more of an account's seats are active each week, that account rates the product higher, even after
+    allowing for bug reports and the account's usual level (about +0.25 points per standard deviation of usage).
+    Because the link is mostly within the same quarter, we propose a randomized usage-nudge test, readable in December
+    2025, to confirm that usage causes the higher scores.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Product
+  changes:
+  - add_initiative:
+      initiative: I2
+      name: Usage-nudge experiment to test whether usage lifts satisfaction
+      kind: research
+      aim: Randomly assign accounts to an in-product nudge that raises weekly seat activity, then compare the treated
+        and control accounts' Q4 2025 satisfaction scores to see whether higher usage causes higher satisfaction.
+      owner: Product
+      due: 2025-12
+      answers:
+      - 9→8
+  - accept_research:
+      research: R2
+- id: P8
+  origin: run 1
+  source: run1/test
+  title: Bug reports go with lower satisfaction in the same quarter
+  summary: When an account files more bug reports than usual, its satisfaction score drops that quarter, even after
+    accounting for its usage and size. Last quarter's bug reports don't predict this quarter's score, though, so
+    the dip may not last.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R3
+- id: P9
+  origin: run 1
+  source: run1/test
+  title: Test the bug bash by staggering its fixes
+  summary: Engineering would ship the top bug fixes to a random half of affected accounts one quarter early. Comparing
+    Q4 2025 satisfaction scores in January 2026 would show whether fixing bugs raises satisfaction and whether the
+    gain lasts.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Product
+  changes:
+  - add_initiative:
+      initiative: I3
+      name: Staggered bug bash fixes as a satisfaction test
+      kind: research
+      aim: Ship the bug bash's top fixes to a randomly chosen half of affected accounts one quarter before the rest,
+        and compare their Q4 2025 satisfaction scores to learn whether fixing bugs lifts satisfaction and whether
+        the lift lasts.
+      owner: Engineering
+      due: 2026-01
+      answers:
+      - 10→8
+- id: P10
+  origin: run 1
+  source: run1/test
+  title: Cutting bug reports isn't likely to raise weekly usage
+  summary: When an account files more bug reports than usual, its weekly active usage doesn't drop the next month,
+    and the effect is small enough to rule out any meaningful one. The bug bash may still help satisfaction, but
+    we shouldn't expect it to raise usage.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Leadership
+  changes:
+  - accept_research:
+      research: R4
+- id: P11
+  origin: run 1
+  source: run1/test
+  title: Finishing onboarding early goes with much higher weekly usage
+  summary: New accounts that finish onboarding within 14 days have about 29 points more of their seats active each
+    week than similar accounts that don't. This holds within the same signup month, segment, channel and onboarding
+    flow, and with seat count held fixed, but it's observational, so committed accounts may simply do both.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R5
+- id: P12
+  origin: run 1
+  source: run1/test
+  title: Use the guided-onboarding test to confirm onboarding lifts usage
+  summary: Growth's randomized guided-onboarding test (May–August 2025 signups) can show whether raising 14-day
+    completion actually raises weekly usage. The result can be read in October 2025.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Product
+  changes:
+  - add_initiative:
+      initiative: I4
+      name: Read the guided-onboarding test as a causal check on onboarding → usage
+      kind: research
+      aim: Compare 14-day onboarding completion and later weekly active seat rate between accounts randomly assigned
+        to the guided flow and accounts on the standard flow (May–August 2025 signups) to estimate how much raising
+        completion actually lifts usage.
+      owner: Growth
+      due: 2025-10
+      answers:
+      - 11→9
+- id: P13
+  origin: run 1
+  source: run1/test
+  title: More success calls don't appear to grow expansion revenue
+  summary: Bigger accounts get more success calls and also expand more, but an account doesn't expand more after
+    it gets more calls than usual. We propose a one-quarter randomized outreach test, readable in December 2025,
+    to settle whether calls cause expansion.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Leadership
+  changes:
+  - add_initiative:
+      initiative: I5
+      name: Randomized success-call outreach test
+      kind: research
+      aim: Pick existing accounts at random to get one extra proactive success call a month for a quarter, and compare
+        their seat expansion with a control group to settle whether calls cause expansion.
+      owner: Customer success
+      due: 2025-12
+      answers:
+      - 7→3
+  - accept_research:
+      research: R6
+- id: P14
+  origin: run 1
+  source: run1/test
+  title: Weekly usage leads to seat expansion (9→3)
+  summary: When more of an account's seats are active each week than usual, the account adds more expansion ARR
+    the next month, even after accounting for its seat count. This moves driver 9→3 to the adjusted rung, in favor.
+  proposed: '2025-07-03'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R7

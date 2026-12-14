@@ -1,0 +1,35 @@
+id: R6
+method: Regression with controls
+how: Regressed each account's monthly expansion ARR on its success calls per account the month before, comparing
+  each account with its own average and holding billed seats and weekly active seat rate fixed, with errors clustered
+  by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,720 accounts, 2024-02 to 2025-06 (115,261 account-months)
+held:
+- account_seats
+- 9
+- account
+tests:
+- driver: 7→3
+  direction: against
+  effect: +$1.6 of expansion ARR the next month per extra call per account (95% CI −$7.3 to +$10.6), against an
+    average of $52 per account-month; typical rate is 0.13 calls per account-month.
+  finding: Accounts don't add more expansion ARR in the month after they get more success calls than usual; the
+    raw link exists only because bigger accounts both get more calls and expand more.
+  common_cause: account_seats
+analyses:
+- A26
+- A24
+- A25
+- A27
+- A28
+link: research/R6/analyses.json
+caveat: The raw correlation is small and positive (r = +0.046). Holding billed seats fixed reverses it to slightly
+  negative (A27), which means account size drives both calls and expansion. Within accounts the effect is near zero.
+  Even the top of the interval, about $11 a month per extra call, would be a small payoff for a full extra call
+  each month, about 8 times today's rate. This is still observational. If customer success calls accounts that are
+  at risk, a real effect could be hidden, and only a randomized outreach test would rule that out. Call data begin
+  in January 2024.

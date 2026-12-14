@@ -270,8 +270,10 @@
     slightly higher satisfaction the next quarter. Much of the large same-quarter link may come from satisfied accounts
     using the product more, so we propose a usage-nudge experiment to measure the true size.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I2
@@ -293,8 +295,10 @@
     Heavy users simply file more bugs and also like the product more. We propose marking driver 9→7 as against,
     so cutting bug report volume shouldn't be counted on to raise satisfaction.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - accept_research:
       research: R3
@@ -319,8 +323,10 @@
     active each week. This holds for accounts of the same size from the same channel, though self-selection isn't
     ruled out.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - accept_research:
       research: R5
@@ -331,8 +337,10 @@
   summary: Growth's randomized guided-onboarding test (May–August 2025 signups) can show whether onboarding itself
     causes the usage gain. The answer would be readable by November 2025.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-04'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I3

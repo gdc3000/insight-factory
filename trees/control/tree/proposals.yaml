@@ -345,8 +345,10 @@
     and the effect is small enough to rule out any meaningful one. The bug bash may still help satisfaction, but
     we shouldn't expect it to raise usage.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2025-07-04'
+  decided_by: Leadership
   changes:
   - accept_research:
       research: R4
@@ -396,8 +398,10 @@
     it gets more calls than usual. We propose a one-quarter randomized outreach test, readable in December 2025,
     to settle whether calls cause expansion.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2025-07-04'
+  decided_by: Leadership
   changes:
   - add_initiative:
       initiative: I5

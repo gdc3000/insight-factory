@@ -184,8 +184,10 @@
   summary: Cut bug reports per account 30% (to 1.4 a month) and get 75% of new accounts through onboarding within
     14 days by December. We will test whether fewer bugs and better onboarding lift usage and satisfaction.
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2025-07-03'
+  decided_by: Product
   changes:
   - set_target:
       node: 9

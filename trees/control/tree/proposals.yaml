@@ -159,8 +159,10 @@
   summary: Targets a 93% gross renewal rate and 4.1 average satisfaction by December 2025. It states that satisfaction
     drives renewal, and that success calls and weekly usage drive expansion.
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2025-07-03'
+  decided_by: Customer success
   changes:
   - set_target:
       node: 5

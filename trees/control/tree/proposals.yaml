@@ -244,8 +244,10 @@
   summary: Accounts with higher satisfaction renew more, but that link mostly comes from weekly usage, which drives
     both. With usage held fixed, satisfaction's own effect is small and not distinguishable from zero.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2025-07-04'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R1
@@ -416,8 +418,10 @@
   summary: When more of an account's seats are active each week than usual, the account adds more expansion ARR
     the next month, even after accounting for its seat count. This moves driver 9→3 to the adjusted rung, in favor.
   proposed: '2025-07-03'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2025-07-04'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R7

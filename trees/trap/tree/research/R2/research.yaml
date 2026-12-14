@@ -1,0 +1,31 @@
+id: R2
+method: Regression with controls
+how: Regressed each account's quarterly average satisfaction on its weekly active seat rate a quarter earlier, comparing
+  each account with its own average and holding bug reports per account fixed, with errors clustered by account.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,230 accounts, 2024-06 to 2025-06 (33,692 account-quarters)
+held:
+- 9
+- account
+tests:
+- driver: 8→7
+  direction: for
+  effect: +0.018 satisfaction points (1–5 scale) per standard-deviation (21 points) rise in the weekly active seat
+    rate the quarter before (95% CI +0.003 to +0.032); same-quarter estimate +0.24 per SD (95% CI +0.23 to +0.25).
+  finding: When an account's seats use the product more weekly, its satisfaction rises the next quarter, but only
+    slightly; the much larger same-quarter link may partly run the other way, from satisfied accounts using the
+    product more.
+analyses:
+- A9
+- A6
+- A7
+- A8
+link: research/R2/analyses.json
+caveat: Same-quarter, within-account (A8) and within-segment (A7) estimates are about 13 times larger and very precise,
+  but they can't separate usage raising satisfaction from satisfaction raising usage or shared shocks; the lagged
+  effect rules out that reverse path but may understate an effect that lands within the quarter. Usage data start
+  2024-03, so the lagged panel covers only 2024-06 to 2025-06, and 2,034 account-quarters without prior usage (somewhat
+  less satisfied) are left out.

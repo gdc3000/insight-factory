@@ -1,0 +1,32 @@
+id: R5
+method: Regression with controls
+how: Regressed each account's monthly weekly active seat rate on whether it finished the checklist within 14 days.
+  The regression compared accounts within the same acquisition channel, held account seats fixed, and clustered
+  errors by account (3,425 accounts signed up since January 2024).
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 3,425 accounts, 2024-01 to 2025-06 (33,327 account-months)
+held:
+- Account seats
+- acquisition channel
+tests:
+- driver: 10→8
+  direction: for
+  effect: Accounts that finished the checklist within 14 days had weekly active seat rates about 29 points higher
+    than those that didn't (+0.288 points per percentage point of completion, 95% CI +0.276 to +0.301). That works
+    out to +14.2 points per standard deviation.
+  finding: New accounts that finish onboarding within 14 days have about 29 points more of their seats active each
+    week than accounts that don't. The gap holds for accounts of the same size from the same sales channel.
+analyses:
+- A20
+- A18
+- A19
+- A21
+link: research/R5/analyses.json
+caveat: This is observational. Accounts that are more motivated from the start may both finish the checklist and
+  use the product more, so part of the 29-point gap may be self-selection rather than an effect of onboarding. The
+  estimate barely changed when comparing within segment (A19) or within onboarding flow (A21), but no unmeasured
+  trait like early engagement was ruled out. The guided-onboarding experiment that started in May 2025 can test
+  this causally. Accounts that signed up before 2024 have no onboarding data and were left out.

@@ -1,0 +1,30 @@
+id: R6
+method: Regression with controls
+how: Regressed each account's monthly expansion ARR on its weekly active seat rate the month before. The model compared
+  each account with its own average and held billed seats and customer success calls fixed.
+author:
+  agent: true
+  run: 1
+date: '2025-07-03'
+sample: 8,719 accounts, 2024-02 to 2025-06 (115,182 account-months)
+held:
+- Billed seats
+- 11
+- account
+tests:
+- driver: 8→3
+  direction: for
+  effect: +$1.03 of expansion ARR per account-month for each point of weekly active seat rate the month before (95%
+    CI +$0.88 to +$1.17). That is +$23 per standard deviation (22.6 points), against an average of $52 per account-month.
+  finding: 'When more of an account''s seats use the product weekly, that account adds noticeably more seats the
+    next month: one standard deviation more usage brings about 45% more expansion ARR than average.'
+analyses:
+- A25
+- A22
+- A23
+- A24
+link: research/R6/analyses.json
+caveat: This is observational. The model rules out fixed account traits, account size and success-call cadence,
+  but not things that change over time and raise both usage and expansion, such as a customer starting a new project
+  or hiring. The raw correlation is small (r = 0.09) because most account-months have no expansion. Usage data start
+  in January 2024. A one-month lag covers when the two moved but does not prove cause.

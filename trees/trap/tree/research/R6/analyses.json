@@ -1,0 +1,555 @@
+[
+ {
+  "id": "A25",
+  "item": "8→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "controls": [
+    "seats_billed",
+    "success_calls_per_account"
+   ],
+   "within": "account",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 115182,
+   "accounts": 8719,
+   "grain": "month",
+   "periods": "2024-02 to 2025-06",
+   "groups_held": 8719,
+   "outcome_mean": 5.177605875918113e-05,
+   "dropped": {
+    "weekly_active_seat_rate": {
+     "rows": 3836,
+     "outcome_mean": 4.942648592283628e-06
+    }
+   },
+   "begins": {
+    "weekly_active_seat_rate": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": 1.0252787259072248e-06,
+   "low": 8.813877713400861e-07,
+   "high": 1.1691696804743635e-06,
+   "per_sd": 2.315762220195881e-05,
+   "sd": 22.586660209366613
+  },
+  "text": "coefficient on weekly_active_seat_rate +1.025e-06 expansion_arr_month units per unit (95% CI +8.814e-07 to +1.169e-06), or +2.316e-05 per standard deviation of weekly_active_seat_rate (22.59). n = 115,182 account-months, 8,719 accounts, 2024-02 to 2025-06; controls seats_billed, success_calls_per_account; within account (8719 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. weekly_active_seat_rate's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_month: 3,836 with no weekly_active_seat_rate in the earlier period (expansion_arr_month averages 4.943e-06 there). It averages 5.178e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month",
+    "seats_billed": "month",
+    "success_calls_per_account": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "active_accounts_count": {
+    "name": "active_accounts_count",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "accounts",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seats_sum": {
+    "name": "active_seats_sum",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in month",
+    "description": "ARR added through mid-term seat expansions in the month, USD.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats_sum": {
+    "name": "paid_seats_sum",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "seats_billed": {
+    "name": "seats_billed",
+    "label": "Billed seats",
+    "description": "Paid seats on the contract at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "success_calls_count": {
+    "name": "success_calls_count",
+    "label": "Customer success calls",
+    "type": "simple",
+    "type_params": {
+     "measure": "success_calls"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "success_calls_per_account": {
+    "name": "success_calls_per_account",
+    "label": "Customer success calls per account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "success_calls_count",
+     "denominator": "active_accounts_count"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats_sum",
+     "denominator": "paid_seats_sum"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A22",
+  "item": "8→3",
+  "spec": {
+   "method": "correlation",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Correlation",
+   "rows": 124185,
+   "accounts": 9003,
+   "grain": "month",
+   "periods": "2024-01 to 2025-06",
+   "groups_held": 0,
+   "outcome_mean": 5.027153037806498e-05,
+   "dropped": {
+    "weekly_active_seat_rate": {
+     "rows": 400,
+     "outcome_mean": 0.0
+    }
+   },
+   "begins": {
+    "weekly_active_seat_rate": "2024-01"
+   },
+   "statistic": "r",
+   "estimate": 0.09239252297619524,
+   "low": 0.08687527780544105,
+   "high": 0.0979041006896468
+  },
+  "text": "r = +0.092 (95% CI +0.087 to +0.098). n = 124,185 account-months, 9,003 accounts, 2024-01 to 2025-06. Supports the method: Correlation. weekly_active_seat_rate's data begin in 2024-01, so earlier periods aren't in the panel.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "active_seats_sum": {
+    "name": "active_seats_sum",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in month",
+    "description": "ARR added through mid-term seat expansions in the month, USD.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats_sum": {
+    "name": "paid_seats_sum",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats_sum",
+     "denominator": "paid_seats_sum"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A23",
+  "item": "8→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "controls": [
+    "seats_billed"
+   ],
+   "within": "segment",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 115182,
+   "accounts": 8719,
+   "grain": "month",
+   "periods": "2024-02 to 2025-06",
+   "groups_held": 3,
+   "outcome_mean": 5.177605875918113e-05,
+   "dropped": {
+    "weekly_active_seat_rate": {
+     "rows": 3836,
+     "outcome_mean": 4.942648592283628e-06
+    }
+   },
+   "begins": {
+    "weekly_active_seat_rate": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": 1.223123693343489e-06,
+   "low": 1.129879163615938e-06,
+   "high": 1.31636822307104e-06,
+   "per_sd": 2.7626279255574915e-05,
+   "sd": 22.586660209366613
+  },
+  "text": "coefficient on weekly_active_seat_rate +1.223e-06 expansion_arr_month units per unit (95% CI +1.13e-06 to +1.316e-06), or +2.763e-05 per standard deviation of weekly_active_seat_rate (22.59). n = 115,182 account-months, 8,719 accounts, 2024-02 to 2025-06; controls seats_billed; within segment (3 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. weekly_active_seat_rate's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_month: 3,836 with no weekly_active_seat_rate in the earlier period (expansion_arr_month averages 4.943e-06 there). It averages 5.178e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month",
+    "seats_billed": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [
+    "account__segment"
+   ]
+  },
+  "definitions": {
+   "active_seats_sum": {
+    "name": "active_seats_sum",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in month",
+    "description": "ARR added through mid-term seat expansions in the month, USD.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats_sum": {
+    "name": "paid_seats_sum",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "seats_billed": {
+    "name": "seats_billed",
+    "label": "Billed seats",
+    "description": "Paid seats on the contract at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats_sum",
+     "denominator": "paid_seats_sum"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A24",
+  "item": "8→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "controls": [
+    "seats_billed"
+   ],
+   "within": "account",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 115182,
+   "accounts": 8719,
+   "grain": "month",
+   "periods": "2024-02 to 2025-06",
+   "groups_held": 8719,
+   "outcome_mean": 5.177605875918113e-05,
+   "dropped": {
+    "weekly_active_seat_rate": {
+     "rows": 3836,
+     "outcome_mean": 4.942648592283628e-06
+    }
+   },
+   "begins": {
+    "weekly_active_seat_rate": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": 1.0253360331185256e-06,
+   "low": 8.81441253253627e-07,
+   "high": 1.1692308129834242e-06,
+   "per_sd": 2.315891658046801e-05,
+   "sd": 22.586660209366613
+  },
+  "text": "coefficient on weekly_active_seat_rate +1.025e-06 expansion_arr_month units per unit (95% CI +8.814e-07 to +1.169e-06), or +2.316e-05 per standard deviation of weekly_active_seat_rate (22.59). n = 115,182 account-months, 8,719 accounts, 2024-02 to 2025-06; controls seats_billed; within account (8719 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. weekly_active_seat_rate's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_month: 3,836 with no weekly_active_seat_rate in the earlier period (expansion_arr_month averages 4.943e-06 there). It averages 5.178e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month",
+    "seats_billed": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "active_seats_sum": {
+    "name": "active_seats_sum",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in month",
+    "description": "ARR added through mid-term seat expansions in the month, USD.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats_sum": {
+    "name": "paid_seats_sum",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "seats_billed": {
+    "name": "seats_billed",
+    "label": "Billed seats",
+    "description": "Paid seats on the contract at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats_sum",
+     "denominator": "paid_seats_sum"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

@@ -143,8 +143,10 @@
   summary: States that qualified pipeline drives new ARR. It can't be tested until sales ops tracks CRM stages by
     month.
   proposed: '2025-07-02'
-  status: pending
+  status: approved
   decider: Sales
+  decided: '2025-07-03'
+  decided_by: Sales
   changes:
   - add_driver:
       driver: 6→2

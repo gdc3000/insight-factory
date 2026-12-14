@@ -39,7 +39,7 @@ GRAINS = ("month", "quarter")
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 JINJA_OK = re.compile(r"\{\{\s*(Dimension|TimeDimension|Entity|Metric)\(")
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
-TOLERANCE = 0.005  # a formula reconciles when every month is within this, in display units ($5k, 0.005 pts)
+TOLERANCE = T.TOLERANCE
 ITEM = re.compile(r"^(node|target|driver)\s+(\S+)$")
 
 
@@ -147,6 +147,38 @@ def approved_metrics(log: "T.Log") -> dict[str, dict]:
 
 
 LIVE = "if_live_accounts"  # an internal metric: the accounts live in each period, for zero-filling summed metrics
+INTERNAL = "if_"  # internal metrics' prefix: code's own, never the agent's and never proposed
+
+
+def twin_of(name: str, metrics: dict, out: dict) -> str:
+    """The monthly series a metric over a trailing window sums, for the unusual-move rule: a cumulative metric's
+    measure, and a ratio of such metrics as the ratio of their monthly measures. Adds the internal definitions it needs
+    to out and returns the series' name, which is the metric itself when it has no window."""
+    m = metrics[name]
+    tp = m.get("type_params") or {}
+    if m.get("type") == "cumulative":
+        if ref_name(tp.get("metric")):
+            return twin_of(ref_name(tp["metric"]), metrics, out)
+        t = {"name": f"{INTERNAL}{name}_monthly", "type": "simple", "type_params": {"measure": tp["measure"]},
+             "config": {"meta": {**m["config"]["meta"], "grain": "month", "unit": ""}}}
+        if m.get("filter"):
+            t["filter"] = m["filter"]
+        out[t["name"]] = t
+        return t["name"]
+    if m.get("type") == "ratio":
+        parts = {}
+        for k in ("numerator", "denominator"):
+            ref = tp[k]
+            tw = twin_of(ref_name(ref), metrics, out)
+            parts[k] = tw if isinstance(ref, str) else {**ref, "name": tw}
+        if all(ref_name(parts[k]) == ref_name(tp[k]) for k in parts):
+            return name
+        t = {k: v for k, v in m.items() if k not in ("name", "label", "type_params", "description")}
+        t.update({"name": f"{INTERNAL}{name}_monthly", "type_params": {**tp, **parts}})
+        t["config"] = {"meta": {**m["config"]["meta"], "unit": ""}}
+        out[t["name"]] = t
+        return t["name"]
+    return name
 
 
 class Session:
@@ -180,6 +212,21 @@ class Session:
         self.targets: dict[int, dict] = {}
         self.drivers: dict[str, dict] = {}
         self.submitted: list[dict] | None = None
+        self._assignments: dict | None = None
+        self.internal: dict[str, dict] = {}  # code's own metrics (INTERNAL prefix), kept in the metric file once used
+
+    # ---------- Node values at this cut ----------
+    def node_values(self, state: "T.State | None" = None) -> "T.Values":
+        """Every approved node metric and the monthly series behind each trailing one, queried on this run's data."""
+        state = state or self.state
+        extra, twins = {}, {}
+        for n, x in state.nodes.items():
+            if x.get("metric") in self.approved:
+                twins[n] = twin_of(x["metric"], self.approved, extra)
+        self.internal.update(extra)
+        defs = {**self.approved, **extra}
+        series = self._query(defs) if defs else {}
+        return T.Values(state, series, self.through, defs, twins)
 
     # ---------- Reading ----------
     def read_memo(self) -> str:
@@ -200,9 +247,16 @@ class Session:
         keep = [ln for ln in keep if not ln.startswith(("Running with dbt", "Registered adapter", "Unable to do partial parsing"))]
         return "\n".join(keep)[-2000:]
 
+    def _write_metrics(self, metrics: dict[str, dict]) -> None:
+        """The scratch project's metric file: the given metrics, plus every internal metric this session has used. Internal
+        metrics stay once added, since dbt's partial parsing can keep a stale reference when a metric and one it reads
+        leave the file together."""
+        allm = {**self.internal, **metrics}
+        self.metric_file.write_text(yaml.safe_dump({"metrics": list(allm.values())}, sort_keys=False, allow_unicode=True))
+
     def _layer(self, metrics: dict[str, dict], req: dict) -> dict:
         """Write the metric file and run one request through MetricFlow in the scratch project."""
-        self.metric_file.write_text(yaml.safe_dump({"metrics": list(metrics.values())}, sort_keys=False, allow_unicode=True))
+        self._write_metrics(metrics)
         req = {"start": FIRST_QUERY, "end": month_end(self.through), **req}
         env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(self.scratch), "TMPDIR": str(self.scratch / "tmp"),
                "LANG": "en_US.UTF-8"}  # no API key or other secret for a metric file's Jinja to read
@@ -280,7 +334,8 @@ class Session:
         if key not in self._by_account:
             live = {"name": LIVE, "label": "Live accounts", "description": "Accounts with a month-end ARR row.", "type": "simple",
                     "type_params": {"measure": "active_accounts"}, "config": {"meta": {"format": "number", "grain": grain}}}
-            raw = self._layer({**self.metrics, LIVE: live}, {"metrics": {LIVE: grain}, "group_by": ["account"]})[LIVE]
+            self.internal[LIVE] = live
+            raw = self._layer(self.metrics, {"metrics": {LIVE: grain}, "group_by": ["account"]})[LIVE]
             cols = raw["columns"]
             ti, ai = next(i for i, c in enumerate(cols) if c.startswith("metric_time")), cols.index("account")
             self._by_account[key] = {(row[ai], quarter_end(row[ti][:7]) if grain == "quarter" else row[ti][:7]): 1.0
@@ -311,6 +366,28 @@ class Session:
             meta = self.metrics[n]["config"]["meta"]
             res[n] = {k: (None if v is None else v * SCALE[meta["format"]]) for k, v in self._compose(n, meta["grain"]).items()}
         return res
+
+    def assignments(self) -> dict[str, dict[str, tuple[str, str]]]:
+        """Each experiment's assigned accounts, from the semantic model that records them (the one with experiment and
+        variant dimensions): {experiment: {account: (variant, YYYY-MM assigned)}}."""
+        if self._assignments is None:
+            sm = next((m for m in yaml.safe_load(self.semantic)["semantic_models"]
+                       if {"experiment", "variant"} <= {d["name"] for d in m.get("dimensions") or []} and m.get("measures")), None)
+            self._assignments = {}
+            if sm:
+                entity = next(e["name"] for e in sm["entities"] if e["type"] == "primary")
+                name = f"{INTERNAL}assigned"
+                defn = {"name": name, "type": "simple", "type_params": {"measure": sm["measures"][0]["name"]},
+                        "config": {"meta": {"format": "number", "grain": "month"}}}
+                self.internal[name] = defn
+                raw = self._layer(self.metrics, {"metrics": {name: "month"},
+                                  "group_by": ["account", f"{entity}__experiment", f"{entity}__variant"]})[name]
+                cols = raw["columns"]
+                ti = next(i for i, c in enumerate(cols) if c.startswith("metric_time"))
+                ai, ei, vi = cols.index("account"), cols.index(f"{entity}__experiment"), cols.index(f"{entity}__variant")
+                for row in raw["rows"]:
+                    self._assignments.setdefault(row[ei], {})[row[ai]] = (row[vi], row[ti][:7])
+        return self._assignments
 
     def account_dimensions(self, dims: dict[str, str]) -> dict[str, dict]:
         """Each account's attributes: {account: {plain name: value}}."""
@@ -361,6 +438,8 @@ class Session:
                 raise ToolError(f"Metric name {name!r} must be lowercase letters, digits, and underscores, starting with a letter.")
             if name in names:
                 raise ToolError(f"{name} is defined twice in this call.")
+            if name.startswith(INTERNAL):
+                raise ToolError(f"Metric names starting with {INTERNAL} are kept for code's own metrics.")
             meta = (m.get("config") or {}).get("meta") or {}
             bad = ([] if meta.get("format") in SCALE else ["config.meta.format must be usd, pct, or number"]) + (
                 [] if meta.get("grain") in GRAINS else ["config.meta.grain must be month or quarter"])
@@ -376,10 +455,7 @@ class Session:
         try:
             values = self._query(merged)
         except ToolError:
-            if before:
-                self.metric_file.write_text(yaml.safe_dump({"metrics": list(before.values())}, sort_keys=False, allow_unicode=True))
-            else:
-                self.metric_file.unlink(missing_ok=True)
+            self._write_metrics(before)
             raise
         self.metrics, self.values = merged, values
         self._by_account = {k: v for k, v in self._by_account.items() if k[0] not in names}
@@ -714,3 +790,26 @@ class Session:
             f"# The MetricFlow metrics run {self.run['run']}'s proposals use. Approving a proposal writes the ones it uses to the company's models/metrics/.\n"
             + yaml.safe_dump({"metrics": metrics}, sort_keys=False, allow_unicode=True, width=110))
         (self.out / "run.yaml").write_text(yaml.safe_dump(self.run, sort_keys=False))
+
+
+def reconcile_check(company: str, root: pathlib.Path, log: "T.Log"):
+    """For the decider of a metric change: a function (tree after the change, node) that says whether every formula the
+    node sits in reconciles on the latest run's data. It reads the metric definitions of every proposal so far, pending
+    ones included, and queries MetricFlow once, on first use."""
+    cache: dict = {}
+
+    def check(after: "T.State", n: int) -> bool:
+        if "values" not in cache:
+            run = max([r["run"] for r in log.runs] or [1])
+            s = Session(company, run, root / f"run{run}", root)
+            defs = dict(s.approved)
+            for p in log.proposals:
+                f = log.root / str(p.get("source") or "") / "metrics.yml"
+                if p.get("source") and f.exists():
+                    defs.update({m["name"]: m for m in (yaml.safe_load(f.read_text()) or {}).get("metrics", [])})
+            cache["values"] = (s._query(defs), s.through)
+        series, through = cache["values"]
+        V = T.Values(after, series, through)
+        return all(not (V.reconcile(p) or {}).get("off") for p in T.formulas_with(after, n))
+
+    return check

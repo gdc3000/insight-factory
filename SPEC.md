@@ -68,7 +68,7 @@ The views show two things about how the numbers move, and both feed the loop: wh
 - A target counts from a month, stored with it. Its pace line runs straight from the node's value in that month to the target at its date.
 - Before the date, a target is on pace when the node's latest value is at or ahead of its pace line, and behind pace otherwise. After the date, it's met or missed.
 - The pace line predicts nothing. It shows where the target says the company should be by now, so nobody reads it as a new commitment. The views show the gap in the node's units, such as "1.2 pts behind pace," and never a projected end value.
-- When a node is behind pace at two data cuts running, code raises a question.
+- When a node is behind pace at two data cuts running, code raises a question. A target missed at its date counts as behind.
 
 ### Unusual moves
 

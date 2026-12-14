@@ -186,3 +186,47 @@ def describe(spec: dict, res: dict) -> str:
     starts = "".join(f" {n}'s data begin in {b}, so earlier periods aren't in the panel." for n, b in (res.get("begins") or {}).items())
     return (f"{stat}. n = {res['rows']:,} account-{res['grain']}s, {res['accounts']:,} accounts, {res['periods']}"
             + (f"; {'; '.join(held)}" if held else "") + f". Supports the method: {res['method']}.{starts}{note}")
+
+
+def experiment(rows: list[tuple[bool, float, float]], spec: dict, info: dict) -> dict:
+    """A randomized experiment's readout, one row per assigned account: (treated, predictor, outcome). Returns the
+    difference by arm on the outcome and on the predictor (intent to treat), and their ratio: the outcome's change per
+    unit of the predictor, which the random assignment identifies when assignment reaches the outcome only through the
+    predictor. The ratio's 95% interval comes from the delta method, with the covariance of the two differences."""
+    if len(rows) < 30:
+        raise ValueError(f"Only {len(rows)} assigned accounts have both the predictor and the outcome; that's too few to read.")
+    z = np.array([r[0] for r in rows], dtype=bool)
+    d = np.array([r[1] for r in rows], dtype=float)
+    y = np.array([r[2] for r in rows], dtype=float)
+    if z.sum() < 10 or (~z).sum() < 10:
+        raise ValueError(f"The arms hold {int(z.sum())} treated and {int((~z).sum())} other accounts; each needs at least 10.")
+
+    def diff(v):
+        return float(v[z].mean() - v[~z].mean()), float(v[z].var(ddof=1) / z.sum() + v[~z].var(ddof=1) / (~z).sum())
+
+    iy, vy = diff(y)
+    idd, vd = diff(d)
+    cov = float(np.cov(y[z], d[z])[0, 1] / z.sum() + np.cov(y[~z], d[~z])[0, 1] / (~z).sum())
+    first_z = idd / math.sqrt(vd) if vd > 0 else 0.0
+    if abs(first_z) < 3:
+        raise ValueError(f"Assignment moves {spec['predictor']} by only {idd:+.4g} (z {first_z:+.2f}), too little to read its effect "
+                         f"on {spec['outcome']}: the ratio would be unstable.")
+    ratio = iy / idd
+    se = math.sqrt(max(vy - 2 * ratio * cov + ratio ** 2 * vd, 0.0)) / abs(idd)
+    return {"method": "Randomized experiment", "statistic": "effect per unit", "estimate": ratio, "low": ratio - 1.96 * se,
+            "high": ratio + 1.96 * se, "itt_outcome": iy, "itt_outcome_low": iy - 1.96 * math.sqrt(vy),
+            "itt_outcome_high": iy + 1.96 * math.sqrt(vy), "itt_predictor": idd, "first_stage_z": first_z,
+            "treated": int(z.sum()), "rows": len(rows), "accounts": len(rows), "grain": "account", "periods": info["periods"],
+            "groups_held": 0, "outcome_mean": float(y[~z].mean()), "dropped": info["dropped"], "begins": {},
+            "sample": f"{len(rows):,} accounts assigned {info['periods']}, {int(z.sum()):,} of them to {spec['treatment']}"}
+
+
+def describe_experiment(spec: dict, res: dict) -> str:
+    """An experiment's readout as the agent reads it."""
+    lost = "; ".join(f"{n:,} {arm} accounts" for arm, n in res["dropped"].items() if n)
+    return (f"{spec['experiment']}, {spec['treatment']} against the rest. {spec['outcome']} {spec['months_after']} month(s) after "
+            f"assignment: {res['itt_outcome']:+.4g} by arm (95% CI {res['itt_outcome_low']:+.4g} to {res['itt_outcome_high']:+.4g}); "
+            f"{spec['outcome']} averages {res['outcome_mean']:.4g} in the other arm. {spec['predictor']} in the months from "
+            f"assignment: {res['itt_predictor']:+.4g} by arm (z {res['first_stage_z']:+.1f}). Ratio, {spec['outcome']} per unit of "
+            f"{spec['predictor']}: {res['estimate']:+.4g} (95% CI {res['low']:+.4g} to {res['high']:+.4g}). n = {res['sample']}."
+            + (f" Left out for a missing value: {lost}." if lost else "") + f" Supports the method: {res['method']}.")

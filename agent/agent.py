@@ -1,14 +1,16 @@
 """The goal-tree agent, one phase of one company's run.
 
     uv run agent/agent.py trap 1 draft     loop steps 1 to 3: draft, map, and hypothesize
-    uv run agent/agent.py trap 1 test      loop steps 4 and 5: test the queue and propose the research
+    uv run agent/agent.py trap 1 test      loop steps 4 and 5: work the queue and propose the research
+    uv run agent/agent.py trap 2 land      run 2's data land: code marks unusual moves and raises questions (no model)
 
 The draft phase reads the strategy memo and the data team's semantic models, drafts the tree with numbered nodes
 and the memo's targets, writes one MetricFlow metric per node, puts formulas on nodes that add up from their
 children, states every other link as a driver, and submits it all as pending proposals. The test phase works the
-approved tree's queue in the order code sets, one agent session per driver (see testing.py), and submits its
-research and initiatives as pending proposals. Each phase writes to <root>/run<N>/<phase>/, and
-agent/approve.py moves its proposals into the log.
+approved tree's queue in the order code sets, one agent session per driver to test or unusual move to explain (see
+testing.py), and submits its research, initiatives, and metric changes as pending proposals. From run 2, the land
+phase comes first (see landing.py). Each phase writes to <root>/run<N>/<phase>/, and agent/approve.py moves what it
+wrote into the log.
 
 The agent's only tools are the ones defined here (see session.py for what they reach): built-in tools are off, no
 settings load from the machine, and the agent never learns which company it's on. A session stops when it passes
@@ -41,6 +43,7 @@ from claude_agent_sdk import (
     tool,
 )
 
+import landing
 import testing
 from session import ROOT, RUNS, Session, ToolError
 
@@ -50,7 +53,7 @@ MAX_TURNS = 60
 MAX_BUDGET_USD = 1.25  # the draft phase
 ITEM_TURNS = 30
 ITEM_BUDGET_USD = 0.50  # one queue item in the test phase
-RUN_BUDGET_USD = 3.00  # the whole test phase: it stops starting items past this
+RUN_BUDGET_USD = 4.00  # the whole test phase: it stops starting items past this
 
 SYSTEM = """You are the goal-tree agent for a company. You draft its goal tree from its strategy memo and map each node to the company's metric layer. A person approves every change you propose.
 
@@ -109,14 +112,16 @@ PROMPT = {1: "It's July 2, 2025, and the data run through June 2025. Draft the g
 
 TEST_SYSTEM = """You are the research agent for a company's goal tree. The tree breaks the company's goal into numbered nodes, each measured by a MetricFlow metric, and links them with drivers. A driver is a testable claim that one node moves another, with an expected sign, such as "8→6: higher weekly usage raises product satisfaction." A person accepts every piece of research before it changes a driver's level.
 
-Each session tests one driver. Your tools reach the strategy memo, the approved tree, the data team's semantic models, and the metric layer, and nothing else.
+Each session tests one driver or explains one unusual move. Your tools reach the strategy memo, the approved tree, the data team's semantic models, and the metric layer, and nothing else.
 
 Analyses
 - run_analysis builds a panel with one row per account and period from metrics grouped by account, then runs one method on it. Any metric works: a node's metric, or one you define with define_metrics, such as an account's size.
 - Methods: correlation; partial correlation, holding controls fixed; and regression, the outcome on the predictor plus controls, with standard errors clustered by account. within compares each account with others in the same group, such as its segment, or with its own average (account). lag takes the predictor and controls from earlier periods.
+- experiment reads a randomized experiment recorded in the data. It compares the accounts assigned to one variant with the rest on the outcome some months after assignment and on the predictor, and divides the two: the outcome's change per unit of the predictor, which the random assignment makes causal when assignment reaches the outcome only through the predictor.
 - Code sets each piece of research's rung on the evidence ladder from the analysis it rests on:
   - Observed: a correlation, or a regression with no controls.
   - Adjusted: a partial correlation, a comparison within groups, or a regression with controls, including lagged and fixed-effects models.
+  - Experiment: a randomized experiment.
 - A driver's level is its highest rung with research for it, or against when research against it sits on that rung or higher. Inconclusive research doesn't change the level.
 
 Research
@@ -127,19 +132,29 @@ Research
 - Base the verdict on the analysis that isolates the driver best.
 - Code lists what the analysis held fixed. If one of those drives both ends of the driver, so that holding it fixed removes or reverses the raw link, name it as the common cause. Leave the common cause out otherwise.
 - Write each finding as one plain sentence an executive can read. Use the caveat for what a reader needs to weigh the result.
+- When research delivers a research initiative from the tree, name it in delivers.
 - When the data can't settle a driver but a test or study could, propose a research initiative for the team that would run it, with the month its result can be read. Propose a data initiative when the data a driver needs is missing or wrong. Don't propose business initiatives.
+
+Unusual moves
+- Code marks a month when a node changed far more than its usual month-to-month change. A session that explains a move finds out why.
+- A move has a data explanation when the data stopped measuring the business the way they did before, and a business explanation when the business itself changed. read_tree shows how each formula reconciles with its metric. define_metrics with a {{ Dimension(...) }} filter splits a measure by a dimension's value.
+- Record what you found with write_description: the month the move began, data, business, or unexplained, and one plain finding.
+- A data explanation leads to a fix: a data initiative for the team that would fix the data, or a metric change with propose_metric_change when a metric you can define measures the node correctly. A business explanation needs no fix.
 
 Proposals
 - End by submitting everything you wrote with submit_proposals: one proposal per decider, each with a plain-language title and a one- or two-sentence summary an executive can read. Code names the decider and rejects a proposal that needs two.
-- Then reply with one or two sentences: the driver's verdict and why."""
+- Then reply with one or two sentences: the driver's verdict, or the move's explanation, and why."""
 
 
-def test_prompt(t: "testing.TestRun", d: str, i: int, total: int) -> str:
+def test_prompt(t: "testing.TestRun", q: dict, i: int, total: int) -> str:
+    head = f"It's {t.s.date}, and the data run through {t.s.through}. This is item {i} of {total} in the queue.\n\n"
+    if q["kind"] == "move":
+        return head + t.move_context()
+    d = q["id"]
     S, x = t.state, t.state.drivers[d]
     sign = {"+": "positive", "-": "negative"}[x["sign"]]
-    return (f"It's {t.s.date}, and the data run through {t.s.through}. This is item {i} of {total} in the queue.\n\n"
-            f"Test driver {d}: \"{x['statement']}\" Expected sign: {sign}. It runs from node {x['from']} "
-            f"({S.nodes[x['from']]['name']}) to node {x['to']} ({S.nodes[x['to']]['name']}).")
+    return (head + f"Test driver {d}: \"{x['statement']}\" Expected sign: {sign}. It runs from node {x['from']} "
+            f"({S.nodes[x['from']]['name']}) to node {x['to']} ({S.nodes[x['to']]['name']}).\n\n" + t.driver_context(d))
 
 
 OBJ = {"type": "object", "properties": {}}
@@ -332,22 +347,25 @@ async def test(company: str, run_no: int, root: pathlib.Path, out: pathlib.Path,
         sys.exit("The approved tree is empty. Approve the draft first (agent/approve.py).")
     if any(p.get("status") == "pending" for p in s.log.proposals):
         sys.exit("The log has pending proposals. Decide them first, so the queue reads the tree as it stands.")
+    if run_no > 1 and not any(r["run"] == run_no for r in s.log.runs):
+        sys.exit(f"Run {run_no}'s data haven't landed: run agent/agent.py {company} {run_no} land, then agent/approve.py "
+                 f"{company} ingest run{run_no}/land.")
     t = testing.TestRun(s)
-    items = [q for q in t.queue() if not only or q["id"] in only]
+    items = [q for q in t.queue() if not only or q["id"] in only or q["id"].replace(" ", "") in only]
     spent, done = 0.0, []
     (out / "items").mkdir(parents=True, exist_ok=True)
     for i, q in enumerate(items, 1):
         if spent >= RUN_BUDGET_USD:
             done.append({"item": q["id"], "result": "skipped: the run's budget is spent"})
             continue
-        t.start(q["id"])
-        r = await session(test_prompt(t, q["id"], i, len(items)), TEST_SYSTEM, testing.item_tools(t), cfg, ITEM_TURNS, ITEM_BUDGET_USD)
+        t.start(q)
+        r = await session(test_prompt(t, q, i, len(items)), TEST_SYSTEM, testing.item_tools(t), cfg, ITEM_TURNS, ITEM_BUDGET_USD)
         fin = t.finish()
         spent += r["cost"] or 0
         rec = {"item": q["id"], "chain": q["chain"], "result": r["result"], "turns": r["turns"], "seconds": r["seconds"],
                "cost_usd_estimate": r["cost"], "dropped_unsubmitted": fin["dropped"], "summary": r["summary"].strip()}
         done.append(rec)
-        name = f"{i:02d}-{q['id'].replace('→', '-')}.json"
+        name = f"{i:02d}-{q['id'].replace('→', '-').replace(' ', '-')}.json"
         (out / "items" / name).write_text(json.dumps({**rec, "init": r["init"], "usage": r["usage"], "agent": r["transcript"],
                                                       "tool_calls": r["calls"]}, indent=2, ensure_ascii=False) + "\n")
         print(json.dumps({k: rec[k] for k in ("item", "result", "turns", "seconds", "cost_usd_estimate", "dropped_unsubmitted")}), flush=True)
@@ -355,7 +373,7 @@ async def test(company: str, run_no: int, root: pathlib.Path, out: pathlib.Path,
     meta = {**meta_head(company, run_no, "test", cfg), "cost_usd_estimate": round(spent, 4), "item_budget_usd": ITEM_BUDGET_USD,
             "run_budget_usd": RUN_BUDGET_USD, "queue": [q["id"] for q in items], "items": done,
             "submitted": [p["id"] for p in t.proposals], "research": sorted(t.research, key=lambda x: int(x[1:])),
-            "initiatives": sorted(t.inits)}
+            "initiatives": sorted(t.inits), "metric_changes": sorted(t.changes)}
     (out / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     (out / "summary.md").write_text("\n\n".join(f"**{d['item']}**: {d.get('summary') or d['result']}" for d in done) + "\n")
     return meta
@@ -365,6 +383,8 @@ async def run(company: str, run_no: int, phase: str, root: pathlib.Path, cfg: di
     out = root / f"run{run_no}" / phase
     if out.exists():
         sys.exit(f"{out} exists. Move it aside before running again.")
+    if phase == "land":
+        return landing.land(company, run_no, root, out)
     if phase == "draft":
         if run_no not in PROMPT:
             sys.exit(f"Run {run_no} has no draft phase.")
@@ -376,16 +396,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("company", choices=["trap", "control"])
     ap.add_argument("run", type=int, choices=sorted(RUNS))
-    ap.add_argument("phase", choices=["draft", "test"])
+    ap.add_argument("phase", choices=["draft", "test", "land"])
     ap.add_argument("--root", type=pathlib.Path, help="the tree's folder (default trees/<company>)")
     ap.add_argument("--model", default=MODEL, help=f"default {MODEL}")
     ap.add_argument("--auth", choices=["api", "subscription"], default=os.environ.get("INSIGHT_FACTORY_AUTH", "api"))
-    ap.add_argument("--only", nargs="+", help="test phase: only these drivers, such as 9→7")
+    ap.add_argument("--only", nargs="+", help="test phase: only these items, such as 9→7 or move2")
     args = ap.parse_args()
-    cfg = {"model": args.model, "auth": args.auth, "env": credentials(args.auth)}
+    cfg = {"model": args.model, "auth": args.auth, "env": credentials(args.auth) if args.phase != "land" else {}}
     root = (args.root or ROOT / "trees" / args.company).resolve()
     meta = asyncio.run(run(args.company, args.run, args.phase, root, cfg, args.only))
-    print(json.dumps({k: meta.get(k) for k in ("company", "run", "phase", "model", "result", "turns", "cost_usd_estimate", "submitted")}))
+    print(json.dumps({k: meta.get(k) for k in ("company", "run", "phase", "model", "result", "turns", "cost_usd_estimate", "submitted",
+                                                "questions", "moves") if k in meta}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
-"""The tree as the proposal log holds it: replay, levels, what a target rests on, deciders, the constraint chain,
-and the agent's queue.
+"""The tree as the proposal log holds it: replay, levels, what a target rests on, deciders, pace, unusual moves,
+reconciliation, the constraint chain, and the agent's queue.
 
 These follow the same rules as the views (web/src/model/model.js), so the agent's tools, the approve command, and
 the evals compute what the views show. The log lives in <root>/tree/: proposals.yaml, questions.yaml, runs.yaml,
@@ -20,6 +20,10 @@ METHOD_RUNG = {"Correlation": 1, "Interviews": 1, "Comparison within groups": 2,
                "Regression with controls": 2, "Difference in differences": 3, "Regression discontinuity": 3,
                "Randomized experiment": 4, "Description": 0}
 LEVELS = ["untested", "observed", "adjusted", "quasi-experiment", "experiment"]
+TOLERANCE = 0.005  # a formula reconciles when every month is within this, in display units ($5k, 0.005 pts)
+MONTH_ONE = "2024-01"  # month 1 of the demo: the views' charts and the unusual-move rule start here
+MOVE_SPREAD = 1.4826  # scales the median absolute deviation to match a standard deviation
+MOVE_HISTORY = 12  # earlier changes the unusual-move rule needs before it checks a month
 HEADS = {
     "proposals.yaml": "# The proposal log: every change anyone decides, in order. It is the only copy of the tree.\n",
     "questions.yaml": "# Questions as asked. Rank and answers come through the proposal log.\n",
@@ -97,6 +101,9 @@ class State:
         self.closed: set[str] = set()
         self.answers: dict[str, dict] = {}
         self.ranks: dict[str, int] = {}
+        # Whether every formula node n sits in reconciles on the tree `after`, for the decider of a metric change.
+        # Set by whoever holds the metric values (the test run, the approve command); without it, Leadership decides.
+        self.reconciles = None
         for p in log.proposals:
             if p.get("status") == "approved" and (date is None or str(p.get("decided")) <= date):
                 self.apply(p["changes"])
@@ -115,6 +122,12 @@ class State:
                 self.nodes[x["node"]] = dict(x)
                 if x["node"] not in self.order:
                     self.order.append(x["node"])
+            elif "change_node" in c:
+                x = c["change_node"]
+                node = self.nodes[x["node"]]
+                node.update({k: v for k, v in x.items() if k != "node"})
+                if x.get("metric"):
+                    node.pop("needs", None)
             elif "add_driver" in c:
                 x = c["add_driver"]
                 a, b = map(int, x["driver"].split("→"))
@@ -246,6 +259,25 @@ class State:
         return n == g or g in self.feeds(n)
 
 
+def formulas_with(state: State, n: int) -> list[int]:
+    """The nodes whose formula reads node n, lagged or not, and n itself when it has a formula."""
+    out = [p for p, x in state.nodes.items() if x.get("formula") and n in F.refs(x["formula"])[0]]
+    return out + [n] if state.nodes.get(n, {}).get("formula") and n not in out else out
+
+
+def delivered(state: State) -> set[str]:
+    """Initiatives delivered: a research initiative when current research names it, a data initiative when every node
+    it makes measurable has a metric. Closed ones count too."""
+    out = set(state.closed)
+    for r in state.current():
+        if state.research(r).get("delivers"):
+            out.add(state.research(r)["delivers"])
+    for i, x in state.inits.items():
+        if x.get("kind") == "data" and x.get("measures") and all(state.measured(n) for n in x["measures"]):
+            out.add(i)
+    return out
+
+
 def node_ref(x):
     """A node number, or None for a driver or question id."""
     if isinstance(x, int):
@@ -256,6 +288,11 @@ def node_ref(x):
 def change_deciders(before: State, after: State, c: dict) -> set[str]:
     """Who decides one change, by the spec's Changes table. before is the tree without the proposal, after with it."""
     if "add_node" in c or "retire_node" in c:
+        return {LEADERSHIP}
+    if "change_node" in c:
+        x = c["change_node"]
+        if set(x) <= {"node", "metric"} and before.reconciles and before.reconciles(after, x["node"]):
+            return {after.nodes[x["node"]]["owner"]}
         return {LEADERSHIP}
     if "add_driver" in c:
         d = after.drivers[c["add_driver"]["driver"]]
@@ -322,6 +359,9 @@ def lane(decider: str) -> str:
 
 def check_applies(before: State, changes: list[dict]) -> list[str]:
     """Why a proposal's changes can't apply to the tree as it stands, if they can't."""
+    missing = [c["change_node"]["node"] for c in changes if "change_node" in c and c["change_node"]["node"] not in before.nodes]
+    if missing:
+        return [f"a metric change on node(s) {missing}, which aren't in the tree"]
     after = before.copy()
     after.apply(changes)
     problems = []
@@ -349,11 +389,48 @@ def check_applies(before: State, changes: list[dict]) -> list[str]:
 
 
 # ---------- Pace, the constraint chain, and the queue ----------
-class Values:
-    """Node and metric values at a data cut, in display units: {metric: {YYYY-MM: value}}. A quarter sits at its last month."""
+def months(first: str, last: str) -> list[str]:
+    out, m = [], first
+    while m <= last:
+        out.append(m)
+        m = F.shift(m, 1)
+    return out
 
-    def __init__(self, state: State, series: dict[str, dict[str, float | None]], through: str):
+
+def median(xs: list[float]) -> float:
+    s, n = sorted(xs), len(xs)
+    return s[(n - 1) // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+
+
+def marks(series: dict[str, float | None], first: str, through: str) -> list[dict]:
+    """The unusual-move rule, as the views' movesOf has it: a month whose change sits more than three times the usual
+    spread from the median change of all earlier months. The spread is the median absolute deviation, scaled to a
+    standard deviation. The rule needs 12 earlier changes, and a month with no value (not complete yet) has no change."""
+    ms = months(first, through)
+    v = [series.get(m) for m in ms]
+    d = {i: v[i] - v[i - 1] for i in range(1, len(v)) if v[i] is not None and v[i - 1] is not None}
+    out = []
+    for t in sorted(d):
+        past = [d[i] for i in sorted(d) if i < t]
+        if len(past) < MOVE_HISTORY:
+            continue
+        med = median(past)
+        spread = MOVE_SPREAD * median([abs(x - med) for x in past])
+        if abs(d[t] - med) > 3 * spread:
+            out.append({"month": ms[t], "change": d[t], "median": med, "spread": spread, "up": d[t] > med})
+    return out
+
+
+class Values:
+    """Node and metric values at a data cut, in display units: {metric: {YYYY-MM: value}}. A quarter sits at its last month.
+
+    defs holds the metric definitions, for each node's grain. twins maps a node measured over a trailing window to the
+    series of the monthly measure it sums, which the unusual-move rule runs on."""
+
+    def __init__(self, state: State, series: dict[str, dict[str, float | None]], through: str,
+                 defs: dict[str, dict] | None = None, twins: dict[int, str] | None = None):
         self.state, self.series, self.through = state, series, through
+        self.defs, self.twins = defs or {}, twins or {}
 
     def metric(self, name: str, month: str):
         return self.series.get(name, {}).get(month)
@@ -386,6 +463,37 @@ class Values:
         v = self.node(n, lm)
         g = v - pv if up else pv - v
         return {"after": False, "status": "on" if g >= 0 else "behind", "gap": g, "pace": pv, "latest": v, "month": lm}
+
+    def quarterly(self, n: int) -> bool:
+        m = self.state.nodes.get(n, {}).get("metric")
+        return bool(m) and self.defs.get(m, {}).get("config", {}).get("meta", {}).get("grain") == "quarter"
+
+    def moves(self, n: int) -> dict | None:
+        """Node n's unusual moves at this cut, or None when it isn't measured. A quarterly node has too little history."""
+        m = self.state.nodes.get(n, {}).get("metric")
+        if not m:
+            return None
+        if self.quarterly(n):
+            return {"too_little": True, "list": []}
+        series = self.series.get(self.twins.get(n, m), {})
+        return {"too_little": False, "list": [{**x, "node": n} for x in marks(series, MONTH_ONE, self.through)]}
+
+    def reconcile(self, p: int) -> dict | None:
+        """Node p's formula against its metric: the months it can be checked, the first month it's off by more than the
+        tolerance (None when it reconciles), and the gap, formula minus metric, each month from then."""
+        x = self.state.nodes.get(p, {})
+        if not x.get("formula") or not x.get("metric"):
+            return None
+        tree = F.parse(x["formula"])
+        gaps = []
+        for m in sorted(k for k, v in self.series.get(x["metric"], {}).items() if v is not None and k <= self.through):
+            f = F.evaluate(tree, m, self.node, self.metric)
+            if f is not None:
+                gaps.append((m, f - self.metric(x["metric"], m)))
+        if not gaps:
+            return None
+        off = next((m for m, g in gaps if abs(g) > TOLERANCE), None)
+        return {"from": gaps[0][0], "to": gaps[-1][0], "off": off, "gaps": {m: g for m, g in gaps if off and m >= off}}
 
     def chain(self) -> dict | None:
         """The constraint chain: from the goal, through formulas, the child whose shortfall costs its parent most."""
@@ -444,16 +552,41 @@ def open_rank(state: State, x: str) -> float:
     return r
 
 
-def queue(values: Values) -> list[dict]:
-    """The agent's queue of drivers, in the views' queueAt order: on the chain first, then the rank leadership gave
-    the open questions about it, then how weak its evidence is; ties in the order the tree added the node it feeds.
-    Unusual moves join the queue in run 2."""
+def open_moves(values: Values, pending: set | None = None) -> list[dict]:
+    """Unusual moves with no research describing them, accepted or pending: (node, month) pairs in pending."""
+    S, pending = values.state, pending or set()
+    described = {(S.research(r)["describes"]["node"], str(S.research(r)["describes"]["month"]))
+                 for r in S.current() if S.research(r).get("describes")}
+    out = []
+    for n in S.order:
+        for mv in (values.moves(n) or {}).get("list", []):
+            if (n, mv["month"]) not in described | pending:
+                out.append(mv)
+    return out
+
+
+def queue(values: Values, pending: set | None = None) -> list[dict]:
+    """The agent's queue, in the views' queueAt order. Drivers sort on the chain first, then by the rank leadership gave
+    the open questions about them, then by how weak their evidence is; ties in the order the tree added the node they
+    feed. Two rules come first: an unexplained move on the chain goes ahead of everything, and a move off the chain goes
+    just ahead of the first driver that uses its node, or last when none does."""
     S = values.state
-    _, chain_drivers = values.on_chain()
+    chain_nodes, chain_drivers = values.on_chain()
     testable = [d for d, x in S.drivers.items() if S.measured(x["from"]) and S.measured(x["to"])]
     pos = {d: i for i, d in enumerate(S.drivers)}
 
     def key(d):
         return (0 if d in chain_drivers else 1, open_rank(S, d), S.level(d)["rung"], S.order.index(S.drivers[d]["to"]), pos[d])
 
-    return [{"kind": "driver", "id": d, "chain": d in chain_drivers} for d in sorted(testable, key=key)]
+    items = [{"kind": "driver", "id": d, "chain": d in chain_drivers} for d in sorted(testable, key=key)]
+    moves = open_moves(values, pending)
+
+    def item(mv, chain):
+        return {"kind": "move", "id": f"move {mv['node']}", "node": mv["node"], "move": mv, "chain": chain}
+
+    for mv in reversed([m for m in moves if m["node"] in chain_nodes]):
+        items.insert(0, item(mv, True))
+    for mv in [m for m in moves if m["node"] not in chain_nodes]:
+        at = next((i for i, x in enumerate(items) if x["kind"] == "driver" and mv["node"] in (S.drivers[x["id"]]["from"], S.drivers[x["id"]]["to"])), None)
+        items.append(item(mv, False)) if at is None else items.insert(at, item(mv, False))
+    return items

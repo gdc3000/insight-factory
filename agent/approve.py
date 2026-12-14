@@ -1,6 +1,7 @@
 """Approve or reject the agent's proposals, and keep the proposal log.
 
     uv run agent/approve.py trap ingest run1/draft      add a run's proposals and research to the log, pending
+    uv run agent/approve.py trap ingest run2/land       add a run's landing to the log: the run and the questions its data raise
     uv run agent/approve.py trap list                   each pending proposal with its lane, decider, and changes
     uv run agent/approve.py trap approve P1 P2 --on 2025-07-03 --commit
     uv run agent/approve.py trap reject P4 --note "Not until the CRM cleanup lands" --commit
@@ -24,7 +25,7 @@ import sys
 import yaml
 
 import tree as T
-from session import ROOT, approved_metrics
+from session import ROOT, approved_metrics, reconcile_check
 
 
 def metric_file(company: str) -> pathlib.Path:
@@ -53,17 +54,40 @@ def describe(c: dict, log: T.Log) -> str:
         rid = c["accept_research"]["research"]
         r = log.research.get(rid, {})
         tests = "; ".join(f"{t['driver']} {t['direction']}: {t['finding']}" for t in r.get("tests") or [])
-        return f"Accept {rid} ({r.get('method', '?')}): {tests or (r.get('describes') or {}).get('finding', '')}"
+        ds = r.get("describes") or {}
+        what = tests or (f"node {ds.get('node')} from {ds.get('month')}, {ds.get('explanation')}: {ds.get('finding', '')}" if ds else "")
+        extra = "".join(f", {k} {r[k]}" for k in ("replaces", "delivers") if r.get(k))
+        return f"Accept {rid} ({r.get('method', '?')}{extra}): {what}"
     if "add_initiative" in c:
         x = c["add_initiative"]
         kind = {"research": "Plan research", "data": "Data initiative", "business": "Business initiative"}[x["kind"]]
-        return f"{kind} {x['initiative']}: {x['name']}, owned by {x['owner']}" + (f", due {x['due']}" if x.get("due") else "")
+        what = "; ".join(f"{k} {', '.join(str(v) for v in x[k])}" for k in ("answers", "measures", "fixes", "moves") if x.get(k))
+        return f"{kind} {x['initiative']}: {x['name']}, owned by {x['owner']}" + (f", due {x['due']}" if x.get("due") else "") + (
+            f" ({what})" if what else "")
+    if "change_node" in c:
+        x = c["change_node"]
+        return f"Change node {x['node']}: " + ", ".join(f"{k} {v}" for k, v in x.items() if k != "node")
+    if "answer_question" in c:
+        x = c["answer_question"]
+        return f"Answer {x['question']} ({x['state']}, citing {', '.join(x.get('cites') or [])}): {x['text']}"
     return yaml.safe_dump(c, default_flow_style=True, width=200).strip()
 
 
-def ingest(root: pathlib.Path, phase: str, commit: bool = False, trailers: list[str] | None = None) -> None:
+def state_of(log: T.Log, company: str, root: pathlib.Path, date: str | None = None) -> T.State:
+    """The tree as decided, with the check a metric change's decider needs. It queries MetricFlow only when used."""
+    state = T.State(log, date)
+    state.reconciles = reconcile_check(company, root, log)
+    return state
+
+
+def ingest(root: pathlib.Path, company: str, phase: str, commit: bool = False, trailers: list[str] | None = None) -> None:
     log, src = T.Log(root), root / phase
-    proposals = yaml.safe_load((src / "proposals.yaml").read_text()) or []
+    pfile = src / "proposals.yaml"
+    proposals = (yaml.safe_load(pfile.read_text()) or []) if pfile.exists() else []
+    qfile = src / "questions.yaml"
+    questions = (yaml.safe_load(qfile.read_text()) or []) if qfile.exists() else []
+    if questions and any(q["id"] in {x["id"] for x in log.questions} for q in questions):
+        sys.exit(f"{phase}'s questions are already in the log.")
     known = {p["id"] for p in log.proposals}
     if proposals and all(p["id"] in known for p in proposals):
         sys.exit(f"{phase} is already in the log.")
@@ -77,9 +101,7 @@ def ingest(root: pathlib.Path, phase: str, commit: bool = False, trailers: list[
         sys.exit(f"The log already holds research {taken}.")
     for d in records:
         shutil.copytree(d, log.dir / "research" / d.name)
-    qfile = src / "questions.yaml"
-    if qfile.exists():
-        log.questions += yaml.safe_load(qfile.read_text()) or []
+    log.questions += questions
     run = yaml.safe_load((src / "run.yaml").read_text())
     if not any(r["run"] == run["run"] for r in log.runs):
         log.runs.append({k: run[k] for k in ("run", "landed", "date", "through")})
@@ -90,18 +112,24 @@ def ingest(root: pathlib.Path, phase: str, commit: bool = False, trailers: list[
     log.save()
     if commit:
         ids = ", ".join(p["id"] for p in proposals)
-        message = (f"Add {phase}'s proposals to the log, pending\n\n" + "\n".join(f"- {p['id']}: {p['title']}" for p in proposals) + "\n"
-                   + ("\n" + "\n".join(trailers) + "\n" if trailers else ""))
+        if proposals:
+            message = f"Add {phase}'s proposals to the log, pending\n\n" + "\n".join(f"- {p['id']}: {p['title']}" for p in proposals) + "\n"
+        else:
+            ids = ", ".join(q["id"] for q in questions)
+            message = (f"Run {run['run']}'s data land: {len(questions)} question(s) asked by the data\n\n"
+                       + "\n".join(f"- {q['id']}: {q['text']}" for q in questions) + "\n")
+        message += "\n" + "\n".join(trailers) + "\n" if trailers else ""
         subprocess.run(["git", "add", str(log.dir)], cwd=ROOT, check=True)
         subprocess.run(["git", "commit", "-q", "-F", "-"], input=message, text=True, cwd=ROOT, check=True)
-        print(f"Committed {ids} as pending.")
-    print(f"Added {len(proposals)} pending proposal(s) from {phase}" + (f" and research {[d.name for d in records]}" if records else "") + ".")
-    show(T.Log(root))
+        print(f"Committed {ids}" + (" as pending." if proposals else "."))
+    print(f"Added {len(proposals)} pending proposal(s) from {phase}" + (f", research {[d.name for d in records]}" if records else "")
+          + (f", questions {[q['id'] for q in questions]}" if questions else "") + f", and run {run['run']} as landed {run['landed']}.")
+    show(T.Log(root), company)
 
 
-def show(log: T.Log) -> None:
+def show(log: T.Log, company: str) -> None:
     """Each pending proposal, judged on the tree as if the pending ones before it were approved."""
-    state = T.State(log)
+    state = state_of(log, company, log.root)
     pending = [p for p in log.proposals if p.get("status") == "pending"]
     if not pending:
         print("No proposals are pending.")
@@ -133,7 +161,7 @@ def decide(root: pathlib.Path, company: str, ids: list[str], status: str, on: st
     last = max([str(p["decided"]) for p in log.proposals if p.get("decided")], default="")
     done = []
     for pid in sorted(ids, key=lambda i: pending.index(i)):
-        p, state = log.proposal(pid), T.State(log)
+        p, state = log.proposal(pid), state_of(log, company, root)
         if status == "approved":
             problems = T.check_applies(state, p["changes"])
             if problems:
@@ -211,9 +239,9 @@ def main() -> None:
     a = ap.parse_args()
     root = (a.root or ROOT / "trees" / a.company).resolve()
     if a.cmd == "list":
-        show(T.Log(root))
+        show(T.Log(root), a.company)
     elif a.cmd == "ingest":
-        ingest(root, a.phase, a.commit, a.trailer)
+        ingest(root, a.company, a.phase, a.commit, a.trailer)
     elif a.cmd == "check":
         check(root, a.company)
     elif a.cmd == "sync":

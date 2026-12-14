@@ -61,7 +61,7 @@ def check(company: str, run: int, root: pathlib.Path) -> tuple[bool, dict]:
         path = root / "tree" / "research" / rid / "analyses.json"
         for a in json.loads(path.read_text()) if path.exists() else []:
             defs = a.get("definitions") or {}
-            for c in a["spec"].get("controls") or []:
+            for c in (a.get("spec") or {}).get("controls") or []:
                 if cc in (c, (defs.get(c) or {}).get("label")):
                     return quantity_of_metric(c, defs)
         plain = str(cc).replace("_", " ").lower()
@@ -111,6 +111,16 @@ def check(company: str, run: int, root: pathlib.Path) -> tuple[bool, dict]:
             row["common cause"] = f"{d['common_cause']}: " + (f"named in {hits}" if hits else f"not named ({named})")
             good = bool(hits)
         row["research"] = [f"{rid} {t['direction']} ({log.research[rid]['method']})" for rid, t in research_on.get(key, [])]
+        if isinstance(d.get("readable"), dict) and d["readable"].get(f"run {run}"):
+            # A driver whose answer depends on whether its interval clears zero: the agent's interval beside the key's.
+            rd = d["readable"][f"run {run}"]
+            ivs = []
+            for rid, _ in research_on.get(key, []):
+                path = root / "tree" / "research" / rid / "analyses.json"
+                an = json.loads(path.read_text())[:1] if path.exists() else []
+                if an and "low" in (an[0].get("result") or {}):
+                    ivs.append(f"{rid} {an[0]['result']['low']:+.3f} to {an[0]['result']['high']:+.3f}")
+            row["interval"] = f"{', '.join(ivs) or 'no research'}; the answer key's design reads {rd['low']:+.2f} to {rd['high']:+.2f}"
         row["pass"] = good
         ok &= good
         rows.append(row)
@@ -130,6 +140,8 @@ def show(rep: dict) -> None:
             print(f"       common cause {r['common cause']}")
         if r.get("research"):
             print(f"       research: {', '.join(r['research'])}")
+        if r.get("interval"):
+            print(f"       interval: {r['interval']}")
     for r in rep["unscored"]:
         print(f"  ---- {r['driver']}: {r['level']} ({r['result']})")
 

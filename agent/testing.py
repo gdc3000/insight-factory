@@ -123,13 +123,19 @@ class TestRun:
 
     # ---------- Prompts ----------
     def driver_context(self, d: str) -> str:
-        """The driver's current research, with the analysis each rests on, and the research planned for it."""
+        """The driver's current research, with what it held fixed, the common cause it named, and the analysis it rests on,
+        and the research planned for it."""
         lines = []
         for r in self.current_research(d):
             rec = self.state.research(r)
             t = next(t for t in rec["tests"] if t["driver"] == d)
             who = f"run {rec['author']['run']}" if (rec.get("author") or {}).get("agent") else (rec.get("author") or {}).get("team", "a person")
             line = f"- {r} ({who}, {rec['method']}, {t['direction']}): {t['finding']} Effect: {t['effect'].rstrip('.')}."
+            name = lambda v: f"node {v}" if isinstance(v, int) else str(v)  # noqa: E731
+            if rec.get("held"):
+                line += f" Held fixed: {', '.join(name(v) for v in rec['held'])}."
+            if t.get("common_cause") is not None:
+                line += f" Common cause: {name(t['common_cause'])}."
             an = self.analyses_of(r)[:1]
             if an:
                 spec = {k: v for k, v in an[0]["spec"].items() if v not in ([], "none", 0) or k in ("method", "outcome", "predictor")}

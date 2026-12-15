@@ -490,8 +490,10 @@
   summary: The staggered bug bash test (I3) is due now, but the data don't record which accounts got the fixes early,
     so we can't read it. Loading those assignments would let us confirm whether fewer bugs actually raise satisfaction.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Engineering
+  decided: '2026-01-07'
+  decided_by: Engineering
   changes:
   - add_initiative:
       initiative: I7

@@ -188,6 +188,7 @@ A proposal is a set of changes with one decider. Code splits a run's changes by 
 | `tree/research/R6/` | A research record, with the agent's query and output |
 | `tree/questions.yaml` | Questions as asked |
 | `tree/runs.yaml` | Runs |
+| `metrics/<name>.json` | A metric's values on the latest run's data, for the views, from `agent/export_metrics.py` |
 
 ## The planted trap
 
@@ -242,7 +243,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 ## Decisions
 
 - **Agent runtime:** the Claude Agent SDK in Python. Anyone with an API key runs the loop, and the agent design is visible in the code.
-- **Views:** a static React page with React Flow, built from the replayed log and precomputed metric JSON, hosted on GitHub Pages.
+- **Views:** a static React page with React Flow, built from the replayed log and precomputed metric JSON, hosted on GitHub Pages. ELK lays the tree out when the page builds, so the views draw whatever tree the agent writes.
 - **Driver tests:** transparent methods first (correlation, partial correlation, lagged regression, and the planted A/B readout), so a reader can check each piece of research. DoWhy comes later, for research on the quasi-experiment rung.
 - **Metric layer:** dbt-duckdb for models and MetricFlow (Apache-2.0 since v0.209.0) for semantic models and metrics. dbt Labs is aligning MetricFlow with the Open Semantic Interchange spec, so the definitions aren't tied to DuckDB. If its Python interface is awkward for the agent, boring-semantic-layer can be added as a query layer later.
 - **Data model:** the approved proposals are the only copy of the tree, and every reader replays them (see Data model).

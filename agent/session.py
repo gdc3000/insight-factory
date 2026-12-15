@@ -4,7 +4,7 @@ A session is bound to one company and one run. At the start it copies the compan
 and semantic models, never target/ or logs/) and that run's warehouse into a fresh scratch folder, adds the
 metrics approved so far, and runs every MetricFlow call there. No tool takes a path, so the agent reaches the
 memo, the semantic models, its run's data, the approved tree, and nothing else: not the other run's warehouse,
-truth/, the generator, or the fixture. A run writes only to its own folder, <root>/run<N>/<phase>/, where <root>
+truth/, or the generator. A run writes only to its own folder, <root>/run<N>/<phase>/, where <root>
 is trees/<company> or a scratch copy for the evals.
 
 Values follow two rules about complete periods. A quarter sits at its last month (Q2 2025 is 2025-06), and a

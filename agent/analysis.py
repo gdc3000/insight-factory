@@ -3,7 +3,8 @@
 The methods are the spike's, generalized to any metrics: correlation, partial correlation, and regression with
 standard errors clustered by account. within compares each row with the others in its group, either the same
 account (fixed effects) or an account attribute such as segment. lag takes the predictor and controls from earlier
-periods. Each result names the research method it supports, which sets its rung: code, not the agent, decides it.
+periods. A lagged analysis within account also reports how the predictor's own value in the outcome's period moves
+with the lagged design, which says how an effect inside the period reads in the lagged one. Each result names the research method it supports, which sets its rung: code, not the agent, decides it.
 """
 
 import math
@@ -64,6 +65,7 @@ def assemble(spec: dict, data: dict, grains: dict, dims: dict) -> tuple[dict, di
         per_acct[n] = {a: sum(vs) / len(vs) for a, vs in acc.items()}
     lag = int(spec.get("lag") or 0)
     rows = {k: [] for k in ["account", "period", *names]}
+    rows["predictor_now"] = []  # the predictor in the outcome's own period, when the analysis lags it
     dropped: dict[str, list] = {}  # variable -> outcome values of the rows left out because it was missing
     begins = {n: min((p for (_, p) in series[n]), default=None) for n in timed}
     early: dict[str, int] = {}  # variable -> rows left out because they fall before its data begin
@@ -88,6 +90,8 @@ def assemble(spec: dict, data: dict, grains: dict, dims: dict) -> tuple[dict, di
         rows["period"].append(p)
         for n in names:
             rows[n].append(float(vals[n]))
+        now = series[x].get((a, p)) if lag and x not in acct_level else None
+        rows["predictor_now"].append(math.nan if now is None else float(now))
     within = spec.get("within") or "none"
     if within not in ("none", "account"):
         rows["group"] = [str(dims.get(a, {}).get(within)) for a in rows["account"]]
@@ -161,6 +165,32 @@ def run(spec: dict, cols: dict, info: dict) -> dict:
     return out
 
 
+def same_period_slope(spec: dict, cols: dict) -> float | None:
+    """In a lagged analysis within account: the slope of the predictor's value in the outcome's own period on the lagged
+    predictor, holding the same controls, on the rows that have it. An effect inside the period reads in the lagged
+    analysis as about this times its size: demeaning each account's short run of periods makes consecutive values
+    of the predictor move apart, so the slope is often negative."""
+    if not spec.get("lag") or (spec.get("within") or "none") != "account" or spec["predictor"] in (spec.get("account_level") or []):
+        return None
+    now = cols.get("predictor_now")
+    if now is None:
+        return None
+    keep = ~np.isnan(now)
+    if keep.sum() < 30:
+        return None
+    controls = list(spec.get("controls") or [])
+    _, inv = np.unique(cols["account"][keep], return_inverse=True)
+
+    def demean(v):
+        v = v[keep].astype(float)
+        return v - (np.bincount(inv, v) / np.bincount(inv))[inv]
+
+    X = np.column_stack([demean(cols[spec["predictor"]])] + [demean(cols[c]) for c in controls])
+    if np.std(X[:, 0]) == 0:
+        return None
+    return float(np.linalg.lstsq(X, demean(now), rcond=None)[0][0])
+
+
 def describe(spec: dict, res: dict) -> str:
     """The result as the agent reads it."""
     held = []
@@ -184,8 +214,12 @@ def describe(spec: dict, res: dict) -> str:
     note = (f" Left out account-{res['grain']}s that have {spec['outcome']}: " + "; ".join(left)
             + f". It averages {res['outcome_mean']:.4g} in the rows analyzed.") if left else ""
     starts = "".join(f" {n}'s data begin in {b}, so earlier periods aren't in the panel." for n, b in (res.get("begins") or {}).items())
+    sp = res.get("same_period_slope")
+    timing = (f" Within account, {spec['predictor']} in the outcome's own {res['grain']} moves {sp:+.3g} per unit of its lagged "
+              f"value, holding the same controls, so an effect of {spec['predictor']} inside the same {res['grain']} reads here "
+              f"as about {sp:+.3g} times its size{', with the opposite sign' if sp < 0 else ''}.") if sp is not None else ""
     return (f"{stat}. n = {res['rows']:,} account-{res['grain']}s, {res['accounts']:,} accounts, {res['periods']}"
-            + (f"; {'; '.join(held)}" if held else "") + f". Supports the method: {res['method']}.{starts}{note}")
+            + (f"; {'; '.join(held)}" if held else "") + f". Supports the method: {res['method']}.{timing}{starts}{note}")
 
 
 def experiment(rows: list[tuple[bool, float, float]], spec: dict, info: dict) -> dict:

@@ -276,6 +276,9 @@ class TestRun:
         try:
             cols, info = A.assemble(spec, data, grains, dims)
             res = A.run(spec, cols, info)
+            slope = A.same_period_slope(spec, cols)
+            if slope is not None:
+                res["same_period_slope"] = slope
         except ValueError as e:
             raise ToolError(str(e))
         return self.record(spec, res, A.describe(spec, res), {n: grains[n] for n in names},

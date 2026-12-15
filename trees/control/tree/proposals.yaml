@@ -436,8 +436,10 @@
   summary: Once weekly usage, account size, and bug reports are held fixed, satisfaction's link to renewal is small
     and can't be told apart from zero. Most of the raw link comes from usage, which drives both.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R8
@@ -449,8 +451,10 @@
     as priority bug fixes, and compare their renewals with the other accounts by March 2027 to settle whether satisfaction
     itself keeps customers.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - add_initiative:
       initiative: I6
@@ -553,8 +557,10 @@
     link comes from bigger accounts getting more calls and also expanding more. The randomized outreach test (I5)
     still hasn't reached the data and would be the definitive check.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R13
@@ -566,8 +572,10 @@
     to read: it changes sign from month to month, and every interval except one includes zero. The driver stays
     at its adjusted level, supported by the within-account evidence.'
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R14

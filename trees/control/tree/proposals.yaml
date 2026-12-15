@@ -476,8 +476,10 @@
     to the experiment rung, with the caveat that guided onboarding may also lift satisfaction directly, and the
     planned usage-nudge test isn't in the data yet.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2026-01-07'
+  decided_by: Product
   changes:
   - accept_research:
       research: R9
@@ -508,8 +510,10 @@
     accounting for how much they were already using it. Cutting bug reports is unlikely to raise weekly active usage,
     so the driver stays against.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2026-01-07'
+  decided_by: Product
   changes:
   - accept_research:
       research: R10
@@ -544,8 +548,10 @@
     the onboarding → usage link to the experiment level, though the effect is smaller than the earlier observational
     estimate.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2026-01-07'
+  decided_by: Product
   changes:
   - accept_research:
       research: R12

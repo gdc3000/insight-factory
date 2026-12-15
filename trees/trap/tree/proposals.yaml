@@ -515,8 +515,10 @@
     months. That would settle whether raising weekly usage actually causes seat expansion, with a result readable
     by September 2026.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2026-01-07'
+  decided_by: Leadership
   changes:
   - add_initiative:
       initiative: I6
@@ -574,8 +576,10 @@
     but signups and billed ARR stayed flat, so reported New ARR is overstated by about $1.6M. We propose that the
     data team remove the duplicate deals and add a check that stops them coming back.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2026-01-07'
+  decided_by: Leadership
   changes:
   - add_initiative:
       initiative: I8

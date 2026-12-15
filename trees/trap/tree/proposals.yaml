@@ -421,8 +421,10 @@
     satisfaction, but the test was too small to rule out no effect. The planned usage-nudge experiment never reached
     the data, so we propose Product run it on existing accounts and read the result from the Q3 2026 survey.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2026-01-07'
+  decided_by: Product
   changes:
   - add_initiative:
       initiative: I5
@@ -445,8 +447,10 @@
     followed by lower weekly usage, so the driver stays against. Measured per paid seat, bug reports show only a
     small drag on usage, which suggests the per-account metric hides what friction there is.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2026-01-07'
+  decided_by: Product
   changes:
   - accept_research:
       research: R10
@@ -479,8 +483,10 @@
     go on to have about 19 more points of their seats active each week. That is a real causal effect, though smaller
     than the 29 points the earlier observational comparison suggested.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Product
+  decided: '2026-01-07'
+  decided_by: Product
   changes:
   - accept_research:
       research: R12

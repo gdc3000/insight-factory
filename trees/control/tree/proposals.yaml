@@ -429,3 +429,208 @@
   changes:
   - accept_research:
       research: R7
+- id: P15
+  origin: run 2
+  source: run2/test
+  title: Satisfaction's own effect on renewal is still unproven
+  summary: Once weekly usage, account size, and bug reports are held fixed, satisfaction's link to renewal is small
+    and can't be told apart from zero. Most of the raw link comes from usage, which drives both.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R8
+- id: P16
+  origin: run 2
+  source: run2/test
+  title: Run a randomized satisfaction test and track it to renewal
+  summary: Product would give a random group of accounts a boost to satisfaction that doesn't change usage, such
+    as priority bug fixes, and compare their renewals with the other accounts by March 2027 to settle whether satisfaction
+    itself keeps customers.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - add_initiative:
+      initiative: I6
+      name: Randomized satisfaction test tracked to renewal
+      kind: research
+      aim: Randomly pick a group of accounts to get a satisfaction intervention that doesn't change usage, such
+        as priority fixes for their reported bugs, then compare their survey scores and renewals at contract end
+        with the other accounts to measure satisfaction's own effect on renewal.
+      owner: Product
+      due: 2027-03
+      answers:
+      - 8→5
+- id: P17
+  origin: run 2
+  source: run2/test
+  title: 'Usage raises satisfaction: randomized test supports it'
+  summary: In the randomized guided-onboarding test, accounts that ended up using the product more rated it higher
+    five months later, by about +0.016 points for each extra point of weekly active seat rate. This moves the driver
+    to the experiment rung, with the caveat that guided onboarding may also lift satisfaction directly, and the
+    planned usage-nudge test isn't in the data yet.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R9
+- id: P18
+  origin: run 2
+  source: run2/test
+  title: Put the bug bash test's assignments into the data
+  summary: The staggered bug bash test (I3) is due now, but the data don't record which accounts got the fixes early,
+    so we can't read it. Loading those assignments would let us confirm whether fewer bugs actually raise satisfaction.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Engineering
+  changes:
+  - add_initiative:
+      initiative: I7
+      name: Record the bug bash's staggered-fix assignments
+      kind: data
+      aim: Load which affected accounts got the bug bash's top fixes a quarter early, and when, into the experiment
+        assignments table so the planned test I3 can be read against Q4 2025 satisfaction.
+      owner: Engineering
+      fixes:
+      - 10
+- id: P19
+  origin: run 2
+  source: run2/test
+  title: Bug reports don't hold back weekly usage
+  summary: Accounts that file more bug reports than usual don't use the product any less the next month, even after
+    accounting for how much they were already using it. Cutting bug reports is unlikely to raise weekly active usage,
+    so the driver stays against.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R10
+- id: P20
+  origin: run 2
+  source: run2/test
+  title: September onboarding jump came from shipping guided onboarding to all new accounts
+  summary: Onboarding completion within 14 days rose about 29 points in September 2025 because the guided flow went
+    from a 17% test to 100% of new accounts. Guided accounts had finished at about 89% in the test, against 61%
+    for standard accounts. The jump is a real business change, so the metric needs no fix.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Growth
+  changes:
+  - accept_research:
+      research: R11
+  - answer_question:
+      question: Q2
+      state: answered
+      text: Onboarding completion jumped about 29 points in September 2025 because the guided onboarding flow, tested
+        on about 17% of new accounts from May to August, went to every new account that month. In the test, guided
+        accounts finished the checklist at about 89% against about 61% for standard accounts, a gap that matches
+        the jump.
+      cites:
+      - R11
+- id: P21
+  origin: run 2
+  source: run2/test
+  title: Randomized test confirms faster onboarding raises weekly usage
+  summary: In the guided-onboarding experiment, accounts pushed to finish onboarding within 14 days had more of
+    their seats active two months later, about 1.9 points of usage for every 10 points of completion. This raises
+    the onboarding → usage link to the experiment level, though the effect is smaller than the earlier observational
+    estimate.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R12
+- id: P22
+  origin: run 2
+  source: run2/test
+  title: Extra customer success calls don't lead to more expansion revenue
+  summary: Accounts that get more success calls than usual don't add more seats one or two months later. The raw
+    link comes from bigger accounts getting more calls and also expanding more. The randomized outreach test (I5)
+    still hasn't reached the data and would be the definitive check.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R13
+- id: P23
+  origin: run 2
+  source: run2/test
+  title: 'Weekly usage → seat expansion: onboarding test can''t tell yet'
+  summary: 'The randomized guided-onboarding test raised weekly usage, but its effect on seat expansion is too noisy
+    to read: it changes sign from month to month, and every interval except one includes zero. The driver stays
+    at its adjusted level, supported by the within-account evidence.'
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R14
+- id: P24
+  origin: run 2
+  source: run2/test
+  title: Re-read the onboarding test on a full year of expansion
+  summary: Product would re-read the guided-onboarding test in September 2026, once every test account has a year
+    of history, to see whether the extra usage it caused leads to more seat expansion.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Leadership
+  changes:
+  - add_initiative:
+      initiative: I8
+      name: Read the guided-onboarding test's effect on seat expansion over a full year
+      kind: research
+      aim: Re-read the guided_onboarding_2025 experiment on expansion ARR summed over 6 to 12 months after assignment,
+        once every assigned account has a full year of data, to see whether the extra weekly usage it caused leads
+        to more seat expansion.
+      owner: Product
+      due: 2026-09
+      answers:
+      - 9→3
+- id: P25
+  origin: run 2
+  source: run2/test
+  title: New ARR's August jump comes from double-counted sales deals, not new customers
+  summary: Since August 2025, the CRM sync has recorded about twice the usual number of sales new deals. Signups
+    and billed accounts didn't change, and the ARR formula now runs $0.3–1.7M ahead of billing.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Sales
+  changes:
+  - accept_research:
+      research: R15
+  - answer_question:
+      question: Q1
+      state: answered
+      text: New ARR's jump in August 2025 doesn't come from more new customers. From that month the CRM sync recorded
+        about twice as many sales-channel new deals (82 against 40 in July, and 84–100 a month since), but signups,
+        self-serve deals and growth in active billed accounts stayed at their usual levels. So about $0.2–0.4M a
+        month of sales new ARR appears to be double-counted deals that never reach billing.
+      cites:
+      - R15
+- id: P26
+  origin: run 2
+  source: run2/test
+  title: Fix duplicate sales deals in the CRM sync
+  summary: The data team would remove the extra sales new deals recorded since August 2025 and add a check that
+    every new deal matches a signup and a billed account, so New ARR reconciles with billing again.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Leadership
+  changes:
+  - add_initiative:
+      initiative: I9
+      name: Deduplicate sales new deals in the CRM-to-billing sync
+      kind: data
+      aim: Find and remove the sales-channel new deals the CRM sync has recorded twice (or recorded without a billed
+        account) since August 2025, and add a check that every new deal in fct_arr_changes matches one signup and
+        one billed account, so New ARR reconciles with billing ARR again.
+      owner: Data team
+      due: 2026-02
+      fixes:
+      - 2

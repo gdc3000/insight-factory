@@ -1,0 +1,128 @@
+[
+ {
+  "id": "A12",
+  "item": "11→9",
+  "spec": {
+   "method": "experiment",
+   "experiment": "guided_onboarding_2025",
+   "treatment": "guided",
+   "outcome": "weekly_active_seat_rate",
+   "predictor": "onboarding_completion_14d",
+   "months_after": 2,
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Randomized experiment",
+   "statistic": "effect per unit",
+   "estimate": 0.18692301793465183,
+   "low": 0.08180066726628404,
+   "high": 0.2920453686030196,
+   "itt_outcome": 6.519891166986639,
+   "itt_outcome_low": 2.6266088516615715,
+   "itt_outcome_high": 10.413173482311706,
+   "itt_predictor": 34.88008720930233,
+   "first_stage_z": 12.994021254678872,
+   "treated": 129,
+   "rows": 769,
+   "accounts": 769,
+   "grain": "account",
+   "periods": "2025-05 to 2025-08",
+   "groups_held": 0,
+   "outcome_mean": 55.78943043547781,
+   "dropped": {
+    "guided": 0,
+    "other": 0
+   },
+   "begins": {},
+   "sample": "769 accounts assigned 2025-05 to 2025-08, 129 of them to guided"
+  },
+  "text": "guided_onboarding_2025, guided against the rest. weekly_active_seat_rate 2 month(s) after assignment: +6.52 by arm (95% CI +2.627 to +10.41); weekly_active_seat_rate averages 55.79 in the other arm. onboarding_completion_14d in the months from assignment: +34.88 by arm (z +13.0). Ratio, weekly_active_seat_rate per unit of onboarding_completion_14d: +0.1869 (95% CI +0.0818 to +0.292). n = 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided. Supports the method: Randomized experiment.",
+  "query": {
+   "metrics": {
+    "weekly_active_seat_rate": "month",
+    "onboarding_completion_14d": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [],
+   "experiment": "guided_onboarding_2025"
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "onboarding_completion_14d": {
+    "name": "onboarding_completion_14d",
+    "label": "Onboarding completed within 14 days",
+    "type": "conversion",
+    "type_params": {
+     "conversion_type_params": {
+      "entity": "account",
+      "calculation": "conversion_rate",
+      "base_measure": {
+       "name": "signups"
+      },
+      "conversion_measure": {
+       "name": "checklist_done"
+      },
+      "window": "14 days"
+     }
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "in 14 days",
+      "grain": "month"
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

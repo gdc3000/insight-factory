@@ -1,0 +1,29 @@
+id: R15
+method: Description
+how: I split monthly new ARR and new-deal counts by channel and compared them with signups, active billed accounts,
+  and the ARR formula's gap against billing ARR.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: Months 2024-01 to 2025-12
+held: []
+questions:
+- Q1
+describes:
+  node: 2
+  month: 2025-08
+  explanation: data
+  finding: New ARR's jump in August 2025 doesn't come from more new customers. From that month the CRM sync recorded
+    about twice as many sales-channel new deals (82 against 40 in July, and 84–100 a month since), but signups,
+    self-serve deals and growth in active billed accounts stayed at their usual levels. So about $0.2–0.4M a month
+    of sales new ARR appears to be double-counted deals that never reach billing.
+analyses:
+- A20
+link: research/R15/analyses.json
+caveat: Through July 2025, sales deals plus self-serve deals equalled signups almost exactly (for example 40 + 138
+  = 178 in July). From August, deals exceed signups by about 40–55 a month, and every one of the extra deals is
+  in the sales channel. Over the same months, node 1's formula (which uses new ARR) runs ahead of billing ARR by
+  +$0.30M in August, growing to +$1.71M by December. That is about what the extra sales deals add up to (about 42
+  deals at roughly $7k each in August). The row-level duplicates haven't been checked yet, because the metric layer
+  can't deduplicate deals. A real surge in large sales deals would have shown up in billing, and it didn't.

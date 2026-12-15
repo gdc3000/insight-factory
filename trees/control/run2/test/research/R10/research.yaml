@@ -1,0 +1,33 @@
+id: R10
+method: Regression with controls
+how: Regressed each account's weekly active seat rate on its bug reports the month before, holding fixed its usage
+  the month before and its billed seats, and comparing each account only with its own average.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 9,893 accounts, 2024-02 to 2025-12 (155,951 account-months)
+held:
+- 9
+- Billed seats
+- account
+replaces: R4
+tests:
+- driver: 10→9
+  direction: against
+  effect: +0.002 points of weekly active seat rate per extra bug report per account the month before (95% CI −0.037
+    to +0.041), or +0.003 points per standard deviation of bug reports (1.61); the interval rules out any drop larger
+    than about 0.06 points per standard deviation, on a rate that averages about 56%.
+  finding: When an account files more bug reports than usual, its weekly usage the next month is no lower, even
+    after accounting for how much it was already using the product, so cutting bug reports is unlikely to raise
+    weekly usage.
+analyses:
+- A9
+- A8
+link: research/R10/analyses.json
+caveat: 'Holding last month''s usage fixed separates this from the opposite pull: in the same month, accounts that
+  use the product more also file more bug reports (+0.07 points per report, 95% CI +0.03 to +0.10). Bug reports
+  per account stayed flat at about 2.0 every month in 2024–2025, so the bug bash never cut them and the data can''t
+  show what a large company-wide cut would do. The result covers account-to-account and month-to-month swings, not
+  a change in bug severity. Accounts with no prior month (about 20,600 account-months, mostly new accounts) are
+  left out.'

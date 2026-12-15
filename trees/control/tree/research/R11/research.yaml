@@ -1,0 +1,28 @@
+id: R11
+method: Description
+how: 'Split signups and checklist completions by onboarding flow each month: the guided share of signups went from
+  12–21% in May–August 2025 to 100% from September, and completions per signup were about 89% for guided accounts
+  and 61% for standard accounts over May–August.'
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: Months 2024-01 to 2025-12
+held: []
+questions:
+- Q2
+describes:
+  node: 11
+  month: 2025-09
+  explanation: business
+  finding: Onboarding completion jumped about 29 points in September 2025 because the guided onboarding flow, tested
+    on about 17% of new accounts from May to August, went to every new account that month. In the test, guided accounts
+    finished the checklist at about 89% against about 61% for standard accounts, a gap that matches the jump.
+analyses:
+- A10
+- A11
+link: research/R11/analyses.json
+caveat: Completions are counted in the month they happen, not by signup cohort, so the monthly rates by flow are
+  approximate. This analysis can't rule out that the guided flow's checklist is easier to finish than the standard
+  one. However, the randomized guided-onboarding test also raised weekly usage (R9), which points to a real change
+  in behavior and not only a change in how completion is counted.

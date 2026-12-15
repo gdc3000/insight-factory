@@ -1,0 +1,479 @@
+[
+ {
+  "id": "A13",
+  "item": "7→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_monthly",
+   "predictor": "success_calls_per_account",
+   "controls": [
+    "account_seats",
+    "weekly_active_seat_rate"
+   ],
+   "within": "account",
+   "lag": 2,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 156446,
+   "accounts": 9694,
+   "grain": "month",
+   "periods": "2024-03 to 2025-12",
+   "groups_held": 9694,
+   "outcome_mean": 5.3797156846451795e-05,
+   "dropped": {
+    "success_calls_per_account": {
+     "rows": 8842,
+     "outcome_mean": 2.1700972630626554e-05
+    },
+    "weekly_active_seat_rate": {
+     "rows": 465,
+     "outcome_mean": 3.825806451612903e-05
+    }
+   },
+   "begins": {
+    "success_calls_per_account": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": -6.24622769233334e-06,
+   "low": -1.3207611016622173e-05,
+   "high": 7.151556319554939e-07,
+   "per_sd": -2.6469095531380243e-06,
+   "sd": 0.4237612977808763,
+   "same_period_slope": -0.054225853323684986
+  },
+  "text": "coefficient on success_calls_per_account -6.246e-06 expansion_arr_monthly units per unit (95% CI -1.321e-05 to +7.152e-07), or -2.647e-06 per standard deviation of success_calls_per_account (0.4238). n = 156,446 account-months, 9,694 accounts, 2024-03 to 2025-12; controls account_seats, weekly_active_seat_rate; within account (9694 groups); predictor and controls lagged 2 month(s). Supports the method: Regression with controls. Within account, success_calls_per_account in the outcome's own month moves -0.0542 per unit of its lagged value, holding the same controls, so an effect of success_calls_per_account inside the same month reads here as about -0.0542 times its size, with the opposite sign. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_monthly: 8,842 with no success_calls_per_account in the earlier period (expansion_arr_monthly averages 2.17e-05 there). It averages 5.38e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_monthly": "month",
+    "success_calls_per_account": "month",
+    "account_seats": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "account_seats": {
+    "name": "account_seats",
+    "label": "Billed seats",
+    "description": "Paid seats at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_monthly": {
+    "name": "expansion_arr_monthly",
+    "description": "Expansion ARR added in the month.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "success_calls": {
+    "name": "success_calls",
+    "label": "Customer success calls",
+    "type": "simple",
+    "type_params": {
+     "measure": "success_calls"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "success_calls_per_account": {
+    "name": "success_calls_per_account",
+    "label": "Customer success calls per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "success_calls",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A14",
+  "item": "7→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_monthly",
+   "predictor": "success_calls_per_account",
+   "controls": [
+    "account_seats",
+    "weekly_active_seat_rate"
+   ],
+   "within": "account",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 166402,
+   "accounts": 9956,
+   "grain": "month",
+   "periods": "2024-02 to 2025-12",
+   "groups_held": 9956,
+   "outcome_mean": 5.324214853186861e-05,
+   "dropped": {
+    "success_calls_per_account": {
+     "rows": 4623,
+     "outcome_mean": 0.0
+    },
+    "weekly_active_seat_rate": {
+     "rows": 465,
+     "outcome_mean": 4.806451612903225e-05
+    }
+   },
+   "begins": {
+    "success_calls_per_account": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": 2.4377034006189194e-06,
+   "low": -5.0576681770523584e-06,
+   "high": 9.933074978290196e-06,
+   "per_sd": 1.0278075886197854e-06,
+   "sd": 0.42162946827691616,
+   "same_period_slope": -0.05876383899099139
+  },
+  "text": "coefficient on success_calls_per_account +2.438e-06 expansion_arr_monthly units per unit (95% CI -5.058e-06 to +9.933e-06), or +1.028e-06 per standard deviation of success_calls_per_account (0.4216). n = 166,402 account-months, 9,956 accounts, 2024-02 to 2025-12; controls account_seats, weekly_active_seat_rate; within account (9956 groups); predictor and controls lagged 1 month(s). Supports the method: Regression with controls. Within account, success_calls_per_account in the outcome's own month moves -0.0588 per unit of its lagged value, holding the same controls, so an effect of success_calls_per_account inside the same month reads here as about -0.0588 times its size, with the opposite sign. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_monthly: 4,623 with no success_calls_per_account in the earlier period (expansion_arr_monthly averages 0 there). It averages 5.324e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_monthly": "month",
+    "success_calls_per_account": "month",
+    "account_seats": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "account_seats": {
+    "name": "account_seats",
+    "label": "Billed seats",
+    "description": "Paid seats at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_monthly": {
+    "name": "expansion_arr_monthly",
+    "description": "Expansion ARR added in the month.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "success_calls": {
+    "name": "success_calls",
+    "label": "Customer success calls",
+    "type": "simple",
+    "type_params": {
+     "measure": "success_calls"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "success_calls_per_account": {
+    "name": "success_calls_per_account",
+    "label": "Customer success calls per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "success_calls",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A15",
+  "item": "7→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_monthly",
+   "predictor": "success_calls_per_account",
+   "controls": [],
+   "within": "none",
+   "lag": 2,
+   "account_level": []
+  },
+  "result": {
+   "method": "Correlation",
+   "rows": 156911,
+   "accounts": 9727,
+   "grain": "month",
+   "periods": "2024-03 to 2025-12",
+   "groups_held": 0,
+   "outcome_mean": 5.375110731561203e-05,
+   "dropped": {
+    "success_calls_per_account": {
+     "rows": 8842,
+     "outcome_mean": 2.1700972630626554e-05
+    }
+   },
+   "begins": {
+    "success_calls_per_account": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": 3.161744035483917e-05,
+   "low": 2.4414129454285894e-05,
+   "high": 3.882075125539244e-05,
+   "per_sd": 1.3382157405598762e-05,
+   "sd": 0.42325239663338443
+  },
+  "text": "coefficient on success_calls_per_account +3.162e-05 expansion_arr_monthly units per unit (95% CI +2.441e-05 to +3.882e-05), or +1.338e-05 per standard deviation of success_calls_per_account (0.4233). n = 156,911 account-months, 9,727 accounts, 2024-03 to 2025-12; predictor and controls lagged 2 month(s). Supports the method: Correlation. success_calls_per_account's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_monthly: 8,842 with no success_calls_per_account in the earlier period (expansion_arr_monthly averages 2.17e-05 there). It averages 5.375e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_monthly": "month",
+    "success_calls_per_account": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_monthly": {
+    "name": "expansion_arr_monthly",
+    "description": "Expansion ARR added in the month.",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "success_calls": {
+    "name": "success_calls",
+    "label": "Customer success calls",
+    "type": "simple",
+    "type_params": {
+     "measure": "success_calls"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "success_calls_per_account": {
+    "name": "success_calls_per_account",
+    "label": "Customer success calls per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "success_calls",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

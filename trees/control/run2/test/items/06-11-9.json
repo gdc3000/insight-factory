@@ -1,0 +1,304 @@
+{
+  "item": "11→9",
+  "chain": true,
+  "result": "success",
+  "turns": 7,
+  "seconds": 21,
+  "cost_usd_estimate": 0.12206010000000002,
+  "dropped_unsubmitted": [],
+  "summary": "The randomized test supports driver 11→9: getting more new accounts through onboarding within 14 days does raise weekly active usage. I wrote this up as research R12 and submitted it as proposal P21 for Product to review.\n\n- **What the test showed:** accounts randomly given the guided onboarding flow finished onboarding about 35 points more often within 14 days. Two months after signup, they had about 6.5 points more of their seats active each week (55.8% for standard accounts).\n- **Size of the effect:** that works out to about 1.9 points of weekly usage for every 10 points of completion (95% interval 0.8 to 2.9). That's roughly two-thirds of the earlier non-experimental estimate of 2.9 (R5).\n- **Main caveat:** the estimate counts everything the guided flow does for usage as coming through onboarding completion. If the flow also raises usage in other ways, such as teaching features directly, finishing onboarding on its own does less. The guided group was also small (129 of 769 accounts), and usage was only read two months after signup.\n\nR12 delivers the planned research I4. If Product accepts it, the driver moves up to the experiment level.",
+  "init": {
+    "tools": [
+      "mcp__factory__define_metrics",
+      "mcp__factory__propose_initiative",
+      "mcp__factory__propose_metric_change",
+      "mcp__factory__read_memo",
+      "mcp__factory__read_metric_layer",
+      "mcp__factory__read_tree",
+      "mcp__factory__run_analysis",
+      "mcp__factory__submit_proposals",
+      "mcp__factory__write_description",
+      "mcp__factory__write_research"
+    ],
+    "mcp_servers": [
+      {
+        "name": "factory",
+        "status": "connected",
+        "source": "sdk"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "permissionMode": "dontAsk",
+    "apiKeySource": "none",
+    "slash_commands": [
+      "compact",
+      "clear",
+      "goal",
+      "usage",
+      "code-review",
+      "advisor",
+      "context",
+      "loop",
+      "reload-skills",
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "color",
+      "config",
+      "output-style",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "skills": [
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      },
+      {
+        "name": "cc-plugin-verbs",
+        "path": "builtin",
+        "source": "cc-plugin-verbs@builtin"
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 9282,
+    "cache_read_input_tokens": 58635,
+    "output_tokens": 1792,
+    "output_tokens_details": {
+      "thinking_tokens": 174
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9282,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 389,
+        "cache_read_input_tokens": 13179,
+        "cache_creation_input_tokens": 316,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 316
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "agent": [
+    {
+      "tool": "mcp__factory__read_tree",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_metric_layer",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "experiment",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "onboarding_completion_14d",
+        "experiment": "guided_onboarding",
+        "treatment": "guided",
+        "months_after": 2
+      }
+    },
+    {
+      "tool": "mcp__factory__run_analysis",
+      "input": {
+        "method": "experiment",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "onboarding_completion_14d",
+        "experiment": "guided_onboarding_2025",
+        "treatment": "guided",
+        "months_after": 2
+      }
+    },
+    {
+      "tool": "mcp__factory__write_research",
+      "input": {
+        "analysis": "A12",
+        "direction": "for",
+        "effect": "About +0.19 points of weekly active seat rate per point of 14-day onboarding completion (95% CI +0.08 to +0.29); guided accounts finished onboarding 35 points more often and had 6.5 points more of their seats active two months later (95% CI +2.6 to +10.4, against 55.8 for standard).",
+        "finding": "In the randomized guided-onboarding test, raising new accounts' 14-day onboarding completion lifted their weekly active usage two months later: about 1.9 points more of their seats active for every 10 points more completion, roughly two-thirds of what the earlier non-experimental comparison suggested.",
+        "how": "Compared the 129 accounts randomly assigned the guided onboarding flow with the 640 on the standard flow (May–August 2025 signups) on 14-day completion and on weekly active seat rate two months after assignment, and divided the usage gap by the completion gap.",
+        "caveat": "The ratio counts the guided flow's whole effect on usage as running through checklist completion; if the guided flow also raises usage in other ways (for example by teaching features directly), the true effect of completion alone is smaller. The treated arm is small (129 accounts), and the effect is read two months after signup only.",
+        "delivers": "I4"
+      }
+    },
+    {
+      "tool": "mcp__factory__submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "Randomized test confirms faster onboarding raises weekly usage",
+            "summary": "In the guided-onboarding experiment, accounts pushed to finish onboarding within 14 days had more of their seats active two months later, about 1.9 points of usage for every 10 points of completion. This raises the onboarding → usage link to the experiment level, though the effect is smaller than the earlier observational estimate.",
+            "items": [
+              "research R12"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "The randomized test supports driver 11→9: getting more new accounts through onboarding within 14 days does raise weekly active usage. I wrote this up as research R12 and submitted it as proposal P21 for Product to review.\n\n- **What the test showed:** accounts randomly given the guided onboarding flow finished onboarding about 35 points more often within 14 days. Two months after signup, they had about 6.5 points more of their seats active each week (55.8% for standard accounts).\n- **Size of the effect:** that works out to about 1.9 points of weekly usage for every 10 points of completion (95% interval 0.8 to 2.9). That's roughly two-thirds of the earlier non-experimental estimate of 2.9 (R5).\n- **Main caveat:** the estimate counts everything the guided flow does for usage as coming through onboarding completion. If the flow also raises usage in other ways, such as teaching features directly, finishing onboarding on its own does less. The guided group was also small (129 of 769 accounts), and usage was only read two months after signup.\n\nR12 delivers the planned research I4. If Product accepts it, the driver moves up to the experiment level."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "read_tree",
+      "input": {},
+      "output": "Company date 2026-01-06; data through 2025-12.\n\nNodes:\n- 1 ARR (goal): Annual recurring revenue from all active customer contracts at month end. Owner Executive team; better up; metric arr (month, usd), latest 46.154 in 2025-12. Formula: {1}[-12] + {2} + {3} - {4}. Target 50 by 2025-12, from 2024-12: missed.\n- 2 New ARR: ARR from new customers' first contracts, summed over the trailing 12 months. Owner Sales; better up; metric new_arr_ttm (month, usd), latest 10.536 in 2025-12. Target 9.5 by 2025-12, from 2024-12: met.\n- 3 Expansion ARR: ARR existing customers add through more seats mid-term, summed over the trailing 12 months. Owner Customer success; better up; metric expansion_arr_ttm (month, usd), latest 5.377 in 2025-12. Target 6.5 by 2025-12, from 2024-12: missed.\n- 4 Churned ARR: ARR lost at renewal to cancellations and downgrades, summed over the trailing 12 months. Owner Customer success; better down; metric churned_arr_ttm (month, usd), latest 4.451 in 2025-12. Formula: arr_up_for_renewal_ttm * (1 - {5}%). Target 2.4 by 2025-12, from 2024-12: missed.\n- 5 Gross renewal rate: Share of ARR up for renewal that renews before any expansion, over the trailing 12 months. Owner Customer success; better up; metric gross_renewal_rate_ttm (month, pct), latest 88.53 in 2025-12. Target 93 by 2025-12, from 2024-12: missed.\n- 6 Qualified pipeline: Value of sales opportunities that reached the qualified stage in the month. Owner Sales ops; better up; not measured; needs CRM opportunities with cleaned-up stage history and amounts by date; today only closed deals reach the data.\n- 7 Customer success calls per account: Customer success calls in the month per active account at month end. Owner Customer success; better up; metric success_calls_per_account (month, number), latest 0.1262 in 2025-12.\n- 8 Product satisfaction: Average 1-to-5 answer to the quarterly in-app product satisfaction survey. Owner Product; better up; metric product_satisfaction (quarter, number), latest 4.064 in 2025-12. Target 4.1 by 2025-12, from 2024-12: missed.\n- 9 Weekly active usage: Share of paid seats active each week, averaged over the weeks ending in the month. Owner Product; better up; metric weekly_active_seat_rate (month, pct), latest 60.95 in 2025-12.\n- 10 Bug reports per account: Bug-report support tickets filed in the month per active account at month end. Owner Engineering; better down; metric bug_reports_per_account (month, number), latest 2.035 in 2025-12. Target 1.4 by 2025-12, from 2024-12: missed.\n- 11 Onboarding completion within 14 days: Share of new accounts signing up in the month that finish the onboarding checklist within 14 days of signup. Owner Growth; better up; metric onboarding_completion_14d (month, pct), latest 96.22 in 2025-11. Target 75 by 2025-12, from 2024-12: on pace by 22.4.\n\nFormulas against their metrics:\n- Node 1's formula reconciles from 2024-01 through 2025-07, then is off (formula minus metric, in node 1's units): 2025-08 +0.298, 2025-09 +0.621, 2025-10 +1.007, 2025-11 +1.356, 2025-12 +1.713.\n- Node 4's formula reconciles with its metric every month from 2023-01 to 2025-12.\n\nUnusual moves, which code marks when a month's change sits more than three times the usual spread from the median of earlier changes (a node over a trailing window is checked on the monthly measure it sums):\n- 2 New ARR: unusual jump in 2025-08, a change of +$0.231M against a median of -$0.004M and a spread of $0.066M; unexplained.\n- 8 Product satisfaction: too little history to flag.\n- 11 Onboarding completion within 14 days: unusual jump in 2025-09, a change of +29.25 pts against a median of +0.51 pts and a spread of 4.93 pts; explanation proposed in R11.\n\nDrivers, with their level on the approved tree:\n- 6→2 (+) untested: More qualified pipeline leads to more new ARR closed in later months.\n- 8→5 (+) untested: Higher product satisfaction raises the gross renewal rate.\n- 7→3 (+) against: More customer success calls per account lead to more expansion ARR.\n- 9→3 (+) adjusted: As more of an account's team uses the product weekly, the account adds seats, raising expansion ARR.\n- 9→8 (+) adjusted: Higher weekly active usage raises product satisfaction.\n- 10→8 (-) adjusted: Fewer bug reports per account raise product satisfaction.\n- 10→9 (-) against: Fewer bug reports per account, as the bug bash removes friction, raise weekly active usage.\n- 11→9 (+) adjusted: More new accounts finishing onboarding within 14 days raises weekly active usage.\n\nConstraint chain: 1 ARR → 4 Churned ARR → 5 Gross renewal rate\n\nOpen questions:\n- Q1 (asked by data, 2026-01-05): Why did New ARR jump in August 2025? About: 2.\n- Q2 (asked by data, 2026-01-05): Why did Onboarding completion within 14 days jump in September 2025? About: 11.\n- Q3 (asked by data, 2026-01-05): What's holding back ARR? It was behind pace in June 2025 and missed its target in December 2025. About: 1.\n- Q4 (asked by data, 2026-01-05): What's holding back Expansion ARR? It was behind pace in June 2025 and missed its target in December 2025. About: 3.\n- Q5 (asked by data, 2026-01-05): What's holding back Churned ARR? It was behind pace in June 2025 and missed its target in December 2025. About: 4.\n- Q6 (asked by data, 2026-01-05): What's holding back Gross renewal rate? It was behind pace in June 2025 and missed its target in December 2025. About: 5.\n- Q7 (asked by data, 2026-01-05): What's holding back Product satisfaction? It was behind pace in June 2025 and missed its target in December 2025. About: 8.\n- Q8 (asked by data, 2026-01-05): What's holding back Bug reports per account? It was behind pace in June 2025 and missed its target in December 2025. About: 10.\n\nQueue: 8→5, 9→8, 10→8, 10→9, move 11, 11→9, 7→3, 9→3, move 2\n\nResearch this run has proposed so far:\n- R8 tests 8→5, inconclusive (Regression with controls): Once weekly usage, account size, and bug reports are held fixed, satisfaction's link to renewal is small and can't be told apart from zero, so the data don't show that raising satisfaction by itself lifts renewals.\n- R9 tests 9→8, for (Randomized experiment): In the randomized guided-onboarding test, accounts pushed to use the product more rated it higher five months later: about +0.016 satisfaction points per extra point of weekly active seat rate, consistent with the earlier within-account estimate.\n- R10 tests 10→9, against (Regression with controls): When an account files more bug reports than usual, its weekly usage the next month is no lower, even after accounting for how much it was already using the product, so cutting bug reports is unlikely to raise weekly usage.\n- R11 describes node 11 from 2025-09, business: Onboarding completion jumped about 29 points in September 2025 because the guided onboarding flow, tested on about 17% of new accounts from May to August, went to every new account that month. In the test, guided accounts finished the checklist at about 89% against about 61% for standard accounts, a gap that matches the jump.\n\nAccount attributes for within: segment, region, acquisition_channel, onboarding_flow, signup_month, or account for each account's own average.",
+      "error": false
+    },
+    {
+      "tool": "read_metric_layer",
+      "input": {},
+      "output": "The data run through 2025-12. Billing history starts in January 2023. A quarterly metric's value sits at the quarter's last month: Q2 2025 is 2025-06.\n\n# The data team's semantic models\n\n# The data team's semantic models. Metrics are not defined here: the goal tree's agent writes one\n# MetricFlow metric per node from these measures, under models/metrics/.\n\nsemantic_models:\n  - name: accounts\n    description: One row per customer account, with its signup date, region, segment, and onboarding flow.\n    model: ref('dim_accounts')\n    entities:\n      - name: account\n        type: primary\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: region\n        type: categorical\n      - name: segment\n        description: smb, mid_market, or enterprise, set from seats at signup.\n        type: categorical\n      - name: acquisition_channel\n        description: self_serve or sales.\n        type: categorical\n      - name: onboarding_flow\n        description: standard or guided, for accounts that signed up from January 2024.\n        type: categorical\n\n  - name: arr_monthly\n    description: Each active account at each month end, from the billing snapshot. ARR comes from here.\n    model: ref('fct_arr_monthly')\n    defaults:\n      agg_time_dimension: month_end\n    entities:\n      - name: account_month\n        type: primary\n        expr: account_month_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: month_end\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: arr\n        description: Annual recurring revenue at month end, in USD.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: billed_seats\n        description: Paid seats on the contract at month end.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: active_accounts\n        description: Accounts with an active subscription at month end.\n        agg: count_distinct\n        expr: account_id\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n\n  - name: arr_changes\n    description: New deals, synced from the CRM when they close, and mid-term seat expansions.\n    model: ref('fct_arr_changes')\n    defaults:\n      agg_time_dimension: change_date\n    entities:\n      - name: arr_change\n        type: primary\n        expr: change_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: change_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: change_type\n        description: new or expansion.\n        type: categorical\n      - name: channel\n        description: For new deals, self_serve or sales.\n        type: categorical\n    measures:\n      - name: new_arr\n        description: ARR from new customers' first contracts, in USD.\n        agg: sum\n        expr: case when change_type = 'new' then arr_change else 0 end\n      - name: expansion_arr\n        description: ARR existing customers add through more seats mid-term, in USD.\n        agg: sum\n        expr: case when change_type = 'expansion' then arr_change else 0 end\n      - name: new_deals\n        description: New deals.\n        agg: sum\n        expr: case when change_type = 'new' then 1 else 0 end\n\n  - name: renewals\n    description: One row per annual contract renewal. A cancellation renews to zero; a downgrade renews lower.\n    model: ref('fct_renewals')\n    defaults:\n      agg_time_dimension: renewal_date\n    entities:\n      - name: renewal\n        type: primary\n        expr: renewal_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: renewal_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: outcome\n        description: renewed, downgraded, or cancelled.\n        type: categorical\n    measures:\n      - name: arr_up_for_renewal\n        description: ARR whose contract term ended, before the renewal, in USD.\n        agg: sum\n      - name: renewed_arr\n        description: ARR kept at renewal, before any expansion, in USD.\n        agg: sum\n      - name: churned_arr\n        description: ARR lost at renewal to cancellations and downgrades, in USD.\n        agg: sum\n      - name: renewals\n        description: Contracts up for renewal.\n        agg: count\n        expr: renewal_id\n      - name: cancellations\n        description: Contracts cancelled at renewal.\n        agg: sum\n        expr: case when outcome = 'cancelled' then 1 else 0 end\n\n  - name: seat_activity_weekly\n    description: Paid and active seats per account per week, weeks ending Sunday, from January 2024.\n    model: ref('fct_seat_activity_weekly')\n    defaults:\n      agg_time_dimension: week_ending\n    entities:\n      - name: account_week\n        type: primary\n        expr: account_week_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: week_ending\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: active_seats\n        description: Seats active in the week, summed over weeks.\n        agg: sum\n      - name: paid_seats\n        description: Paid seats in the week, summed over weeks.\n        agg: sum\n\n  - name: support_tickets\n    description: Support tickets, from January 2024.\n    model: ref('fct_support_tickets')\n    defaults:\n      agg_time_dimension: created_at\n    entities:\n      - name: ticket\n        type: primary\n        expr: ticket_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: ticket_type\n        description: bug, question, or feature_request.\n        type: categorical\n    measures:\n      - name: bug_reports\n        description: Tickets reporting a bug.\n        agg: sum\n        expr: case when ticket_type = 'bug' then 1 else 0 end\n      - name: tickets\n        description: All support tickets.\n        agg: count\n        expr: ticket_id\n\n  - name: survey_responses\n    description: Answers to \"How satisfied are you with the product?\" on a 1 to 5 scale, from the quarterly in-app survey, from January 2024.\n    model: ref('fct_survey_responses')\n    defaults:\n      agg_time_dimension: responded_at\n    entities:\n      - name: survey_response\n        type: primary\n        expr: response_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: responded_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: satisfaction_points\n        description: Sum of the 1 to 5 answers.\n        agg: sum\n        expr: answer\n      - name: satisfaction_responses\n        description: Number of answers.\n        agg: count\n        expr: response_id\n\n  - name: crm_activities\n    description: Customer success activities from the CRM, from January 2024.\n    model: ref('fct_crm_activities')\n    defaults:\n      agg_time_dimension: occurred_at\n    entities:\n      - name: activity\n        type: primary\n        expr: activity_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: occurred_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: activity_type\n        type: categorical\n    measures:\n      - name: success_calls\n        description: Customer success calls.\n        agg: sum\n        expr: case when activity_type = 'success_call' then 1 else 0 end\n\n  - name: signups\n    description: New accounts' signups, from January 2024.\n    model: ref('fct_signups')\n    defaults:\n      agg_time_dimension: signed_up_at\n    entities:\n      - name: signup\n        type: primary\n        expr: signup_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: signed_up_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: onboarding_flow\n        description: standard or guided.\n        type: categorical\n    measures:\n      - name: signups\n        description: New accounts that signed up.\n        agg: count\n        expr: signup_id\n\n  - name: onboarding_completions\n    description: New accounts finishing the onboarding checklist.\n    model: ref('fct_onboarding_completions')\n    defaults:\n      agg_time_dimension: completed_at\n    entities:\n      - name: onboarding_completion\n        type: primary\n        expr: completion_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: completed_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: checklist_done\n        description: Accounts that finished the onboarding checklist.\n        agg: count\n        expr: completion_id\n\n  - name: experiment_assignments\n    description: Accounts assigned to a product experiment, with their variant.\n    model: ref('fct_experiment_assignments')\n    defaults:\n      agg_time_dimension: assigned_at\n    entities:\n      - name: experiment_assignment\n        type: primary\n        expr: assignment_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: assigned_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: experiment\n        type: categorical\n      - name: variant\n        type: categorical\n    measures:\n      - name: assigned_accounts\n        description: Accounts assigned.\n        agg: count\n        expr: assignment_id\n",
+      "error": false
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "experiment",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "onboarding_completion_14d",
+        "experiment": "guided_onboarding",
+        "treatment": "guided",
+        "months_after": 2
+      },
+      "output": "No experiment named 'guided_onboarding' in the data. Experiments: guided_onboarding_2025 (769 accounts assigned 2025-05 to 2025-08, variants guided, standard).",
+      "error": true
+    },
+    {
+      "tool": "run_analysis",
+      "input": {
+        "method": "experiment",
+        "outcome": "weekly_active_seat_rate",
+        "predictor": "onboarding_completion_14d",
+        "experiment": "guided_onboarding_2025",
+        "treatment": "guided",
+        "months_after": 2
+      },
+      "output": "A12: guided_onboarding_2025, guided against the rest. weekly_active_seat_rate 2 month(s) after assignment: +6.52 by arm (95% CI +2.627 to +10.41); weekly_active_seat_rate averages 55.79 in the other arm. onboarding_completion_14d in the months from assignment: +34.88 by arm (z +13.0). Ratio, weekly_active_seat_rate per unit of onboarding_completion_14d: +0.1869 (95% CI +0.0818 to +0.292). n = 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided. Supports the method: Randomized experiment.",
+      "error": false
+    },
+    {
+      "tool": "write_research",
+      "input": {
+        "analysis": "A12",
+        "direction": "for",
+        "effect": "About +0.19 points of weekly active seat rate per point of 14-day onboarding completion (95% CI +0.08 to +0.29); guided accounts finished onboarding 35 points more often and had 6.5 points more of their seats active two months later (95% CI +2.6 to +10.4, against 55.8 for standard).",
+        "finding": "In the randomized guided-onboarding test, raising new accounts' 14-day onboarding completion lifted their weekly active usage two months later: about 1.9 points more of their seats active for every 10 points more completion, roughly two-thirds of what the earlier non-experimental comparison suggested.",
+        "how": "Compared the 129 accounts randomly assigned the guided onboarding flow with the 640 on the standard flow (May–August 2025 signups) on 14-day completion and on weekly active seat rate two months after assignment, and divided the usage gap by the completion gap.",
+        "caveat": "The ratio counts the guided flow's whole effect on usage as running through checklist completion; if the guided flow also raises usage in other ways (for example by teaching features directly), the true effect of completion alone is smaller. The treated arm is small (129 accounts), and the effect is read two months after signup only.",
+        "delivers": "I4"
+      },
+      "output": "Wrote R12: for 11→9, Randomized experiment, so it sits on the experiment rung. Held fixed: nothing. No common cause named. It delivers I4. Submit it with submit_proposals.",
+      "error": false
+    },
+    {
+      "tool": "submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "Randomized test confirms faster onboarding raises weekly usage",
+            "summary": "In the guided-onboarding experiment, accounts pushed to finish onboarding within 14 days had more of their seats active two months later, about 1.9 points of usage for every 10 points of completion. This raises the onboarding → usage link to the experiment level, though the effect is smaller than the earlier observational estimate.",
+            "items": [
+              "research R12"
+            ]
+          }
+        ]
+      },
+      "output": "Submitted P21 (Owner review, Product): Randomized test confirms faster onboarding raises weekly usage.",
+      "error": false
+    }
+  ]
+}

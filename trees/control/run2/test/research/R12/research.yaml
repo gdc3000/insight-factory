@@ -1,0 +1,27 @@
+id: R12
+method: Randomized experiment
+how: Compared the 129 accounts randomly assigned the guided onboarding flow with the 640 on the standard flow (May–August
+  2025 signups) on 14-day completion and on weekly active seat rate two months after assignment, and divided the
+  usage gap by the completion gap.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided
+held: []
+delivers: I4
+tests:
+- driver: 11→9
+  direction: for
+  effect: About +0.19 points of weekly active seat rate per point of 14-day onboarding completion (95% CI +0.08
+    to +0.29); guided accounts finished onboarding 35 points more often and had 6.5 points more of their seats active
+    two months later (95% CI +2.6 to +10.4, against 55.8 for standard).
+  finding: 'In the randomized guided-onboarding test, raising new accounts'' 14-day onboarding completion lifted
+    their weekly active usage two months later: about 1.9 points more of their seats active for every 10 points
+    more completion, roughly two-thirds of what the earlier non-experimental comparison suggested.'
+analyses:
+- A12
+link: research/R12/analyses.json
+caveat: The ratio counts the guided flow's whole effect on usage as running through checklist completion; if the
+  guided flow also raises usage in other ways (for example by teaching features directly), the true effect of completion
+  alone is smaller. The treated arm is small (129 accounts), and the effect is read two months after signup only.

@@ -1,0 +1,488 @@
+[
+ {
+  "id": "A5",
+  "item": "9→8",
+  "spec": {
+   "method": "experiment",
+   "experiment": "guided_onboarding_2025",
+   "treatment": "guided",
+   "outcome": "product_satisfaction",
+   "predictor": "weekly_active_seat_rate",
+   "months_after": 5,
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Randomized experiment",
+   "statistic": "effect per unit",
+   "estimate": 0.016238384232588103,
+   "low": 0.00268423149434956,
+   "high": 0.029792536970826646,
+   "itt_outcome": 0.11618160197432736,
+   "itt_outcome_low": 0.012469464805434136,
+   "itt_outcome_high": 0.21989373914322058,
+   "itt_predictor": 7.154751378598839,
+   "first_stage_z": 3.4644843627604165,
+   "treated": 97,
+   "rows": 580,
+   "accounts": 580,
+   "grain": "account",
+   "periods": "2025-05 to 2025-08",
+   "groups_held": 0,
+   "outcome_mean": 4.022993655757631,
+   "dropped": {
+    "guided": 0,
+    "other": 0
+   },
+   "begins": {},
+   "sample": "580 accounts assigned 2025-05 to 2025-08, 97 of them to guided"
+  },
+  "text": "guided_onboarding_2025, guided against the rest. product_satisfaction 5 month(s) after assignment: +0.1162 by arm (95% CI +0.01247 to +0.2199); product_satisfaction averages 4.023 in the other arm. weekly_active_seat_rate in the months from assignment: +7.155 by arm (z +3.5). Ratio, product_satisfaction per unit of weekly_active_seat_rate: +0.01624 (95% CI +0.002684 to +0.02979). n = 580 accounts assigned 2025-05 to 2025-08, 97 of them to guided. Supports the method: Randomized experiment. 189 assigned accounts don't reach their outcome month by 2025-12 and aren't in the readout.",
+  "query": {
+   "metrics": {
+    "product_satisfaction": "quarter",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [],
+   "experiment": "guided_onboarding_2025"
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "product_satisfaction": {
+    "name": "product_satisfaction",
+    "label": "Average product satisfaction",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "satisfaction_points",
+     "denominator": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "1-5",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_points": {
+    "name": "satisfaction_points",
+    "label": "Satisfaction points",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_points"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_responses": {
+    "name": "satisfaction_responses",
+    "label": "Satisfaction responses",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A3",
+  "item": "9→8",
+  "spec": {
+   "method": "experiment",
+   "experiment": "guided_onboarding_2025",
+   "treatment": "guided",
+   "outcome": "product_satisfaction",
+   "predictor": "weekly_active_seat_rate",
+   "months_after": 3,
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Randomized experiment",
+   "statistic": "effect per unit",
+   "estimate": 0.007297381376544044,
+   "low": -0.00643181786427354,
+   "high": 0.021026580617361627,
+   "itt_outcome": 0.045801871033521735,
+   "itt_outcome_low": -0.04942801569290377,
+   "itt_outcome_high": 0.14103175775994725,
+   "itt_predictor": 6.276480379762333,
+   "first_stage_z": 3.3577332380705034,
+   "treated": 129,
+   "rows": 769,
+   "accounts": 769,
+   "grain": "account",
+   "periods": "2025-05 to 2025-08",
+   "groups_held": 0,
+   "outcome_mean": 4.02296889308608,
+   "dropped": {
+    "guided": 0,
+    "other": 0
+   },
+   "begins": {},
+   "sample": "769 accounts assigned 2025-05 to 2025-08, 129 of them to guided"
+  },
+  "text": "guided_onboarding_2025, guided against the rest. product_satisfaction 3 month(s) after assignment: +0.0458 by arm (95% CI -0.04943 to +0.141); product_satisfaction averages 4.023 in the other arm. weekly_active_seat_rate in the months from assignment: +6.276 by arm (z +3.4). Ratio, product_satisfaction per unit of weekly_active_seat_rate: +0.007297 (95% CI -0.006432 to +0.02103). n = 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided. Supports the method: Randomized experiment.",
+  "query": {
+   "metrics": {
+    "product_satisfaction": "quarter",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [],
+   "experiment": "guided_onboarding_2025"
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "product_satisfaction": {
+    "name": "product_satisfaction",
+    "label": "Average product satisfaction",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "satisfaction_points",
+     "denominator": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "1-5",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_points": {
+    "name": "satisfaction_points",
+    "label": "Satisfaction points",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_points"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_responses": {
+    "name": "satisfaction_responses",
+    "label": "Satisfaction responses",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A4",
+  "item": "9→8",
+  "spec": {
+   "method": "regression",
+   "outcome": "product_satisfaction",
+   "predictor": "weekly_active_seat_rate",
+   "controls": [
+    "bug_reports_per_account"
+   ],
+   "within": "account",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 50360,
+   "accounts": 9403,
+   "grain": "quarter",
+   "periods": "2024-06 to 2025-12",
+   "groups_held": 9403,
+   "outcome_mean": 3.9638303500786125,
+   "dropped": {
+    "weekly_active_seat_rate": {
+     "rows": 2826,
+     "outcome_mean": 3.9936916527680855
+    }
+   },
+   "begins": {
+    "weekly_active_seat_rate": "2024-03"
+   },
+   "statistic": "coefficient",
+   "estimate": 0.0020662333277816384,
+   "low": 0.0015487610473714978,
+   "high": 0.002583705608191779,
+   "per_sd": 0.0441680207079707,
+   "sd": 21.37610506718069,
+   "same_period_slope": 0.163113872875081
+  },
+  "text": "coefficient on weekly_active_seat_rate +0.002066 product_satisfaction units per unit (95% CI +0.001549 to +0.002584), or +0.04417 per standard deviation of weekly_active_seat_rate (21.38). n = 50,360 account-quarters, 9,403 accounts, 2024-06 to 2025-12; controls bug_reports_per_account; within account (9403 groups); predictor and controls lagged 1 quarter(s). Supports the method: Regression with controls. Within account, weekly_active_seat_rate in the outcome's own quarter moves +0.163 per unit of its lagged value, holding the same controls, so an effect of weekly_active_seat_rate inside the same quarter reads here as about +0.163 times its size. weekly_active_seat_rate's data begin in 2024-03, so earlier periods aren't in the panel. Left out account-quarters that have product_satisfaction: 2,826 with no weekly_active_seat_rate in the earlier period (product_satisfaction averages 3.994 there). It averages 3.964 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "product_satisfaction": "quarter",
+    "weekly_active_seat_rate": "month",
+    "bug_reports_per_account": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports": {
+    "name": "bug_reports",
+    "label": "Bug reports",
+    "type": "simple",
+    "type_params": {
+     "measure": "bug_reports"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports_per_account": {
+    "name": "bug_reports_per_account",
+    "label": "Bug reports per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "bug_reports",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "product_satisfaction": {
+    "name": "product_satisfaction",
+    "label": "Average product satisfaction",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "satisfaction_points",
+     "denominator": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "1-5",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_points": {
+    "name": "satisfaction_points",
+    "label": "Satisfaction points",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_points"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_responses": {
+    "name": "satisfaction_responses",
+    "label": "Satisfaction responses",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

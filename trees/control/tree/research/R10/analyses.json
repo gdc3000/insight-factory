@@ -1,0 +1,372 @@
+[
+ {
+  "id": "A9",
+  "item": "10→9",
+  "spec": {
+   "method": "regression",
+   "outcome": "weekly_active_seat_rate",
+   "predictor": "bug_reports_prev",
+   "controls": [
+    "active_seat_rate_prev",
+    "account_seats"
+   ],
+   "within": "account",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 155951,
+   "accounts": 9893,
+   "grain": "month",
+   "periods": "2024-02 to 2025-12",
+   "groups_held": 9893,
+   "outcome_mean": 56.01074451183539,
+   "dropped": {
+    "bug_reports_prev": {
+     "rows": 20610,
+     "outcome_mean": 54.6450367057182
+    },
+    "active_seat_rate_prev": {
+     "rows": 98,
+     "outcome_mean": 52.865482431994984
+    },
+    "account_seats": {
+     "rows": 884,
+     "outcome_mean": 53.12847992529842
+    }
+   },
+   "begins": {},
+   "statistic": "coefficient",
+   "estimate": 0.0019178580094323142,
+   "low": -0.036749695139587764,
+   "high": 0.0405854111584524,
+   "per_sd": 0.0030923276101080216,
+   "sd": 1.6123861072610637
+  },
+  "text": "coefficient on bug_reports_prev +0.001918 weekly_active_seat_rate units per unit (95% CI -0.03675 to +0.04059), or +0.003092 per standard deviation of bug_reports_prev (1.612). n = 155,951 account-months, 9,893 accounts, 2024-02 to 2025-12; controls active_seat_rate_prev, account_seats; within account (9893 groups). Supports the method: Regression with controls. Left out account-months that have weekly_active_seat_rate: 20,610 with no bug_reports_prev (weekly_active_seat_rate averages 54.65 there). It averages 56.01 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "weekly_active_seat_rate": "month",
+    "bug_reports_prev": "month",
+    "active_seat_rate_prev": "month",
+    "account_seats": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "account_seats": {
+    "name": "account_seats",
+    "label": "Billed seats",
+    "description": "Paid seats at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seat_rate_prev": {
+    "name": "active_seat_rate_prev",
+    "label": "Weekly active seat rate, previous month",
+    "type": "derived",
+    "type_params": {
+     "expr": "weekly_active_seat_rate",
+     "metrics": [
+      {
+       "name": "weekly_active_seat_rate",
+       "offset_window": "1 month"
+      }
+     ]
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports": {
+    "name": "bug_reports",
+    "label": "Bug reports",
+    "type": "simple",
+    "type_params": {
+     "measure": "bug_reports"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports_per_account": {
+    "name": "bug_reports_per_account",
+    "label": "Bug reports per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "bug_reports",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports_prev": {
+    "name": "bug_reports_prev",
+    "label": "Bug reports per account, previous month",
+    "type": "derived",
+    "type_params": {
+     "expr": "bug_reports_per_account",
+     "metrics": [
+      {
+       "name": "bug_reports_per_account",
+       "offset_window": "1 month"
+      }
+     ]
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A8",
+  "item": "10→9",
+  "spec": {
+   "method": "regression",
+   "outcome": "weekly_active_seat_rate",
+   "predictor": "bug_reports_per_account",
+   "controls": [
+    "account_seats"
+   ],
+   "within": "account",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 176569,
+   "accounts": 10167,
+   "grain": "month",
+   "periods": "2024-01 to 2025-12",
+   "groups_held": 10167,
+   "outcome_mean": 55.85240316899228,
+   "dropped": {
+    "bug_reports_per_account": {
+     "rows": 974,
+     "outcome_mean": 52.88423229629826
+    }
+   },
+   "begins": {},
+   "statistic": "coefficient",
+   "estimate": 0.06626897700630562,
+   "low": 0.02775680752916957,
+   "high": 0.10478114648344167,
+   "per_sd": 0.1091235845823403,
+   "sd": 1.6466767635775785
+  },
+  "text": "coefficient on bug_reports_per_account +0.06627 weekly_active_seat_rate units per unit (95% CI +0.02776 to +0.1048), or +0.1091 per standard deviation of bug_reports_per_account (1.647). n = 176,569 account-months, 10,167 accounts, 2024-01 to 2025-12; controls account_seats; within account (10167 groups). Supports the method: Regression with controls.",
+  "query": {
+   "metrics": {
+    "weekly_active_seat_rate": "month",
+    "bug_reports_per_account": "month",
+    "account_seats": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "account_seats": {
+    "name": "account_seats",
+    "label": "Billed seats",
+    "description": "Paid seats at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports": {
+    "name": "bug_reports",
+    "label": "Bug reports",
+    "type": "simple",
+    "type_params": {
+     "measure": "bug_reports"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports_per_account": {
+    "name": "bug_reports_per_account",
+    "label": "Bug reports per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "bug_reports",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

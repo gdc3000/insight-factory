@@ -1,0 +1,29 @@
+id: R14
+method: Randomized experiment
+how: Compared the 129 guided accounts with the 640 standard ones on expansion ARR four months after assignment,
+  and divided that gap by the gap in weekly active seat rate.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided
+held: []
+tests:
+- driver: 9→3
+  direction: inconclusive
+  effect: About +$4.0 expansion ARR per account per extra point of weekly active seat rate four months after assignment
+    (95% CI −$5.2 to +$13.3). The interval contains both zero and the within-account estimate of about +$1.
+  finding: In the randomized guided-onboarding test, guided accounts used the product more (about 6 points more
+    of their seats active each week), but the test can't yet tell whether that extra usage led them to add seats.
+analyses:
+- A18
+- A16
+- A17
+- A19
+link: research/R14/analyses.json
+caveat: The readout changes from month to month. At three months the ratio was negative with an interval that excludes
+  zero (−$6.0, CI −$11.4 to −$0.6). At five months it was positive (+$3.8, CI −$4.2 to +$11.7, with 189 accounts
+  not yet reaching that month). At two months, assignment moved usage too little to read. These are new accounts,
+  so few have had time to add seats mid-term, and with 769 accounts a single month of expansion is too lumpy to
+  read. The adjusted within-account evidence (R7) still points to a small positive effect. A lag-2 version of that
+  check (A16) is also positive but about half the size.

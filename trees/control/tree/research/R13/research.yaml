@@ -1,0 +1,33 @@
+id: R13
+method: Regression with controls
+how: I regressed each account's monthly expansion ARR on its success calls two months earlier. The model compares
+  each account with its own average and holds seats and weekly active usage fixed, with standard errors clustered
+  by account.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 9,694 accounts, 2024-03 to 2025-12 (156,446 account-months)
+held:
+- Billed seats
+- 9
+- account
+replaces: R6
+tests:
+- driver: 7→3
+  direction: against
+  effect: −$6.2 of expansion ARR per account two months later per extra success call (95% CI −$13.2 to +$0.7), against
+    an average of $54 per account-month; the raw link without controls is +$31.6 (95% CI +$24 to +$39).
+  finding: When an account gets more success calls than it usually does, it doesn't add more expansion ARR one or
+    two months later. The raw link only appears because bigger accounts both get more calls and expand more.
+  common_cause: Billed seats
+analyses:
+- A13
+- A14
+- A15
+link: research/R13/analyses.json
+caveat: 'The one-month lag gives the same answer (A14: +$2.4, 95% CI −$5.1 to +$9.9). The interval''s upper end
+  rules out more than about $1 of expansion per extra call two months later. Calls aren''t assigned at random: if
+  CS calls accounts reactively, when they''re in trouble, that could hide a real benefit. The planned randomized
+  outreach test (I5, due 2025-12) isn''t in the data yet. The only recorded experiment is guided onboarding, which
+  doesn''t isolate calls. I5 would still settle the question.'

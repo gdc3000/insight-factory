@@ -1,0 +1,467 @@
+[
+ {
+  "id": "A2",
+  "item": "8→5",
+  "spec": {
+   "method": "regression",
+   "outcome": "renewal_rate",
+   "predictor": "product_satisfaction",
+   "controls": [
+    "account_seats",
+    "weekly_active_seat_rate",
+    "bug_reports_per_account"
+   ],
+   "within": "segment",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 11474,
+   "accounts": 7715,
+   "grain": "quarter",
+   "periods": "2024-06 to 2025-12",
+   "groups_held": 3,
+   "outcome_mean": 87.39672890745366,
+   "dropped": {},
+   "begins": {
+    "product_satisfaction": "2024-03"
+   },
+   "statistic": "coefficient",
+   "estimate": 1.124310528021419,
+   "low": -0.040228872811804095,
+   "high": 2.288849928854642,
+   "per_sd": 0.5791768394395003,
+   "sd": 0.5151395677658073
+  },
+  "text": "coefficient on product_satisfaction +1.124 renewal_rate units per unit (95% CI -0.04023 to +2.289), or +0.5792 per standard deviation of product_satisfaction (0.5151). n = 11,474 account-quarters, 7,715 accounts, 2024-06 to 2025-12; controls account_seats, weekly_active_seat_rate, bug_reports_per_account; within segment (3 groups); predictor and controls lagged 1 quarter(s). Supports the method: Regression with controls. product_satisfaction's data begin in 2024-03, so earlier periods aren't in the panel.",
+  "query": {
+   "metrics": {
+    "renewal_rate": "quarter",
+    "product_satisfaction": "quarter",
+    "account_seats": "month",
+    "weekly_active_seat_rate": "month",
+    "bug_reports_per_account": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [
+    "account__segment"
+   ]
+  },
+  "definitions": {
+   "account_seats": {
+    "name": "account_seats",
+    "label": "Billed seats",
+    "description": "Paid seats at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_accounts": {
+    "name": "active_accounts",
+    "label": "Active accounts",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "arr_up_q": {
+    "name": "arr_up_q",
+    "label": "ARR up for renewal",
+    "description": "ARR up for renewal in the period.",
+    "type": "simple",
+    "type_params": {
+     "measure": "arr_up_for_renewal"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "quarter",
+      "unit": ""
+     }
+    }
+   },
+   "bug_reports": {
+    "name": "bug_reports",
+    "label": "Bug reports",
+    "type": "simple",
+    "type_params": {
+     "measure": "bug_reports"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "bug_reports_per_account": {
+    "name": "bug_reports_per_account",
+    "label": "Bug reports per active account",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "bug_reports",
+     "denominator": "active_accounts"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "per account",
+      "grain": "month"
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "product_satisfaction": {
+    "name": "product_satisfaction",
+    "label": "Average product satisfaction",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "satisfaction_points",
+     "denominator": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "1-5",
+      "grain": "quarter"
+     }
+    }
+   },
+   "renewal_rate": {
+    "name": "renewal_rate",
+    "label": "Gross renewal rate (period)",
+    "description": "Renewed ARR over ARR up for renewal in the quarter, before expansion.",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "renewed_arr_q",
+     "denominator": "arr_up_q"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "grain": "quarter",
+      "unit": ""
+     }
+    }
+   },
+   "renewed_arr_q": {
+    "name": "renewed_arr_q",
+    "label": "Renewed ARR",
+    "description": "ARR kept at renewal in the period.",
+    "type": "simple",
+    "type_params": {
+     "measure": "renewed_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "quarter",
+      "unit": ""
+     }
+    }
+   },
+   "satisfaction_points": {
+    "name": "satisfaction_points",
+    "label": "Satisfaction points",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_points"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_responses": {
+    "name": "satisfaction_responses",
+    "label": "Satisfaction responses",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A1",
+  "item": "8→5",
+  "spec": {
+   "method": "regression",
+   "outcome": "renewal_rate",
+   "predictor": "product_satisfaction",
+   "controls": [
+    "account_seats",
+    "weekly_active_seat_rate"
+   ],
+   "within": "account",
+   "lag": 1,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 11474,
+   "accounts": 7715,
+   "grain": "quarter",
+   "periods": "2024-06 to 2025-12",
+   "groups_held": 7715,
+   "outcome_mean": 87.39672890745366,
+   "dropped": {},
+   "begins": {
+    "product_satisfaction": "2024-03"
+   },
+   "statistic": "coefficient",
+   "estimate": -1.430153224015412,
+   "low": -4.111746152558333,
+   "high": 1.251439704527509,
+   "per_sd": -0.736728513658175,
+   "sd": 0.5151395677658073,
+   "same_period_slope": 0.04674855080800925
+  },
+  "text": "coefficient on product_satisfaction -1.43 renewal_rate units per unit (95% CI -4.112 to +1.251), or -0.7367 per standard deviation of product_satisfaction (0.5151). n = 11,474 account-quarters, 7,715 accounts, 2024-06 to 2025-12; controls account_seats, weekly_active_seat_rate; within account (7715 groups); predictor and controls lagged 1 quarter(s). Supports the method: Regression with controls. Within account, product_satisfaction in the outcome's own quarter moves +0.0467 per unit of its lagged value, holding the same controls, so an effect of product_satisfaction inside the same quarter reads here as about +0.0467 times its size. product_satisfaction's data begin in 2024-03, so earlier periods aren't in the panel.",
+  "query": {
+   "metrics": {
+    "renewal_rate": "quarter",
+    "product_satisfaction": "quarter",
+    "account_seats": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "account_seats": {
+    "name": "account_seats",
+    "label": "Billed seats",
+    "description": "Paid seats at month end.",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "arr_up_q": {
+    "name": "arr_up_q",
+    "label": "ARR up for renewal",
+    "description": "ARR up for renewal in the period.",
+    "type": "simple",
+    "type_params": {
+     "measure": "arr_up_for_renewal"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "quarter",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "product_satisfaction": {
+    "name": "product_satisfaction",
+    "label": "Average product satisfaction",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "satisfaction_points",
+     "denominator": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "1-5",
+      "grain": "quarter"
+     }
+    }
+   },
+   "renewal_rate": {
+    "name": "renewal_rate",
+    "label": "Gross renewal rate (period)",
+    "description": "Renewed ARR over ARR up for renewal in the quarter, before expansion.",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "renewed_arr_q",
+     "denominator": "arr_up_q"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "grain": "quarter",
+      "unit": ""
+     }
+    }
+   },
+   "renewed_arr_q": {
+    "name": "renewed_arr_q",
+    "label": "Renewed ARR",
+    "description": "ARR kept at renewal in the period.",
+    "type": "simple",
+    "type_params": {
+     "measure": "renewed_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "quarter",
+      "unit": ""
+     }
+    }
+   },
+   "satisfaction_points": {
+    "name": "satisfaction_points",
+    "label": "Satisfaction points",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_points"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "satisfaction_responses": {
+    "name": "satisfaction_responses",
+    "label": "Satisfaction responses",
+    "type": "simple",
+    "type_params": {
+     "measure": "satisfaction_responses"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "quarter"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

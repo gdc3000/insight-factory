@@ -1,0 +1,480 @@
+[
+ {
+  "id": "A18",
+  "item": "9→3",
+  "spec": {
+   "method": "experiment",
+   "experiment": "guided_onboarding_2025",
+   "treatment": "guided",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "months_after": 4,
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Randomized experiment",
+   "statistic": "effect per unit",
+   "estimate": 4.005033623943374e-06,
+   "low": -5.2477006341265875e-06,
+   "high": 1.3257767882013335e-05,
+   "itt_outcome": 2.5578124999999993e-05,
+   "itt_outcome_low": -3.380352398645146e-05,
+   "itt_outcome_high": 8.495977398645144e-05,
+   "itt_predictor": 6.386494447159137,
+   "first_stage_z": 3.4448088298526365,
+   "treated": 129,
+   "rows": 769,
+   "accounts": 769,
+   "grain": "account",
+   "periods": "2025-05 to 2025-08",
+   "groups_held": 0,
+   "outcome_mean": 5.4421875e-05,
+   "dropped": {
+    "guided": 0,
+    "other": 0
+   },
+   "begins": {},
+   "sample": "769 accounts assigned 2025-05 to 2025-08, 129 of them to guided"
+  },
+  "text": "guided_onboarding_2025, guided against the rest. expansion_arr_month 4 month(s) after assignment: +2.558e-05 by arm (95% CI -3.38e-05 to +8.496e-05); expansion_arr_month averages 5.442e-05 in the other arm. weekly_active_seat_rate in the months from assignment: +6.386 by arm (z +3.4). Ratio, expansion_arr_month per unit of weekly_active_seat_rate: +4.005e-06 (95% CI -5.248e-06 to +1.326e-05). n = 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided. Supports the method: Randomized experiment.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [],
+   "experiment": "guided_onboarding_2025"
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in the month",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A16",
+  "item": "9→3",
+  "spec": {
+   "method": "regression",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "controls": [
+    "billed_seats"
+   ],
+   "within": "account",
+   "lag": 2,
+   "account_level": []
+  },
+  "result": {
+   "method": "Regression with controls",
+   "rows": 156446,
+   "accounts": 9694,
+   "grain": "month",
+   "periods": "2024-03 to 2025-12",
+   "groups_held": 9694,
+   "outcome_mean": 5.3797156846451795e-05,
+   "dropped": {
+    "weekly_active_seat_rate": {
+     "rows": 9307,
+     "outcome_mean": 2.2528204577199956e-05
+    }
+   },
+   "begins": {
+    "weekly_active_seat_rate": "2024-01"
+   },
+   "statistic": "coefficient",
+   "estimate": 5.24624829224504e-07,
+   "low": 4.044566457154654e-07,
+   "high": 6.447930127335425e-07,
+   "per_sd": 1.187163666890889e-05,
+   "sd": 22.62881207215725,
+   "same_period_slope": 0.16888303243484584
+  },
+  "text": "coefficient on weekly_active_seat_rate +5.246e-07 expansion_arr_month units per unit (95% CI +4.045e-07 to +6.448e-07), or +1.187e-05 per standard deviation of weekly_active_seat_rate (22.63). n = 156,446 account-months, 9,694 accounts, 2024-03 to 2025-12; controls billed_seats; within account (9694 groups); predictor and controls lagged 2 month(s). Supports the method: Regression with controls. Within account, weekly_active_seat_rate in the outcome's own month moves +0.169 per unit of its lagged value, holding the same controls, so an effect of weekly_active_seat_rate inside the same month reads here as about +0.169 times its size. weekly_active_seat_rate's data begin in 2024-01, so earlier periods aren't in the panel. Left out account-months that have expansion_arr_month: 9,307 with no weekly_active_seat_rate in the earlier period (expansion_arr_month averages 2.253e-05 there). It averages 5.38e-05 in the rows analyzed.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month",
+    "billed_seats": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": []
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "billed_seats": {
+    "name": "billed_seats",
+    "label": "Paid seats at month end",
+    "type": "simple",
+    "type_params": {
+     "measure": "billed_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in the month",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A17",
+  "item": "9→3",
+  "spec": {
+   "method": "experiment",
+   "experiment": "guided_onboarding_2025",
+   "treatment": "guided",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "months_after": 3,
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Randomized experiment",
+   "statistic": "effect per unit",
+   "estimate": -6.024990036635629e-06,
+   "low": -1.1434430367461604e-05,
+   "high": -6.155497058096556e-07,
+   "itt_outcome": -3.584920058139535e-05,
+   "itt_outcome_low": -5.7091510522471566e-05,
+   "itt_outcome_high": -1.4606890640319127e-05,
+   "itt_predictor": 5.950084624772863,
+   "first_stage_z": 3.200817702791261,
+   "treated": 129,
+   "rows": 769,
+   "accounts": 769,
+   "grain": "account",
+   "periods": "2025-05 to 2025-08",
+   "groups_held": 0,
+   "outcome_mean": 4.6546875e-05,
+   "dropped": {
+    "guided": 0,
+    "other": 0
+   },
+   "begins": {},
+   "sample": "769 accounts assigned 2025-05 to 2025-08, 129 of them to guided"
+  },
+  "text": "guided_onboarding_2025, guided against the rest. expansion_arr_month 3 month(s) after assignment: -3.585e-05 by arm (95% CI -5.709e-05 to -1.461e-05); expansion_arr_month averages 4.655e-05 in the other arm. weekly_active_seat_rate in the months from assignment: +5.95 by arm (z +3.2). Ratio, expansion_arr_month per unit of weekly_active_seat_rate: -6.025e-06 (95% CI -1.143e-05 to -6.155e-07). n = 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided. Supports the method: Randomized experiment.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [],
+   "experiment": "guided_onboarding_2025"
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in the month",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "A19",
+  "item": "9→3",
+  "spec": {
+   "method": "experiment",
+   "experiment": "guided_onboarding_2025",
+   "treatment": "guided",
+   "outcome": "expansion_arr_month",
+   "predictor": "weekly_active_seat_rate",
+   "months_after": 5,
+   "controls": [],
+   "within": "none",
+   "lag": 0,
+   "account_level": []
+  },
+  "result": {
+   "method": "Randomized experiment",
+   "statistic": "effect per unit",
+   "estimate": 3.7527109787464655e-06,
+   "low": -4.2089134281696646e-06,
+   "high": 1.1714335385662595e-05,
+   "itt_outcome": 2.5643209323173478e-05,
+   "itt_outcome_low": -2.815356723378916e-05,
+   "itt_outcome_high": 7.943998588013612e-05,
+   "itt_predictor": 6.833249207947048,
+   "first_stage_z": 3.263990137423524,
+   "treated": 97,
+   "rows": 580,
+   "accounts": 580,
+   "grain": "account",
+   "periods": "2025-05 to 2025-08",
+   "groups_held": 0,
+   "outcome_mean": 3.652173913043477e-05,
+   "dropped": {
+    "guided": 0,
+    "other": 0
+   },
+   "begins": {},
+   "sample": "580 accounts assigned 2025-05 to 2025-08, 97 of them to guided"
+  },
+  "text": "guided_onboarding_2025, guided against the rest. expansion_arr_month 5 month(s) after assignment: +2.564e-05 by arm (95% CI -2.815e-05 to +7.944e-05); expansion_arr_month averages 3.652e-05 in the other arm. weekly_active_seat_rate in the months from assignment: +6.833 by arm (z +3.3). Ratio, expansion_arr_month per unit of weekly_active_seat_rate: +3.753e-06 (95% CI -4.209e-06 to +1.171e-05). n = 580 accounts assigned 2025-05 to 2025-08, 97 of them to guided. Supports the method: Randomized experiment. 189 assigned accounts don't reach their outcome month by 2025-12 and aren't in the readout.",
+  "query": {
+   "metrics": {
+    "expansion_arr_month": "month",
+    "weekly_active_seat_rate": "month"
+   },
+   "group_by": [
+    "account"
+   ],
+   "dimensions": [],
+   "experiment": "guided_onboarding_2025"
+  },
+  "definitions": {
+   "active_seats": {
+    "name": "active_seats",
+    "label": "Active seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "active_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "expansion_arr_month": {
+    "name": "expansion_arr_month",
+    "label": "Expansion ARR in the month",
+    "type": "simple",
+    "type_params": {
+     "measure": "expansion_arr"
+    },
+    "config": {
+     "meta": {
+      "format": "usd",
+      "grain": "month",
+      "unit": ""
+     }
+    }
+   },
+   "paid_seats": {
+    "name": "paid_seats",
+    "label": "Paid seat-weeks",
+    "type": "simple",
+    "type_params": {
+     "measure": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "number",
+      "unit": "",
+      "grain": "month"
+     }
+    }
+   },
+   "weekly_active_seat_rate": {
+    "name": "weekly_active_seat_rate",
+    "label": "Weekly active seat rate",
+    "type": "ratio",
+    "type_params": {
+     "numerator": "active_seats",
+     "denominator": "paid_seats"
+    },
+    "config": {
+     "meta": {
+      "format": "pct",
+      "unit": "of paid seats",
+      "grain": "month"
+     }
+    }
+   }
+  }
+ }
+]

@@ -1,0 +1,33 @@
+id: R8
+method: Regression with controls
+how: Regressed each account's quarterly renewal rate on its prior-quarter satisfaction score, holding prior-quarter
+  billed seats, weekly active usage, and bug reports fixed and comparing accounts within the same segment, with
+  errors clustered by account.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 7,715 accounts, 2024-06 to 2025-12 (11,474 account-quarters)
+held:
+- Billed seats
+- 9
+- 10
+- segment
+replaces: R1
+tests:
+- driver: 8→5
+  direction: inconclusive
+  effect: '+1.12 renewal-rate points per survey point (95% CI -0.04 to +2.29), or +0.58 points per SD of satisfaction;
+    within-account version (A1): -1.43 (-4.11 to +1.25)'
+  finding: Once weekly usage, account size, and bug reports are held fixed, satisfaction's link to renewal is small
+    and can't be told apart from zero, so the data don't show that raising satisfaction by itself lifts renewals.
+  common_cause: 9
+analyses:
+- A2
+- A1
+link: research/R8/analyses.json
+caveat: Most of the raw satisfaction–renewal link (+5.6 points per survey point) runs through weekly usage, which
+  drives both. Comparing each account with itself (A1) gives a negative, wider estimate, but accounts renew only
+  once a year and their satisfaction barely carries from one quarter to the next, so that version has little signal.
+  Even the top of A2's interval means a 0.1-point rise in satisfaction, about the size of the plan's goal, would
+  lift renewal by only about 0.2 points. Only a randomized test can settle this.

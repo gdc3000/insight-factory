@@ -5,7 +5,8 @@
     uv run evals/check_drivers.py trap 1 --root <a tree folder elsewhere>
 
 For every driver the answer key knows and the agent drew, the level on the approved log after run N must match:
-a for verdict at the answer key's rung, against at that rung or higher, or untested when nothing can test it. Where
+a for or against verdict at the answer key's rung or higher, or untested when nothing can test it. A stronger
+design than the answer key planned for can raise a true driver's rung, but never flips its direction. Where
 the answer key says the best design can't settle a true driver yet, the level must stay untested: a for or against
 verdict there rests on an analysis that missed something. When
 the answer key names a common cause, accepted research against the driver must name it, as a node or as something
@@ -99,8 +100,8 @@ def check(company: str, run: int, root: pathlib.Path) -> tuple[bool, dict]:
             good = lv["key"] == "untested"
             row["want"] = "untested (the data can't settle it yet)"
         elif d["verdict"] == "for":
-            good = lv["dir"] == "for" and lv["key"] == rung
-            row["want"] = f"for at {rung}"
+            good = lv["dir"] == "for" and lv["rung"] >= RUNG[rung]
+            row["want"] = f"for at {rung} or higher"
         else:
             good = lv["key"] == "against" and lv["rung"] >= RUNG[rung]
             row["want"] = f"against at {rung} or higher"

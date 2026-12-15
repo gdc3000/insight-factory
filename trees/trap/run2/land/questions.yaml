@@ -1,0 +1,72 @@
+# The questions run 2's data raise, asked by the data, before the agent starts.
+- id: Q1
+  text: Why did New ARR jump in August 2025?
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 2
+  move: 2025-08
+- id: Q2
+  text: Why did Onboarding completion within 14 days jump in September 2025?
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 10
+  move: 2025-09
+- id: Q3
+  text: What's holding back ARR? It was behind pace in June 2025 and missed its target in December 2025.
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 1
+  pace:
+  - 2025-06
+  - 2025-12
+- id: Q4
+  text: What's holding back Expansion ARR? It was behind pace in June 2025 and missed its target in December 2025.
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 3
+  pace:
+  - 2025-06
+  - 2025-12
+- id: Q5
+  text: What's holding back Churned ARR? It was behind pace in June 2025 and missed its target in December 2025.
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 4
+  pace:
+  - 2025-06
+  - 2025-12
+- id: Q6
+  text: What's holding back Gross renewal rate? It was behind pace in June 2025 and missed its target in December
+    2025.
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 6
+  pace:
+  - 2025-06
+  - 2025-12
+- id: Q7
+  text: What's holding back Product satisfaction? It was behind pace in June 2025 and missed its target in December
+    2025.
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 7
+  pace:
+  - 2025-06
+  - 2025-12
+- id: Q8
+  text: What's holding back Bug reports per account? It was behind pace in June 2025 and missed its target in December
+    2025.
+  asked_by: data
+  date: '2026-01-05'
+  about:
+  - 9
+  pace:
+  - 2025-06
+  - 2025-12

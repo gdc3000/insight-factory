@@ -1,0 +1,130 @@
+{
+ "through": "2025-12",
+ "previous_cut": "2025-06",
+ "moves": {
+  "1": {
+   "name": "ARR",
+   "series": "arr",
+   "too_little": false,
+   "marks": []
+  },
+  "2": {
+   "name": "New ARR",
+   "series": "if_new_arr_ttm_monthly",
+   "too_little": false,
+   "marks": [
+    {
+     "month": "2025-08",
+     "change": 0.23051999999999995,
+     "median": -0.0042300000000000115,
+     "spread": 0.06562728899999999,
+     "up": true,
+     "node": 2
+    }
+   ]
+  },
+  "3": {
+   "name": "Expansion ARR",
+   "series": "if_expansion_arr_ttm_monthly",
+   "too_little": false,
+   "marks": []
+  },
+  "4": {
+   "name": "Churned ARR",
+   "series": "if_churned_arr_ttm_monthly",
+   "too_little": false,
+   "marks": []
+  },
+  "5": {
+   "name": "Qualified pipeline",
+   "measured": false
+  },
+  "6": {
+   "name": "Gross renewal rate",
+   "series": "if_gross_renewal_rate_ttm_monthly",
+   "too_little": false,
+   "marks": []
+  },
+  "7": {
+   "name": "Product satisfaction",
+   "series": "avg_satisfaction",
+   "too_little": true,
+   "marks": []
+  },
+  "8": {
+   "name": "Weekly active usage",
+   "series": "weekly_active_seat_rate",
+   "too_little": false,
+   "marks": []
+  },
+  "9": {
+   "name": "Bug reports per account",
+   "series": "bug_reports_per_account",
+   "too_little": false,
+   "marks": []
+  },
+  "10": {
+   "name": "Onboarding completion within 14 days",
+   "series": "onboarding_completion_14d",
+   "too_little": false,
+   "marks": [
+    {
+     "month": "2025-09",
+     "change": 29.25134747564654,
+     "median": 0.5076142131979751,
+     "spread": 4.929413473135852,
+     "up": true,
+     "node": 10
+    }
+   ]
+  },
+  "11": {
+   "name": "Customer success calls per account",
+   "series": "success_calls_per_account",
+   "too_little": false,
+   "marks": []
+  }
+ },
+ "pace": {
+  "1": {
+   "name": "ARR",
+   "2025-06": "behind",
+   "2025-12": "missed"
+  },
+  "2": {
+   "name": "New ARR",
+   "2025-06": "behind",
+   "2025-12": "met"
+  },
+  "3": {
+   "name": "Expansion ARR",
+   "2025-06": "behind",
+   "2025-12": "missed"
+  },
+  "4": {
+   "name": "Churned ARR",
+   "2025-06": "behind",
+   "2025-12": "missed"
+  },
+  "6": {
+   "name": "Gross renewal rate",
+   "2025-06": "behind",
+   "2025-12": "missed"
+  },
+  "7": {
+   "name": "Product satisfaction",
+   "2025-06": "behind",
+   "2025-12": "missed"
+  },
+  "9": {
+   "name": "Bug reports per account",
+   "2025-06": "behind",
+   "2025-12": "missed"
+  },
+  "10": {
+   "name": "Onboarding completion within 14 days",
+   "2025-06": "behind",
+   "2025-12": "on"
+  }
+ }
+}

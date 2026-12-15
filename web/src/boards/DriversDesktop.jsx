@@ -1,6 +1,7 @@
 // Generated from the approved v6 mockup markup, then edited by hand.
 import { Fragment } from 'react';
 import { css, pd } from '../ui.js';
+import { COMPANY } from '../model/load.js';
 
 export default function DriversDesktop({ v }) {
   return (
@@ -14,8 +15,8 @@ export default function DriversDesktop({ v }) {
             <path d="M11 7v4M11 11H4.5v4M11 11h6.5v4"></path></svg>{" "}
           <span style={{"fontWeight": "700", "fontSize": "15px"}}>{"Insight Factory"}</span>{" "}</div>{" "}
         <span style={{"width": "1px", "height": "20px", "background": "#E3E5E9"}}></span>{" "}
-        <span style={{"fontSize": "14px", "fontWeight": "600"}}>{"Fernwick"}</span>{" "}
-        <span style={{"display": "inline-flex", "alignItems": "center", "height": "20px", "padding": "0 8px", "borderRadius": "10px", "background": "#EEF0F3", "fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{"Demo data"}</span>{" "}
+        <span style={{"fontSize": "14px", "fontWeight": "600"}}>{COMPANY.name}</span>{" "}
+        <span style={{"display": "inline-flex", "alignItems": "center", "height": "20px", "padding": "0 8px", "borderRadius": "10px", "background": "#EEF0F3", "fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{COMPANY.chip}</span>{" "}
         <nav aria-label="Views" style={{"display": "flex", "alignSelf": "stretch", "gap": "4px", "marginLeft": "16px"}}>{" "}
           <a href="#/" style={{"display": "flex", "alignItems": "center", "padding": "0 12px", "fontSize": "14px", "textDecoration": "none", "fontWeight": "500", "color": "#5B616B", "boxShadow": "none"}}>{"Tree"}</a>{" "}
           <a href="#/metrics" style={{"display": "flex", "alignItems": "center", "padding": "0 12px", "fontSize": "14px", "textDecoration": "none", "fontWeight": "500", "color": "#5B616B", "boxShadow": "none"}}>{"Metrics"}</a>{" "}
@@ -89,8 +90,8 @@ export default function DriversDesktop({ v }) {
               <div style={{"display": "flex", "alignItems": "flex-start", "justifyContent": "space-between", "gap": "12px"}}>{" "}
                 <h1 style={{"margin": "0", "fontSize": "16px", "lineHeight": "22px", "fontWeight": "600"}}>
                   <span className="mono" style={{"marginRight": "6px", "fontSize": "14px", "fontWeight": "500", "color": "#5B616B"}}>{v.lk.name}</span>
-                  <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goFrom}>{v.lk.fromName}</button>{" → "}
-                  <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goTo}>{v.lk.toName}</button></h1>{" "}
+                  <button style={{"padding": "0", "textAlign": "left", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goFrom}>{v.lk.fromName}</button>{" → "}
+                  <button style={{"padding": "0", "textAlign": "left", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goTo}>{v.lk.toName}</button></h1>{" "}
                 <span className="cp" style={css(`flex: none; color: ${v.lk.c.fg}; background: ${v.lk.c.bg}; border-color: ${v.lk.c.bd}`)}>{v.lk.c.hasDots ? (<>
                     <span className="ds">{(v.lk.c.dots || []).map((dd, ddI) => (<Fragment key={ddI}>
                         <span className="dt" style={css(`background: ${dd.bg}; border-color: ${dd.bd}`)}></span></Fragment>))}</span></>) : null}{v.lk.c.label}</span>{" "}</div>{" "}

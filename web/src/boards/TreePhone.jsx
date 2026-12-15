@@ -1,6 +1,7 @@
 // Generated from the approved v6 mockup markup, then edited by hand.
 import { Fragment } from 'react';
 import { css, pd } from '../ui.js';
+import { COMPANY } from '../model/load.js';
 
 export default function TreePhone({ v }) {
   return (
@@ -20,8 +21,8 @@ export default function TreePhone({ v }) {
           <a href="#/agenda" style={{"display": "flex", "alignItems": "center", "height": "40px", "padding": "0 9px", "borderRadius": "8px", "fontSize": "13px", "textDecoration": "none", "whiteSpace": "nowrap", "background": "transparent", "boxShadow": "none", "fontWeight": "500", "color": "#4A5058"}}>{"Learning agenda"}</a>{" "}</nav>{" "}</header>{" "}
       <main style={{"flex": "1", "minHeight": "0", "overflowY": "auto", "display": "flex", "flexDirection": "column", "gap": "12px", "padding": "12px 16px 16px"}}>{" "}
         <div style={{"display": "flex", "alignItems": "center", "gap": "8px", "fontSize": "13px", "lineHeight": "16px"}}>
-          <span style={{"fontWeight": "600"}}>{"Fernwick"}</span>
-          <span style={{"display": "inline-flex", "alignItems": "center", "height": "20px", "padding": "0 8px", "borderRadius": "10px", "background": "#E9EBEE", "fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{"Demo data"}</span></div>{" "}
+          <span style={{"fontWeight": "600"}}>{COMPANY.name}</span>
+          <span style={{"display": "inline-flex", "alignItems": "center", "height": "20px", "padding": "0 8px", "borderRadius": "10px", "background": "#E9EBEE", "fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{COMPANY.chip}</span></div>{" "}
         <div style={{"display": "flex", "flexDirection": "column", "gap": "8px"}}>{" "}
           <button aria-haspopup="listbox" aria-expanded={v.asOpen} style={{"display": "flex", "alignItems": "center", "gap": "8px", "height": "44px", "padding": "0 14px", "boxSizing": "border-box", "border": "1px solid #D5D8DE", "borderRadius": "10px", "background": "#FFFFFF", "fontFamily": "inherit", "fontSize": "14px", "color": "#16181D", "cursor": "pointer"}} onClick={v.toggleAsOf}>
             <span style={{"color": "#5B616B"}}>{"As of"}</span>
@@ -112,8 +113,8 @@ export default function TreePhone({ v }) {
                 <div style={{"display": "flex", "alignItems": "flex-start", "justifyContent": "space-between", "gap": "12px"}}>{" "}
                   <h1 style={{"margin": "0", "fontSize": "16px", "lineHeight": "22px", "fontWeight": "600"}}>
                     <span className="mono" style={{"marginRight": "6px", "fontSize": "14px", "fontWeight": "500", "color": "#5B616B"}}>{v.lk.name}</span>
-                    <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goFrom}>{v.lk.fromName}</button>{" → "}
-                    <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goTo}>{v.lk.toName}</button></h1>{" "}
+                    <button style={{"padding": "0", "textAlign": "left", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goFrom}>{v.lk.fromName}</button>{" → "}
+                    <button style={{"padding": "0", "textAlign": "left", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goTo}>{v.lk.toName}</button></h1>{" "}
                   <span className="cp" style={css(`flex: none; color: ${v.lk.c.fg}; background: ${v.lk.c.bg}; border-color: ${v.lk.c.bd}`)}>{v.lk.c.hasDots ? (<>
                       <span className="ds">{(v.lk.c.dots || []).map((dd, ddI) => (<Fragment key={ddI}>
                           <span className="dt" style={css(`background: ${dd.bg}; border-color: ${dd.bd}`)}></span></Fragment>))}</span></>) : null}{v.lk.c.label}</span>{" "}</div>{" "}

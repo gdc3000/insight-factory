@@ -1,6 +1,7 @@
 // Generated from the approved v6 mockup markup, then edited by hand.
 import { Fragment } from 'react';
 import { css, pd } from '../ui.js';
+import { COMPANY } from '../model/load.js';
 import TreeFlow from '../TreeFlow.jsx';
 
 export default function TreeDesktop({ v }) {
@@ -15,8 +16,8 @@ export default function TreeDesktop({ v }) {
             <path d="M11 7v4M11 11H4.5v4M11 11h6.5v4"></path></svg>{" "}
           <span style={{"fontWeight": "700", "fontSize": "15px"}}>{"Insight Factory"}</span>{" "}</div>{" "}
         <span style={{"width": "1px", "height": "20px", "background": "#E3E5E9"}}></span>{" "}
-        <span style={{"fontSize": "14px", "fontWeight": "600"}}>{"Fernwick"}</span>{" "}
-        <span style={{"display": "inline-flex", "alignItems": "center", "height": "20px", "padding": "0 8px", "borderRadius": "10px", "background": "#EEF0F3", "fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{"Demo data"}</span>{" "}
+        <span style={{"fontSize": "14px", "fontWeight": "600"}}>{COMPANY.name}</span>{" "}
+        <span style={{"display": "inline-flex", "alignItems": "center", "height": "20px", "padding": "0 8px", "borderRadius": "10px", "background": "#EEF0F3", "fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{COMPANY.chip}</span>{" "}
         <nav aria-label="Views" style={{"display": "flex", "alignSelf": "stretch", "gap": "4px", "marginLeft": "16px"}}>{" "}
           <a href="#/" aria-current="page" style={{"display": "flex", "alignItems": "center", "padding": "0 12px", "fontSize": "14px", "textDecoration": "none", "fontWeight": "600", "color": "#16181D", "boxShadow": "inset 0 -2px 0 #16181D"}}>{"Tree"}</a>{" "}
           <a href="#/metrics" style={{"display": "flex", "alignItems": "center", "padding": "0 12px", "fontSize": "14px", "textDecoration": "none", "fontWeight": "500", "color": "#5B616B", "boxShadow": "none"}}>{"Metrics"}</a>{" "}
@@ -37,29 +38,24 @@ export default function TreeDesktop({ v }) {
                       <span style={{"flex": "none", "height": "20px", "padding": "0 7px", "display": "inline-flex", "alignItems": "center", "border": "1px solid #16181D", "borderRadius": "10px", "fontSize": "11px", "fontWeight": "600"}}>{"Leadership review"}</span></>) : null}</button>{" "}</Fragment>))}{" "}</Fragment>))}{" "}</div>{" "}</>) : null}{" "}</div>{" "}</header>{" "}
       <div style={{"display": "flex", "flex": "1", "minHeight": "0"}}>{" "}
         <div className="grid" style={{"position": "relative", "flex": "1", "minWidth": "0"}}>
-          <TreeFlow>{(v.tree.links || []).map((l, lI) => (<Fragment key={lI}>{" "}
-              <svg aria-hidden="true" width="880" height="744" viewBox="0 0 880 744" style={css(`position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: ${l.op}`)}>
+          <TreeFlow w={v.tree.w} h={v.tree.h}>{(v.tree.links || []).map((l, lI) => (<Fragment key={lI}>{" "}
+              <svg aria-hidden="true" width={v.tree.w} height={v.tree.h} viewBox={'0 0 ' + v.tree.w + ' ' + v.tree.h} style={css(`position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: ${l.op}`)}>
                 <path d={l.d} fill="none" stroke={l.c} strokeWidth={l.w} strokeDasharray={l.dash} strokeLinecap="round" strokeLinejoin="round"></path>
                 <path d={l.head} fill={l.c} stroke="none"></path></svg>{" "}</Fragment>))}{(v.tree.pills || []).map((p, pI) => (<Fragment key={pI}>{" "}
               <button className="pl" aria-label={p.label} style={css(`left: ${p.left}px; top: ${p.top}px; width: ${p.w}px; border-color: ${p.bd}; border-style: ${p.bs}; box-shadow: ${p.ring}; opacity: ${p.op}`)} onClick={p.pick} onPointerEnter={p.hover} onPointerLeave={v.unhover} onFocus={p.hover} onBlur={v.unhover}>{p.dotted ? (<>
                   <span className="ds">{(p.dots || []).map((dd, ddI) => (<Fragment key={ddI}>
                       <span className="dt" style={css(`background: ${dd.bg}; border-color: ${dd.bd}`)}></span></Fragment>))}</span></>) : null}{p.pend ? (<>
                   <span style={{"fontSize": "11px", "fontWeight": "500", "color": "#4A5058"}}>{"Proposed"}</span></>) : null}</button>{" "}</Fragment>))}{(v.tree.nodes || []).map((n, nI) => (<Fragment key={nI}>{" "}
-              <button className="nd" style={css(`left: ${n.left}px; top: ${n.top}px; width: ${n.w}px; background: ${n.bg}; color: ${n.fg}; border: ${n.bw}px ${n.bs} ${n.bd}; box-shadow: ${n.ring}; opacity: ${n.op}`)} onClick={n.pick} onPointerEnter={n.hover} onPointerLeave={v.unhover} onFocus={n.hover} onBlur={v.unhover}>{" "}
+              <button className="nd" style={css(`left: ${n.left}px; top: ${n.top}px; width: ${n.w}px; height: ${n.h}px; background: ${n.bg}; color: ${n.fg}; border: ${n.bw}px ${n.bs} ${n.bd}; box-shadow: ${n.ring}; opacity: ${n.op}`)} onClick={n.pick} onPointerEnter={n.hover} onPointerLeave={v.unhover} onFocus={n.hover} onBlur={v.unhover}>{" "}
                 <span style={{"display": "flex", "flexDirection": "column", "gap": "3px", "minWidth": "0"}}>{" "}
-                  <span style={{"whiteSpace": "nowrap"}}>
-                    <span className="nb" style={css(`background: ${n.nbBg}; color: ${n.nbFg}`)}>{n.num}</span>
+                  <span style={css(n.nameStyle)}>
+                    <span className="nb" style={css(`flex: none; background: ${n.nbBg}; color: ${n.nbFg}`)}>{n.num}</span>
                     <b style={{"fontWeight": "600"}}>{n.name}</b></span>{" "}
                   <span style={css(`display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: ${n.sub}; white-space: nowrap`)}>
                     <span>{n.value}</span>{n.hasCtx ? (<>
                       <span>{"· "}{n.ctx}</span></>) : null}{n.hasPace ? (<>
                       <span role="img" aria-label={n.paceLabel} style={css(`display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; font: 700 9.5px/1 Inter, system-ui, sans-serif; color: ${n.pace.fg}; background: ${n.pace.bg}; box-shadow: inset 0 0 0 1px ${n.pace.bd}`)}>{n.pace.g}</span></>) : null}</span>{" "}</span>{" "}{n.hasMove ? (<>
-                  <span style={css(`position: absolute; right: 8px; top: -10px; height: 18px; box-sizing: border-box; padding: 0 7px; display: flex; align-items: center; border-radius: 9px; border: 1px solid ${n.move.bd}; background: ${n.move.bg}; color: ${n.move.fg}; font-size: 10.5px; line-height: 1; font-weight: 600; white-space: nowrap`)}>{n.move.word}</span></>) : null}{" "}</button>{" "}</Fragment>))}{v.tree.hasGap ? (<>{" "}
-              <button style={css(`opacity: ${v.tree.gapOp}; position: absolute; left: 570px; top: 51px; max-width: 300px; display: flex; align-items: center; gap: 8px; padding: 0; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 13px; line-height: 18px; color: #16181D; text-align: left`)} onClick={v.tree.gapPick}>
-                <svg aria-hidden="true" width="18" height="8" viewBox="0 0 18 8">
-                  <path d="M2 4H16" stroke="#16181D" strokeWidth="4" strokeLinecap="round"></path></svg>
-                <span>
-                  <b style={{"fontWeight": "600"}}>{"Biggest gap:"}</b>{" "}{v.tree.gapText}</span></button>{" "}</>) : null}{v.tip.on ? (<>{" "}
+                  <span style={css(`position: absolute; right: 8px; top: -10px; height: 18px; box-sizing: border-box; padding: 0 7px; display: flex; align-items: center; border-radius: 9px; border: 1px solid ${n.move.bd}; background: ${n.move.bg}; color: ${n.move.fg}; font-size: 10.5px; line-height: 1; font-weight: 600; white-space: nowrap`)}>{n.move.word}</span></>) : null}{" "}</button>{" "}</Fragment>))}{v.tip.on ? (<>{" "}
               <div role="tooltip" style={css(`position: absolute; left: ${v.tip.left}px; top: ${v.tip.top}; bottom: ${v.tip.bottom}; width: 288px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: #16181D; color: #FFFFFF; border-radius: 8px; box-shadow: 0 8px 24px rgba(22,24,29,.22); font-size: 12px; line-height: 17px; pointer-events: none; z-index: 20`)}>{" "}
                 <span style={{"fontSize": "13px", "fontWeight": "600"}}>{v.tip.name}</span>{" "}
                 <span style={{"color": "#E3E5E9"}}>{v.tip.biz}</span>{" "}{v.tip.hasM ? (<>
@@ -75,7 +71,12 @@ export default function TreeDesktop({ v }) {
               <span style={{"position": "absolute", "width": "1px", "height": "1px", "overflow": "hidden", "clip": "rect(0 0 0 0)"}}>{"Focus on a metric and what drives it"}</span>{" "}
               <input type="search" value={v.fx.q} placeholder="Focus on a metric" style={{"flex": "1", "minWidth": "0", "border": "none", "outline": "none", "background": "transparent", "fontFamily": "inherit", "fontSize": "13px", "color": "#16181D"}} onChange={v.fx.onQ} />{" "}{v.fx.on ? (<>
                 <button aria-label="Clear focus" style={{"flex": "none", "width": "24px", "height": "24px", "padding": "0", "border": "none", "borderRadius": "6px", "background": "#EEF0F3", "color": "#2B3038", "fontFamily": "inherit", "fontSize": "14px", "lineHeight": "24px", "cursor": "pointer"}} onClick={v.fx.clear}>{"×"}</button></>) : null}{" "}</label>{" "}{v.fx.on ? (<>
-              <div role="status" style={css(`padding: 0 2px; font-size: 12px; line-height: 16px; color: ${v.fx.noteFg}`)}>{v.fx.note}</div></>) : null}{" "}</div></div>{" "}
+              <div role="status" style={css(`padding: 0 2px; font-size: 12px; line-height: 16px; color: ${v.fx.noteFg}`)}>{v.fx.note}</div></>) : null}{v.tree.hasGap ? (<>{" "}
+              <button style={css(`opacity: ${v.tree.gapOp}; margin-top: 4px; display: flex; align-items: baseline; gap: 8px; padding: 0 2px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 13px; line-height: 18px; color: #16181D; text-align: left`)} onClick={v.tree.gapPick}>
+                <svg aria-hidden="true" width="18" height="8" viewBox="0 0 18 8" style={{"flex": "none"}}>
+                  <path d="M2 4H16" stroke="#16181D" strokeWidth="4" strokeLinecap="round"></path></svg>
+                <span>
+                  <b style={{"fontWeight": "600"}}>{"Biggest gap:"}</b>{" "}{v.tree.gapText}</span></button>{" "}</>) : null}{" "}</div></div>{" "}
         <aside aria-label="Details" style={{"width": "400px", "flex": "none", "boxSizing": "border-box", "padding": "16px 24px 24px", "background": "#FFFFFF", "borderLeft": "1px solid #E3E5E9", "overflowY": "auto", "display": "flex", "flexDirection": "column", "gap": "14px"}}>{" "}{v.selIsNode ? (<>{" "}
             <div style={{"flex": "none", "display": "flex", "flexDirection": "column", "gap": "8px"}}>{" "}
               <div style={{"display": "flex", "alignItems": "baseline", "justifyContent": "space-between", "gap": "12px"}}>{" "}
@@ -119,8 +120,8 @@ export default function TreeDesktop({ v }) {
               <div style={{"display": "flex", "alignItems": "flex-start", "justifyContent": "space-between", "gap": "12px"}}>{" "}
                 <h1 style={{"margin": "0", "fontSize": "16px", "lineHeight": "22px", "fontWeight": "600"}}>
                   <span className="mono" style={{"marginRight": "6px", "fontSize": "14px", "fontWeight": "500", "color": "#5B616B"}}>{v.lk.name}</span>
-                  <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goFrom}>{v.lk.fromName}</button>{" → "}
-                  <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goTo}>{v.lk.toName}</button></h1>{" "}
+                  <button style={{"padding": "0", "textAlign": "left", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goFrom}>{v.lk.fromName}</button>{" → "}
+                  <button style={{"padding": "0", "textAlign": "left", "border": "none", "background": "none", "font": "inherit", "color": "inherit", "cursor": "pointer", "textDecoration": "underline", "textDecorationColor": "#C9CDD3", "textUnderlineOffset": "3px"}} onClick={v.lk.goTo}>{v.lk.toName}</button></h1>{" "}
                 <span className="cp" style={css(`flex: none; color: ${v.lk.c.fg}; background: ${v.lk.c.bg}; border-color: ${v.lk.c.bd}`)}>{v.lk.c.hasDots ? (<>
                     <span className="ds">{(v.lk.c.dots || []).map((dd, ddI) => (<Fragment key={ddI}>
                         <span className="dt" style={css(`background: ${dd.bg}; border-color: ${dd.bd}`)}></span></Fragment>))}</span></>) : null}{v.lk.c.label}</span>{" "}</div>{" "}

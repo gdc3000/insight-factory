@@ -13,27 +13,12 @@ import {
   movesOf, nextRun, nodeOf, nodeValue, nodeValueUnit, onChain, openRank, paceOf,
   paceText, paceView, pathsToGoal, pendingChanges, questionView, questionsAt, queueAt, reconcile,
   researchChip, researchFor, restsOn, runAt, rungOf, stateAt, stepTitle, strongest,
-  testOf, touches, val, weakScore, ymShow
+  testOf, touches, unitText, val, weakScore, ymShow
 } from './model.js';
+import { CANVAS, LAYOUT, ROUTES } from './load.js';
+export { CANVAS, LAYOUT, ROUTES };
 
 // Shared view models: the tree canvas, the phone outline, the details panel, and the as-of picker.
-// The desktop tree's layout is hand-placed for the demo tree, as the mockups drew it. The agent's trees need an
-// automatic layout (milestone 6).
-export const LAYOUT = { n1: [330, 32], n2: [40, 136], n3: [348, 136], n4: [656, 136], n11: [40, 240], n10: [256, 240], n5: [656, 240], n8: [420, 344], n6: [656, 344], n9: [420, 448], n7: [656, 448] };
-export const ROUTES = {
-  l2_1: { pts: [[96, 136], [96, 112], [400, 112], [400, 88]] },
-  l3_1: { pts: [[440, 136], [440, 88]] },
-  l4_1: { pts: [[748, 136], [748, 112], [480, 112], [480, 88]] },
-  l5_4: { pts: [[748, 240], [748, 192]] },
-  '11→2': { pts: [[132, 240], [132, 192]], pill: [132, 216] },
-  '10→3': { pts: [[380, 240], [380, 192]], pill: [380, 216] },
-  '8→3': { pts: [[470, 344], [470, 192]], pill: [470, 320] },
-  '6→5': { pts: [[748, 344], [748, 296]], pill: [748, 320] },
-  '7→6': { pts: [[748, 448], [748, 400]], pill: [748, 424] },
-  '8→6': { pts: [[604, 372], [656, 372]], pill: [630, 372] },
-  '9→8': { pts: [[448, 448], [448, 400]], pill: [448, 424] },
-  '8→5': { pts: [[580, 344], [580, 268], [656, 268]], pill: [580, 320] }
-};
 export const SELRING = '0 0 0 2px #FFFFFF, 0 0 0 4px #2457D6';
 export const NONE_CHIP = { label: '', fg: '#16181D', bg: '#FFFFFF', bd: '#FFFFFF', dots: [], hasDots: false };
 export const PENDING_CHIP = { label: 'Proposed', fg: '#4A5058', bg: '#FFFFFF', bd: '#9AA0A8', dots: [], hasDots: false };
@@ -98,7 +83,7 @@ export function treeCanvas(S, sel, h, F) {
   });
   const nodes = NODE_ORDER.filter((k) => S.nodes[k]).map((k) => {
     const N = NODES[k], P = LAYOUT[k], pv = paceView(k, S), mb = moveBadge(k, S), chain = !!C.nodes[k], goal = !!N.goal, nm = !!N.notMeasured;
-    return { id: k, left: P[0], top: P[1], w: goal ? 220 : 184, num: N.num, name: N.name, value: nodeValue(k, S), ctx: goal ? goalContext(S) : '', hasCtx: goal,
+    return { id: k, left: P[0], top: P[1], w: P[2], h: P[3], nameStyle: P[4] > 1 ? 'display: flex; align-items: flex-start' : 'white-space: nowrap', num: N.num, name: N.name, value: nodeValue(k, S), ctx: goal ? goalContext(S) : '', hasCtx: goal,
       pace: pv, hasPace: pv.has, paceLabel: pv.has ? pv.word + ', ' + pv.text : '', move: mb, hasMove: mb.has,
       bg: goal ? '#16181D' : nm ? '#F2F3F5' : '#FFFFFF', fg: goal ? '#FFFFFF' : '#16181D', sub: goal ? '#C9CDD4' : '#5B616B',
       nbBg: goal ? '#3A3F48' : '#EEF0F3', nbFg: goal ? '#FFFFFF' : '#2B3038',
@@ -107,26 +92,28 @@ export function treeCanvas(S, sel, h, F) {
       pick: () => h.select({ t: 'n', id: k }), hover: () => h.hover(k), op: opN(k) };
   });
   const ch = C.chain;
-  return { links: links, pills: pills, nodes: nodes, hasGap: !!ch, gapNode: ch ? NODES[ch.first].num : '', gapText: ch ? ch.text.replace(/^Biggest gap: /, '') : '',
+  return { w: CANVAS.w, h: CANVAS.h, links: links, pills: pills, nodes: nodes, hasGap: !!ch, gapNode: ch ? NODES[ch.first].num : '', gapText: ch ? ch.text.replace(/^Biggest gap: /, '') : '',
     gapPick: () => ch && h.select({ t: 'n', id: ch.first }), gapOp: F && ch ? DIM : 1 };
 }
 export const LEVEL_DEF = { experiment: 'Strong: backed by a randomized experiment.', 'quasi-experiment': 'Moderate: backed by a natural experiment.',
   adjusted: 'Promising: holds after controlling for other factors.', observed: 'Rationale: correlation or interviews only.',
   untested: 'Untested: no research yet, so the line is dashed.', against: 'Not supported: the best research argues against it.' };
+// An untested driver can have research: all of it inconclusive so far.
+export function levelDef(lv) { return lv.key === 'untested' && lv.n ? 'Untested: research so far is inconclusive, so the line is dashed.' : LEVEL_DEF[lv.key]; }
 export function driverTip(d, S) {
-  const D = DRIVERS[d], R = ROUTES[d], lv = level(d, S), pend = !S.drivers[d], x = R.pill[0], y = R.pill[1];
+  const D = DRIVERS[d], R = ROUTES[d], lv = level(d, S), pend = !S.drivers[d], x = R.pill[0], y = R.pill[1], below = y <= CANVAS.h / 2 + 48;
   const notes = pend ? [{ t: 'Proposed: not accepted into the tree yet, so it’s grey and dashed.' }]
-    : [{ t: LEVEL_DEF[lv.key] }].concat(lv.key === 'untested' ? [] : [{ t: 'Dots show the strongest evidence, from 1 (correlation) to 4 (randomized experiment). ' + lv.n + (lv.n === 1 ? ' study' : ' studies') + '.' }]);
-  return { on: true, left: Math.max(16, Math.min(880 - 304, x - 144)), top: y <= 400 ? (y + 18) + 'px' : 'auto', bottom: y > 400 ? (744 - y + 18) + 'px' : 'auto',
+    : [{ t: levelDef(lv) }].concat(lv.key === 'untested' ? [] : [{ t: 'Dots show the strongest evidence, from 1 (correlation) to 4 (randomized experiment). ' + lv.n + (lv.n === 1 ? ' study' : ' studies') + '.' }]);
+  return { on: true, left: Math.max(16, Math.min(CANVAS.w - 304, x - 144)), top: below ? (y + 18) + 'px' : 'auto', bottom: below ? 'auto' : (CANVAS.h - y + 18) + 'px',
     name: 'Driver ' + driverName(d) + ' · ' + (pend ? 'Proposed' : WORD[lv.key]), biz: D.stmt, hasM: false, metric: '', hasT: false, target: '', hasMv: false, mv: '', notes: notes };
 }
 export function tipVals(k, S) {
   if (!k) return { on: false };
   if (typeof k === 'object') return driverTip(k.id, S);
-  const N = NODES[k], P = LAYOUT[k], pv = paceView(k, S), mb = moveBadge(k, S), C = onChain(S), notes = [];
-  if (C.nodes[k] && !N.goal) notes.push({ t: 'Bold outline: on the path that explains most of the gap to the ARR target.' });
+  const N = NODES[k], P = LAYOUT[k], pv = paceView(k, S), mb = moveBadge(k, S), C = onChain(S), notes = [], below = P[1] <= CANVAS.h / 2 - 56;
+  if (C.nodes[k] && !N.goal) notes.push({ t: 'Bold outline: on the path that explains most of the gap to the ' + NODES[GOAL].name + ' target.' });
   if (S.formulas[k]) notes.push({ t: 'Solid black lines in: they add up by definition, through its formula.' });
-  return { on: true, left: Math.max(16, Math.min(880 - 304, P[0])), top: P[1] <= 240 ? (P[1] + 66) + 'px' : 'auto', bottom: P[1] > 240 ? (744 - P[1] + 10) + 'px' : 'auto',
+  return { on: true, left: Math.max(16, Math.min(CANVAS.w - 304, P[0])), top: below ? (P[1] + P[3] + 10) + 'px' : 'auto', bottom: below ? 'auto' : (CANVAS.h - P[1] + 10) + 'px',
     name: N.num + ' ' + N.name, biz: N.biz, hasM: !!N.notMeasured, metric: N.notMeasured ? 'No data yet, so the box is dashed. Needs ' + N.needs + '.' : '',
     hasT: pv.has, target: pv.has ? pv.word + ' (' + pv.g + '): ' + pv.text.charAt(0).toLowerCase() + pv.text.slice(1) + '. Target ' + pv.target.charAt(0).toLowerCase() + pv.target.slice(1) + '.' : '',
     hasMv: mb.has, mv: mb.has ? mb.word + ': ' + moveSentence(mb.mv) : '', notes: notes };
@@ -208,12 +195,18 @@ export function researchRow(r, d, S, h) {
     held: held, hasHeld: held.length > 0, by: authorText(r) + ', ' + dshow(R.date), link: R.by === 'agent' ? r + ' query and output' : R.doc || 'Document',
     pending: !S.accepted[r], replaces: R.replaces ? 'Rerun of ' + R.replaces + ' with the full year.' : '', hasReplaces: !!R.replaces };
 }
+export function bestFinding(d, S) {
+  const s = strongest(d, S);
+  if (s) return testOf(s, d).finding;
+  const rs = researchFor(d, S).slice().sort((a, b) => (RESEARCH[a].date < RESEARCH[b].date ? -1 : 1));
+  return rs.length ? testOf(rs[rs.length - 1], d).finding : '';
+}
 export function driverRows(list, S, h) {
   return list.map((x) => {
     if (x.def) return { name: NODES[x.from].num + '→' + NODES[x.to].num, other: NODES[x.other].num + ' ' + NODES[x.other].name, c: chip({ key: 'definition' }), line: '', hasLine: false, go: () => h.select({ t: 'n', id: x.other }) };
-    const d = x.d, pend = !S.drivers[d], s = pend ? null : strongest(d, S);
+    const d = x.d, pend = !S.drivers[d], f = pend ? '' : bestFinding(d, S);
     const c = pend ? PENDING_CHIP : chip(level(d, S));
-    const line = pend ? DRIVERS[d].stmt : s ? testOf(s, d).finding : 'No research yet.';
+    const line = pend ? DRIVERS[d].stmt : f || 'No research yet.';
     return { name: driverName(d), other: NODES[x.other].num + ' ' + NODES[x.other].name, c: c, line: line, hasLine: true, go: () => h.select({ t: 'e', id: d }) };
   });
 }
@@ -287,6 +280,7 @@ export function panelVals(sel, tab, S, h, H) {
     const n = cur.length;
     let levelText = pend ? 'Proposed, not in the tree yet' : 'Untested';
     if (lv && lv.key !== 'untested') levelText = against ? 'Not supported: ' + RWORD[rung].toLowerCase() + ' research against it' : RWORD[rung] + ', from ' + n + ' research ' + (n === 1 ? 'record' : 'records');
+    else if (lv && n) levelText = 'Untested: ' + (n === 1 ? 'its research is' : 'its research so far is') + ' inconclusive';
     const planned = Object.keys(S.inits).filter((i) => INITIATIVES[i].kind === 'research' && !delivered(i, S) && INITIATIVES[i].answers.indexOf(d) >= 0)
       .map((i) => ({ who: INITIATIVES[i].owner, what: INITIATIVES[i].name, when: INITIATIVES[i].due ? 'Due ' + ymShow(INITIATIVES[i].due) : '' }));
     const q = queueAt(S), qi = q.findIndex((x) => x.kind === 'driver' && x.id === d), nr = nextRun(S);
@@ -335,7 +329,7 @@ export function metricCards(S, sel, h, q, hideNoData, hov) {
       return { name: driverName(d), c: c, noDots: !c.hasDots, label: 'Driver ' + driverName(d) + ', ' + c.label, on: isSel('e', d) ? '#2457D6' : '#E3E5E9', go: stopThen(() => h.select({ t: 'e', id: d })) };
     });
     const terms = S.formulas[k] ? FORMULAS[k].text : '';
-    return { id: k, num: N.num, name: N.name, biz: N.biz, value: nodeValue(k, S), unit: N.notMeasured ? '' : (N.unit || ''), ctx: N.goal ? goalContext(S) : '', hasCtx: !!N.goal,
+    return { id: k, num: N.num, name: N.name, biz: N.biz, value: nodeValue(k, S), unit: N.notMeasured ? '' : unitText(k), ctx: N.goal ? goalContext(S) : '', hasCtx: !!N.goal,
       pace: pv, hasPace: pv.has, paceLabel: pv.has ? pv.word + ', ' + pv.text : '', paceShort: pv.has ? pv.word + ' ' + pv.short : '', paceTarget: pv.has ? 'Target ' + pv.target.charAt(0).toLowerCase() + pv.target.slice(1) : '', tooLittle: !!ch.tooLittle,
       move: mb, hasMove: mb.has, ch: ch, measured: !!ch.measured, notMeasured: !!N.notMeasured, needs: N.needs || '',
       hasWait: !!w, noWait: !w, waitName: w ? w.name : '', waitDue: w ? w.due : '', goWait: stopThen(() => h.selectTab({ t: 'n', id: k }, 'inits')),
@@ -394,11 +388,11 @@ export function driverList(S, sel, h) {
   const ids = Object.keys(DRIVERS).filter((d) => driverShown(d, S));
   ids.sort((a, b) => sureness(b, S) - sureness(a, S));
   return ids.map((d) => {
-    const D = DRIVERS[d], pend = !S.drivers[d], c = pend ? PENDING_CHIP : chip(level(d, S)), s = pend ? null : strongest(d, S);
+    const D = DRIVERS[d], pend = !S.drivers[d], c = pend ? PENDING_CHIP : chip(level(d, S)), f = pend ? '' : bestFinding(d, S);
     const ro = restsOnDriver(d, S), warn = ro.targets.concat(ro.inits).some((x) => x.r.weakest === d && x.r.against);
     const on = !!sel && sel.t === 'e' && sel.id === d;
     return { id: d, name: driverName(d), from: NODES[D.from].name, to: NODES[D.to].name, c: c,
-      finding: s ? testOf(s, d).finding : '', hasFinding: !!s, warn: warn, warnText: 'A target or initiative rests on it',
+      finding: f, hasFinding: !!f, warn: warn, warnText: 'A target or initiative rests on it',
       bd: on ? '#2457D6' : '#E3E5E9', ring: on ? '0 0 0 1px #2457D6' : 'none', pick: () => h.select({ t: 'e', id: d }) };
   });
 }

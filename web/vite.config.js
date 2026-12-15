@@ -3,10 +3,21 @@ import path from 'node:path';
 import { load } from 'js-yaml';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { layoutTree } from './layout.js';
 
-// The views read the tree's files as the agent writes them: the proposal log, research, questions,
-// runs, and metric JSON. TREE_DIR points at them; until the agent runs (milestone 6), it's the fixture.
-const TREE_DIR = path.resolve(process.env.TREE_DIR || path.join(import.meta.dirname, '..', 'fixture'));
+// The views read the tree's files as the agent writes them: the proposal log, research, questions, runs, and
+// the metric JSON agent/export_metrics.py writes. COMPANY picks trees/<company> (trap by default); TREE_DIR
+// points at any other tree folder, such as an eval's scratch copy.
+const REPO = path.join(import.meta.dirname, '..');
+const COMPANY = process.env.COMPANY || 'trap';
+const TREE_DIR = path.resolve(process.env.TREE_DIR || path.join(REPO, 'trees', COMPANY));
+
+// The company's name, from its strategy memo's title, such as "Crewbook strategy memo, 2025".
+function companyName() {
+  const memo = path.join(REPO, 'companies', COMPANY, 'memo.md');
+  const m = fs.existsSync(memo) && /^#\s+(.+?)\s+strategy memo/m.exec(fs.readFileSync(memo, 'utf8'));
+  return m ? m[1] : 'Demo company';
+}
 
 function treeData() {
   const id = 'virtual:tree-data';
@@ -14,7 +25,7 @@ function treeData() {
   return {
     name: 'tree-data',
     resolveId: (source) => (source === id ? resolved : null),
-    load(source) {
+    async load(source) {
       if (source !== resolved) return null;
       const read = (rel) => {
         const file = path.join(TREE_DIR, rel);
@@ -30,12 +41,15 @@ function treeData() {
         const m = JSON.parse(read(path.join('metrics', f)));
         metrics[m.name] = m;
       });
+      const proposals = yaml('tree/proposals.yaml');
       const data = {
-        proposals: yaml('tree/proposals.yaml'),
+        company: { name: companyName(), chip: COMPANY === 'control' ? 'Demo data, control' : 'Demo data' },
+        proposals,
         questions: yaml('tree/questions.yaml'),
         runs: yaml('tree/runs.yaml'),
         research,
         metrics,
+        layout: await layoutTree(proposals),
       };
       return 'export default ' + JSON.stringify(data) + ';';
     },

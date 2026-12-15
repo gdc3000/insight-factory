@@ -17,6 +17,9 @@ const driverEnds = (name) => name.split('→').map((x) => nodeKey(Number(x)));
 
 export const RUNS = DATA.runs.map((r) => ({ id: r.run, landed: r.landed, date: r.date, through: monthIndex(r.through) }));
 export const METRICS = DATA.metrics;
+export const COMPANY = DATA.company;
+// The desktop canvas, laid out when the page builds (web/layout.js): node positions, link routes, pill spots, and size.
+export const LAYOUT = DATA.layout.LAYOUT, ROUTES = DATA.layout.ROUTES, CANVAS = { w: DATA.layout.width, h: DATA.layout.height };
 
 // ---------- Formulas: a small expression language over node refs ({5}, {1}[-12] for a lag), metric names, numbers, + − × ÷, parentheses, and % ----------
 function tokenize(src) {
@@ -59,6 +62,7 @@ DATA.proposals.forEach((p) => p.changes.forEach((c) => {
     NODES[k] = { num: String(x.node), name: x.name, goal: !!x.goal, better: x.better, owner: x.owner, grain: x.grain, biz: x.definition,
       metric: x.metric || '', notMeasured: !M, needs: x.needs || '',
       f: M ? M.format : 'usd', unit: M ? M.unit : '', type: M ? M.type : '', model: M ? M.model : '', tables: M ? M.tables : '',
+      incomplete: M ? M.incomplete_months || 0 : 0,
       yaml: M ? M.definition : '# No metric yet. Needs ' + (x.needs || 'data') + '.', quarterly: !!M && M.grain === 'quarter', formulaSrc: x.formula || '' };
     if (NODE_ORDER.indexOf(k) < 0) NODE_ORDER.push(k);
     if (x.goal) GOAL = k;

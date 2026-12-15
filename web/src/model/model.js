@@ -35,34 +35,38 @@ export const DEF_LINKS = defLinks();
 export function rungOf(r) { return METHOD_RUNG[RESEARCH[r].method]; }
 
 // ---------- Values ----------
-export function lastMonth(k, L) { if (!L) return 0; if (NODES[k].quarterly) return L - (L % 3); return L; }
+// A node's latest complete month at a data cut: a quarter at its last month, and a metric whose last months aren't
+// complete yet (a conversion window, such as onboarding within 14 days) stops before them.
+export function lastMonth(k, L) { if (!L) return 0; if (NODES[k].quarterly) return L - (L % 3); return L - NODES[k].incomplete; }
+// Formats come from the metric layer: usd in $M, pct in percent, and number.
 export function fmt(k, v, plain) {
   const N = NODES[k];
   if (v === null || v === undefined) return '—';
   if (N.f === 'usd') return '$' + v.toFixed(1) + 'M';
-  if (N.f === 'pct1') return v.toFixed(1) + '%';
-  if (N.f === 'pct0') return Math.round(v) + '%';
+  if (N.f === 'pct') return v.toFixed(1) + '%';
   return v.toFixed(2);
 }
-export function fmtWithUnit(k, v) { const N = NODES[k], s = fmt(k, v); return N.unit && N.f !== 'pct1' ? s + ' ' + N.unit : (N.f === 'pct1' ? s + ' ' + N.unit : s); }
+// A scale such as 1-5 reads as "of 5" beside a value and as points in a gap.
+const SCALE_UNIT = /^\s*\d+\s*-\s*(\d+)\s*$/;
+export function unitText(k) { const u = NODES[k].unit || '', m = SCALE_UNIT.exec(u); return m ? 'of ' + m[1] : u; }
+export function fmtWithUnit(k, v) { const s = fmt(k, v), u = unitText(k); return u ? s + ' ' + u : s; }
 export function fmtTarget(k, v) {
   const N = NODES[k];
   if (N.f === 'usd') return '$' + (Number.isInteger(v) ? v : v.toFixed(1)) + 'M';
-  if (N.f === 'pct1' || N.f === 'pct0') return v + '%';
+  if (N.f === 'pct') return v + '%';
   return v.toFixed(1);
 }
 export function fmtGap(k, g) {
   const N = NODES[k], a = Math.abs(g);
   if (N.f === 'usd') return '$' + (a < 0.095 ? a.toFixed(2) : a.toFixed(1)) + 'M';
-  if (N.f === 'pct1' || N.f === 'pct0') return a.toFixed(1) + ' pts';
-  if (k === 'n6') return a.toFixed(2) + ' points';
-  if (k === 'n7') return a.toFixed(2) + ' reports per account';
-  return a.toFixed(2);
+  if (N.f === 'pct') return a.toFixed(1) + ' pts';
+  const u = SCALE_UNIT.test(N.unit || '') ? 'points' : N.unit;
+  return a.toFixed(2) + (u ? ' ' + u : '');
 }
 export function fmtChange(k, d) {
   const N = NODES[k], a = Math.abs(d);
   if (N.f === 'usd') return '$' + a.toFixed(2) + 'M';
-  if (N.f === 'pct1' || N.f === 'pct0') return a.toFixed(1) + ' pts';
+  if (N.f === 'pct') return a.toFixed(1) + ' pts';
   return a.toFixed(2);
 }
 
@@ -145,7 +149,8 @@ export function researchChip(r, d) {
   const ag = t && t.dir === 'against', inc = t && t.dir === 'inconclusive';
   const c = chip({ key: LEVELS[g], rung: g, dir: ag ? 'against' : 'for' });
   if (ag) { c.label = RWORD[g] + ', against'; c.fg = '#A33608'; c.bd = '#F2C4AE'; }
-  if (inc) c.label = RWORD[g] + ', inconclusive';
+  // Inconclusive research supports nothing, so its chip stays neutral grey whatever its rung.
+  if (inc) { c.label = RWORD[g] + ', inconclusive'; c.fg = '#4A5058'; c.bd = '#D5D8DE'; c.dots = c.dots.map((x) => (x.bg === '#FFFFFF' ? x : { bg: RAMP[0], bd: RAMP[0] })); }
   if (!ag) c.label = c.label.replace('Untested', RWORD[g]);
   if (!ag && !inc) c.label = RWORD[g];
   return c;
@@ -187,7 +192,7 @@ export function paceView(k, S) {
 // ---------- Unusual moves ----------
 export function median(a) { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
 export function movesOf(k, S) {
-  const N = NODES[k], L = S.through;
+  const N = NODES[k], L = lastMonth(k, S.through);
   if (N.notMeasured || !L) return { list: [], tooLittle: false, measured: !N.notMeasured };
   if (N.quarterly) return { list: [], tooLittle: true, measured: true };
   const d = {}, list = [];
@@ -467,9 +472,9 @@ export function historyFor(id, S) {
   return rows.map((r) => Object.assign(r, { dateText: dshow(r.date) }));
 }
 
-// ---------- Chart geometry shared by every chart: x runs January 2024 to December 2025 ----------
+// ---------- Chart geometry shared by every chart: x runs from month 1 to the last run's data cut ----------
 export function chartGeom(k, S, H, PAD) {
-  const N = NODES[k], L = S.through;
+  const N = NODES[k], L = lastMonth(k, S.through);
   if (N.notMeasured || !L) return { measured: false };
   const months = []; for (let m = 1; m <= L; m++) if (val(k, m) !== null) months.push(m);
   const pts = months.map((m) => [m, val(k, m)]);
@@ -493,7 +498,7 @@ export function chartGeom(k, S, H, PAD) {
 
 // ---------- Node and driver display at a step ----------
 export function nodeValue(k, S) { const L = lastMonth(k, S.through); return NODES[k].notMeasured ? 'No data yet' : !L ? '—' : fmt(k, val(k, L)); }
-export function nodeValueUnit(k, S) { const N = NODES[k], v = nodeValue(k, S); return N.notMeasured || !N.unit ? v : v + ' ' + N.unit; }
+export function nodeValueUnit(k, S) { const N = NODES[k], v = nodeValue(k, S), u = unitText(k); return N.notMeasured || !u ? v : v + ' ' + u; }
 export function goalContext(S) { const L = S.through; if (!L) return ''; const g = (val(GOAL, L) / val(GOAL, L - 12) - 1) * 100; return '+' + Math.round(g) + '% in a year'; }
 export function stepTitle(st) {
   if (st.kind === 'data') {

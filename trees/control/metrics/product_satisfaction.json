@@ -1,0 +1,22 @@
+{
+ "name": "product_satisfaction",
+ "label": "Average product satisfaction",
+ "type": "ratio",
+ "format": "number",
+ "unit": "1-5",
+ "grain": "quarter",
+ "model": "fct_survey_responses",
+ "tables": "survey.responses",
+ "definition": "- name: product_satisfaction\n  type: ratio\n  type_params:\n    numerator: satisfaction_points\n    denominator: satisfaction_responses",
+ "incomplete_months": 0,
+ "values": {
+  "2024-03": 3.829734,
+  "2024-06": 3.854127,
+  "2024-09": 3.889641,
+  "2024-12": 3.931616,
+  "2025-03": 3.956675,
+  "2025-06": 3.99127,
+  "2025-09": 4.028932,
+  "2025-12": 4.064308
+ }
+}

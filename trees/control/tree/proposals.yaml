@@ -596,8 +596,10 @@
   summary: Product would re-read the guided-onboarding test in September 2026, once every test account has a year
     of history, to see whether the extra usage it caused leads to more seat expansion.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2026-01-07'
+  decided_by: Leadership
   changes:
   - add_initiative:
       initiative: I8
@@ -638,8 +640,10 @@
   summary: The data team would remove the extra sales new deals recorded since August 2025 and add a check that
     every new deal matches a signup and a billed account, so New ARR reconciles with billing again.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Leadership
+  decided: '2026-01-07'
+  decided_by: Leadership
   changes:
   - add_initiative:
       initiative: I9

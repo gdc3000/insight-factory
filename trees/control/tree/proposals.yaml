@@ -619,8 +619,10 @@
   summary: Since August 2025, the CRM sync has recorded about twice the usual number of sales new deals. Signups
     and billed accounts didn't change, and the ARR formula now runs $0.3–1.7M ahead of billing.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Sales
+  decided: '2026-01-07'
+  decided_by: Sales
   changes:
   - accept_research:
       research: R15

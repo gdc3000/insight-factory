@@ -1,12 +1,13 @@
 """The tree as the proposal log holds it: replay, levels, what a target rests on, deciders, pace, unusual moves,
 reconciliation, the constraint chain, and the agent's queue.
 
-These follow the same rules as the views (web/src/model/model.js), so the agent's tools, the approve command, and
-the evals compute what the views show. The log lives in <root>/tree/: proposals.yaml, questions.yaml, runs.yaml,
+These follow the same rules as the views (web/src/model/model.js), so the agent's tools, the approve command, the
+evals, and the MCP server compute what the views show; server/check_parity.py checks that they do. The log lives in <root>/tree/: proposals.yaml, questions.yaml, runs.yaml,
 and research/R<n>/research.yaml. <root> is trees/<company>, or a scratch copy for the evals.
 """
 
 import copy
+import json
 import math
 import pathlib
 import re
@@ -421,16 +422,42 @@ def marks(series: dict[str, float | None], first: str, through: str) -> list[dic
     return out
 
 
+MONTHLY = " monthly"  # suffix for the monthly series behind a trailing metric, in Values built from the export
+
+
+def load_export(root: pathlib.Path) -> dict[str, dict]:
+    """The metric files agent/export_metrics.py wrote to <root>/metrics, by metric name."""
+    return {d["name"]: d for d in (json.loads(p.read_text()) for p in sorted((pathlib.Path(root) / "metrics").glob("*.json")))}
+
+
 class Values:
     """Node and metric values at a data cut, in display units: {metric: {YYYY-MM: value}}. A quarter sits at its last month.
 
     defs holds the metric definitions, for each node's grain. twins maps a node measured over a trailing window to the
-    series of the monthly measure it sums, which the unusual-move rule runs on."""
+    series of the monthly measure it sums, which the unusual-move rule runs on. incomplete maps a metric to the months
+    at the end of a cut that aren't complete yet, for values exported from a later cut, where those months are filled."""
 
     def __init__(self, state: State, series: dict[str, dict[str, float | None]], through: str,
-                 defs: dict[str, dict] | None = None, twins: dict[int, str] | None = None):
+                 defs: dict[str, dict] | None = None, twins: dict[int, str] | None = None,
+                 incomplete: dict[str, int] | None = None):
         self.state, self.series, self.through = state, series, through
-        self.defs, self.twins = defs or {}, twins or {}
+        self.defs, self.twins, self.incomplete = defs or {}, twins or {}, incomplete or {}
+
+    @classmethod
+    def from_export(cls, state: State, metrics: dict[str, dict], through: str) -> "Values":
+        """Values at the cut through from the exported metric files (load_export), as the views read them: the latest
+        run's values serve every earlier cut, and each metric stops its incomplete months short of the cut."""
+        series, defs, twins, incomplete = {}, {}, {}, {}
+        for name, m in metrics.items():
+            series[name] = m["values"]
+            defs[name] = {"label": m["label"], "config": {"meta": {"format": m["format"], "unit": m["unit"], "grain": m["grain"]}}}
+            incomplete[name] = m.get("incomplete_months", 0)
+            if m.get("monthly"):
+                series[name + MONTHLY] = m["monthly"]
+        for n, x in state.nodes.items():
+            if metrics.get(x.get("metric"), {}).get("monthly"):
+                twins[n] = x["metric"] + MONTHLY
+        return cls(state, series, str(through), defs, twins, incomplete)
 
     def metric(self, name: str, month: str):
         return self.series.get(name, {}).get(month)
@@ -439,9 +466,13 @@ class Values:
         m = self.state.nodes.get(n, {}).get("metric")
         return self.metric(m, month) if m else None
 
+    def cut(self, m: str) -> str:
+        """The last month metric m can show at this cut: the cut itself, less the months not complete yet."""
+        return F.shift(self.through, -self.incomplete[m]) if self.incomplete.get(m) else self.through
+
     def last_month(self, n: int) -> str | None:
         m = self.state.nodes.get(n, {}).get("metric")
-        ps = [p for p, v in self.series.get(m, {}).items() if v is not None and p <= self.through] if m else []
+        ps = [p for p, v in self.series.get(m, {}).items() if v is not None and p <= self.cut(m)] if m else []
         return max(ps) if ps else None
 
     def pace(self, n: int) -> dict | None:
@@ -476,7 +507,7 @@ class Values:
         if self.quarterly(n):
             return {"too_little": True, "list": []}
         series = self.series.get(self.twins.get(n, m), {})
-        return {"too_little": False, "list": [{**x, "node": n} for x in marks(series, MONTH_ONE, self.through)]}
+        return {"too_little": False, "list": [{**x, "node": n} for x in marks(series, MONTH_ONE, self.cut(m))]}
 
     def reconcile(self, p: int) -> dict | None:
         """Node p's formula against its metric: the months it can be checked, the first month it's off by more than the

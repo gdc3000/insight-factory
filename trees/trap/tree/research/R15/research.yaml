@@ -1,0 +1,28 @@
+id: R15
+method: Description
+how: Split monthly new ARR and new deals by channel and compared deal counts with new-account signups and with the
+  ARR roll-forward (node 1's formula against billed ARR).
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: Months 2024-01 to 2025-12
+held: []
+questions:
+- Q1
+describes:
+  node: 2
+  month: 2025-08
+  explanation: data
+  finding: 'The August 2025 jump in New ARR is a recording problem, not more selling: from August the CRM sync started
+    logging sales-channel new deals about twice (about 40 extra deals and $0.2–0.45M extra new ARR a month), while
+    actual signups and billed ARR did not rise.'
+analyses:
+- A23
+link: research/R15/analyses.json
+caveat: Through July 2025 new deals matched signups each month (e.g. 178 vs 178 in July); from August, sales deals
+  roughly doubled (40 to 82–100) while self-serve deals and signups stayed flat (189 signups vs 230 deals in August),
+  and node 1's formula began overshooting billed ARR by about $0.3–0.35M more each month, close to the extra sales
+  new ARR. Duplication is inferred from these totals; the row-level duplicate deals have not been inspected, and
+  part of the extra could be inflated amounts rather than repeated rows. Reported New ARR (10.5M TTM) and its met
+  target are overstated by roughly $1.6M.

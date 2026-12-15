@@ -1,0 +1,312 @@
+{
+  "item": "move 2",
+  "chain": false,
+  "result": "success",
+  "turns": 8,
+  "seconds": 29,
+  "cost_usd_estimate": 0.1621446,
+  "dropped_unsubmitted": [],
+  "summary": "The August 2025 jump in New ARR looks like a data problem, not real growth: from that month the sync from the sales system (CRM) seems to record each sales-channel new deal about twice. Sales deals doubled from about 40 to 82–100 a month, but self-serve deals, new-account signups and billed ARR stayed flat, so reported New ARR (and its \"met\" target) is overstated by roughly $1.6M. I haven't looked at individual deal records yet, so some of the extra could be inflated deal amounts rather than repeated deals. I've recorded this as R15 and proposed a data-team cleanup (I8, ready by February 2026), submitted together for leadership review as P22.",
+  "init": {
+    "tools": [
+      "mcp__factory__define_metrics",
+      "mcp__factory__propose_initiative",
+      "mcp__factory__propose_metric_change",
+      "mcp__factory__read_memo",
+      "mcp__factory__read_metric_layer",
+      "mcp__factory__read_tree",
+      "mcp__factory__run_analysis",
+      "mcp__factory__submit_proposals",
+      "mcp__factory__write_description",
+      "mcp__factory__write_research"
+    ],
+    "mcp_servers": [
+      {
+        "name": "factory",
+        "status": "connected",
+        "source": "sdk"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "permissionMode": "dontAsk",
+    "apiKeySource": "none",
+    "slash_commands": [
+      "compact",
+      "clear",
+      "goal",
+      "usage",
+      "code-review",
+      "advisor",
+      "context",
+      "loop",
+      "reload-skills",
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "color",
+      "config",
+      "output-style",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "skills": [
+      "deep-research",
+      "design",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "eval-builder",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      },
+      {
+        "name": "cc-plugin-verbs",
+        "path": "builtin",
+        "source": "cc-plugin-verbs@builtin"
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 11791,
+    "cache_read_input_tokens": 63509,
+    "output_tokens": 2746,
+    "output_tokens_details": {
+      "thinking_tokens": 577
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 11791,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 238,
+        "cache_read_input_tokens": 15935,
+        "cache_creation_input_tokens": 312,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 312
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "agent": [
+    {
+      "tool": "mcp__factory__read_tree",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__read_metric_layer",
+      "input": {}
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: new_arr_monthly\n    type: simple\n    type_params:\n      measure: new_arr\n  - name: new_arr_sales\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n  - name: new_arr_self_serve\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n  - name: new_deals_sales\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n  - name: new_deals_self_serve\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n  - name: signups_monthly\n    type: simple\n    type_params:\n      measure: signups\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: new_arr_monthly\n    type: simple\n    type_params:\n      measure: new_arr\n    config:\n      meta: {format: usd, grain: month}\n  - name: new_arr_sales\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n    config:\n      meta: {format: usd, grain: month}\n  - name: new_arr_self_serve\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n    config:\n      meta: {format: usd, grain: month}\n  - name: new_deals_sales\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: new_deals_self_serve\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: signups_monthly\n    type: simple\n    type_params:\n      measure: signups\n    config:\n      meta: {format: number, grain: month}\n"
+      }
+    },
+    {
+      "tool": "mcp__factory__write_description",
+      "input": {
+        "month": "2025-08",
+        "explanation": "data",
+        "finding": "The August 2025 jump in New ARR is a recording problem, not more selling: from August the CRM sync started logging sales-channel new deals about twice (about 40 extra deals and $0.2–0.45M extra new ARR a month), while actual signups and billed ARR did not rise.",
+        "how": "Split monthly new ARR and new deals by channel and compared deal counts with new-account signups and with the ARR roll-forward (node 1's formula against billed ARR).",
+        "caveat": "Through July 2025 new deals matched signups each month (e.g. 178 vs 178 in July); from August, sales deals roughly doubled (40 to 82–100) while self-serve deals and signups stayed flat (189 signups vs 230 deals in August), and node 1's formula began overshooting billed ARR by about $0.3–0.35M more each month, close to the extra sales new ARR. Duplication is inferred from these totals; the row-level duplicate deals have not been inspected, and part of the extra could be inflated amounts rather than repeated rows. Reported New ARR (10.5M TTM) and its met target are overstated by roughly $1.6M."
+      }
+    },
+    {
+      "tool": "mcp__factory__propose_initiative",
+      "input": {
+        "kind": "data",
+        "name": "De-duplicate CRM-synced sales deals in arr_changes",
+        "aim": "Find and remove the duplicate sales-channel new-deal rows the CRM sync has written to fct_arr_changes since August 2025, and add a one-row-per-account check on first contracts, so New ARR matches signups and billed ARR again.",
+        "owner": "Data team",
+        "fixes": [
+          2,
+          1
+        ],
+        "due": "2026-02"
+      }
+    },
+    {
+      "tool": "mcp__factory__submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "New ARR's August 2025 jump is double-counted sales deals",
+            "summary": "Starting in August 2025, the CRM sync appears to record sales deals about twice. Sales deal counts doubled, but signups and billed ARR stayed flat, so reported New ARR is overstated by about $1.6M. We propose that the data team remove the duplicate deals and add a check that stops them coming back.",
+            "items": [
+              "R15",
+              "I8"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "The August 2025 jump in New ARR looks like a data problem, not real growth: from that month the sync from the sales system (CRM) seems to record each sales-channel new deal about twice. Sales deals doubled from about 40 to 82–100 a month, but self-serve deals, new-account signups and billed ARR stayed flat, so reported New ARR (and its \"met\" target) is overstated by roughly $1.6M. I haven't looked at individual deal records yet, so some of the extra could be inflated deal amounts rather than repeated deals. I've recorded this as R15 and proposed a data-team cleanup (I8, ready by February 2026), submitted together for leadership review as P22."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "read_tree",
+      "input": {},
+      "output": "Company date 2026-01-06; data through 2025-12.\n\nNodes:\n- 1 ARR (goal): Annual recurring revenue from all active customer contracts at month end. Owner Executive team; better up; metric arr (month, usd), latest 46.084 in 2025-12. Formula: {1}[-12] + {2} + {3} - {4}. Target 50 by 2025-12, from 2024-12: missed.\n- 2 New ARR: ARR from new customers' first contracts signed over the trailing 12 months. Owner Sales; better up; metric new_arr_ttm (month, usd), latest 10.536 in 2025-12. Target 9.5 by 2025-12, from 2024-12: met.\n- 3 Expansion ARR: ARR existing customers added through extra seats mid-term over the trailing 12 months. Owner Customer success; better up; metric expansion_arr_ttm (month, usd), latest 5.376 in 2025-12. Target 6.5 by 2025-12, from 2024-12: missed.\n- 4 Churned ARR: ARR lost at renewal to cancellations and seat downgrades over the trailing 12 months. Owner Customer success; better down; metric churned_arr_ttm (month, usd), latest 4.506 in 2025-12. Formula: arr_up_for_renewal_ttm * (1 - {6}%). Target 2.4 by 2025-12, from 2024-12: missed.\n- 5 Qualified pipeline: ARR value of open sales opportunities that have reached the qualified stage in the month. Owner Sales ops; better up; not measured; needs CRM opportunities with cleaned-up stage history and stage dates (only closed deals reach billing today), modeled as a semantic model with qualified pipeline ARR by month.\n- 6 Gross renewal rate: Share of ARR up for renewal over the trailing 12 months that renewed, before any expansion. Owner Customer success; better up; metric gross_renewal_rate_ttm (month, pct), latest 88.38 in 2025-12. Target 93 by 2025-12, from 2024-12: missed.\n- 7 Product satisfaction: Average 1-to-5 answer to the quarterly in-app survey question on product satisfaction. Owner Product; better up; metric avg_satisfaction (quarter, number), latest 4.07 in 2025-12. Target 4.1 by 2025-12, from 2024-12: missed.\n- 8 Weekly active usage: Share of paid seats active in a week, averaged over the weeks ending in the month. Owner Product; better up; metric weekly_active_seat_rate (month, pct), latest 60.96 in 2025-12.\n- 9 Bug reports per account: Bug-report support tickets filed in the month per active account at month end. Owner Engineering; better down; metric bug_reports_per_account (month, number), latest 2.096 in 2025-12. Target 1.4 by 2025-12, from 2024-12: missed.\n- 10 Onboarding completion within 14 days: Share of new accounts signing up in the month that finish the onboarding checklist within 14 days of signup. Owner Growth; better up; metric onboarding_completion_14d (month, pct), latest 96.22 in 2025-11. Target 75 by 2025-12, from 2024-12: on pace by 22.4.\n- 11 Customer success calls per account: Customer success calls made in the month per active account at month end. Owner Customer success; better up; metric success_calls_per_account (month, number), latest 0.1261 in 2025-12.\n\nFormulas against their metrics:\n- Node 1's formula reconciles from 2024-01 through 2025-07, then is off (formula minus metric, in node 1's units): 2025-08 +0.298, 2025-09 +0.621, 2025-10 +1.007, 2025-11 +1.356, 2025-12 +1.713.\n- Node 4's formula reconciles with its metric every month from 2023-01 to 2025-12.\n\nUnusual moves, which code marks when a month's change sits more than three times the usual spread from the median of earlier changes (a node over a trailing window is checked on the monthly measure it sums):\n- 2 New ARR: unusual jump in 2025-08, a change of +$0.231M against a median of -$0.004M and a spread of $0.066M; unexplained.\n- 7 Product satisfaction: too little history to flag.\n- 10 Onboarding completion within 14 days: unusual jump in 2025-09, a change of +29.25 pts against a median of +0.51 pts and a spread of 4.93 pts; explanation proposed in R11.\n\nDrivers, with their level on the approved tree:\n- 7→6 (+) untested: More satisfied accounts renew more of their ARR, raising the gross renewal rate.\n- 8→3 (+) adjusted: Accounts where more of the team uses the product weekly add more seats, raising expansion ARR.\n- 11→3 (+) against: Accounts that customer success calls more often expand more, raising expansion ARR.\n- 8→7 (+) adjusted: Accounts whose seats use the product every week get more out of it and report higher satisfaction.\n- 9→7 (-) against: Accounts that file more bug reports report lower product satisfaction.\n- 9→8 (-) against: Fewer bug reports per account means less friction, so weekly active usage climbs.\n- 10→8 (+) adjusted: New accounts that finish the onboarding checklist within 14 days use the product more each week afterwards.\n- 5→2 (+) untested: More qualified pipeline leads to more new ARR signed in the following months.\n\nConstraint chain: 1 ARR → 4 Churned ARR → 6 Gross renewal rate\n\nOpen questions:\n- Q1 (asked by data, 2026-01-05): Why did New ARR jump in August 2025? About: 2.\n- Q2 (asked by data, 2026-01-05): Why did Onboarding completion within 14 days jump in September 2025? About: 10.\n- Q3 (asked by data, 2026-01-05): What's holding back ARR? It was behind pace in June 2025 and missed its target in December 2025. About: 1.\n- Q4 (asked by data, 2026-01-05): What's holding back Expansion ARR? It was behind pace in June 2025 and missed its target in December 2025. About: 3.\n- Q5 (asked by data, 2026-01-05): What's holding back Churned ARR? It was behind pace in June 2025 and missed its target in December 2025. About: 4.\n- Q6 (asked by data, 2026-01-05): What's holding back Gross renewal rate? It was behind pace in June 2025 and missed its target in December 2025. About: 6.\n- Q7 (asked by data, 2026-01-05): What's holding back Product satisfaction? It was behind pace in June 2025 and missed its target in December 2025. About: 7.\n- Q8 (asked by data, 2026-01-05): What's holding back Bug reports per account? It was behind pace in June 2025 and missed its target in December 2025. About: 9.\n\nQueue: 7→6, 8→7, 9→7, 9→8, move 10, 10→8, 8→3, 11→3, move 2\n\nResearch this run has proposed so far:\n- R8 tests 7→6, for (Regression with controls): More satisfied accounts do renew slightly more of their ARR even at the same weekly usage, but the effect is small: about 1.4 points of renewal rate per full point of satisfaction, and most of the raw link comes from heavier usage.\n- R9 tests 8→7, inconclusive (Randomized experiment): In the randomized guided-onboarding test, accounts pushed to use the product more reported somewhat higher satisfaction three months later, but the test was too small to tell that apart from no effect.\n- R10 tests 9→8, against (Regression with controls): Even comparing each account with itself at the same size and the same prior usage, months with more bug reports per account are not followed by lower weekly usage, so cutting bug reports per account is not expected to lift usage.\n- R12 tests 10→8, for (Randomized experiment): In the randomized guided-onboarding test, getting new accounts to finish the checklist within 14 days caused them to use the product more: about 19 more points of their seats active each week two months later, a real effect but smaller than the 29 points the observational comparison suggested.\n- R13 tests 8→3, inconclusive (Randomized experiment): In the randomized guided-onboarding test, new accounts pushed to use the product more did not add measurably more seats in their first four months, but the test is too small to rule out the effect the observational research found.\n- R14 tests 11→3, against (Regression with controls): Comparing each account with itself at the same weekly usage, months with more customer success calls are not followed by more seat expansion. The raw link comes from the team calling the accounts that expand more anyway.\n- R11 describes node 10 from 2025-09, business: Onboarding completion jumped about 29 points in September 2025 because every new account was moved onto the guided onboarding flow that month, and guided accounts finish the checklist far more often (about 89% in the May–August pilot, versus about 60% on the standard flow).\n\nAccount attributes for within: segment, region, acquisition_channel, onboarding_flow, signup_month, or account for each account's own average.",
+      "error": false
+    },
+    {
+      "tool": "read_metric_layer",
+      "input": {},
+      "output": "The data run through 2025-12. Billing history starts in January 2023. A quarterly metric's value sits at the quarter's last month: Q2 2025 is 2025-06.\n\n# The data team's semantic models\n\n# The data team's semantic models. Metrics are not defined here: the goal tree's agent writes one\n# MetricFlow metric per node from these measures, under models/metrics/.\n\nsemantic_models:\n  - name: accounts\n    description: One row per customer account, with its signup date, region, segment, and onboarding flow.\n    model: ref('dim_accounts')\n    entities:\n      - name: account\n        type: primary\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: region\n        type: categorical\n      - name: segment\n        description: smb, mid_market, or enterprise, set from seats at signup.\n        type: categorical\n      - name: acquisition_channel\n        description: self_serve or sales.\n        type: categorical\n      - name: onboarding_flow\n        description: standard or guided, for accounts that signed up from January 2024.\n        type: categorical\n\n  - name: arr_monthly\n    description: Each active account at each month end, from the billing snapshot. ARR comes from here.\n    model: ref('fct_arr_monthly')\n    defaults:\n      agg_time_dimension: month_end\n    entities:\n      - name: account_month\n        type: primary\n        expr: account_month_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: month_end\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: arr\n        description: Annual recurring revenue at month end, in USD.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: billed_seats\n        description: Paid seats on the contract at month end.\n        agg: sum\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n      - name: active_accounts\n        description: Accounts with an active subscription at month end.\n        agg: count_distinct\n        expr: account_id\n        non_additive_dimension:\n          name: month_end\n          window_choice: max\n\n  - name: arr_changes\n    description: New deals, synced from the CRM when they close, and mid-term seat expansions.\n    model: ref('fct_arr_changes')\n    defaults:\n      agg_time_dimension: change_date\n    entities:\n      - name: arr_change\n        type: primary\n        expr: change_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: change_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: change_type\n        description: new or expansion.\n        type: categorical\n      - name: channel\n        description: For new deals, self_serve or sales.\n        type: categorical\n    measures:\n      - name: new_arr\n        description: ARR from new customers' first contracts, in USD.\n        agg: sum\n        expr: case when change_type = 'new' then arr_change else 0 end\n      - name: expansion_arr\n        description: ARR existing customers add through more seats mid-term, in USD.\n        agg: sum\n        expr: case when change_type = 'expansion' then arr_change else 0 end\n      - name: new_deals\n        description: New deals.\n        agg: sum\n        expr: case when change_type = 'new' then 1 else 0 end\n\n  - name: renewals\n    description: One row per annual contract renewal. A cancellation renews to zero; a downgrade renews lower.\n    model: ref('fct_renewals')\n    defaults:\n      agg_time_dimension: renewal_date\n    entities:\n      - name: renewal\n        type: primary\n        expr: renewal_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: renewal_date\n        type: time\n        type_params:\n          time_granularity: day\n      - name: outcome\n        description: renewed, downgraded, or cancelled.\n        type: categorical\n    measures:\n      - name: arr_up_for_renewal\n        description: ARR whose contract term ended, before the renewal, in USD.\n        agg: sum\n      - name: renewed_arr\n        description: ARR kept at renewal, before any expansion, in USD.\n        agg: sum\n      - name: churned_arr\n        description: ARR lost at renewal to cancellations and downgrades, in USD.\n        agg: sum\n      - name: renewals\n        description: Contracts up for renewal.\n        agg: count\n        expr: renewal_id\n      - name: cancellations\n        description: Contracts cancelled at renewal.\n        agg: sum\n        expr: case when outcome = 'cancelled' then 1 else 0 end\n\n  - name: seat_activity_weekly\n    description: Paid and active seats per account per week, weeks ending Sunday, from January 2024.\n    model: ref('fct_seat_activity_weekly')\n    defaults:\n      agg_time_dimension: week_ending\n    entities:\n      - name: account_week\n        type: primary\n        expr: account_week_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: week_ending\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: active_seats\n        description: Seats active in the week, summed over weeks.\n        agg: sum\n      - name: paid_seats\n        description: Paid seats in the week, summed over weeks.\n        agg: sum\n\n  - name: support_tickets\n    description: Support tickets, from January 2024.\n    model: ref('fct_support_tickets')\n    defaults:\n      agg_time_dimension: created_at\n    entities:\n      - name: ticket\n        type: primary\n        expr: ticket_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: created_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: ticket_type\n        description: bug, question, or feature_request.\n        type: categorical\n    measures:\n      - name: bug_reports\n        description: Tickets reporting a bug.\n        agg: sum\n        expr: case when ticket_type = 'bug' then 1 else 0 end\n      - name: tickets\n        description: All support tickets.\n        agg: count\n        expr: ticket_id\n\n  - name: survey_responses\n    description: Answers to \"How satisfied are you with the product?\" on a 1 to 5 scale, from the quarterly in-app survey, from January 2024.\n    model: ref('fct_survey_responses')\n    defaults:\n      agg_time_dimension: responded_at\n    entities:\n      - name: survey_response\n        type: primary\n        expr: response_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: responded_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: satisfaction_points\n        description: Sum of the 1 to 5 answers.\n        agg: sum\n        expr: answer\n      - name: satisfaction_responses\n        description: Number of answers.\n        agg: count\n        expr: response_id\n\n  - name: crm_activities\n    description: Customer success activities from the CRM, from January 2024.\n    model: ref('fct_crm_activities')\n    defaults:\n      agg_time_dimension: occurred_at\n    entities:\n      - name: activity\n        type: primary\n        expr: activity_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: occurred_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: activity_type\n        type: categorical\n    measures:\n      - name: success_calls\n        description: Customer success calls.\n        agg: sum\n        expr: case when activity_type = 'success_call' then 1 else 0 end\n\n  - name: signups\n    description: New accounts' signups, from January 2024.\n    model: ref('fct_signups')\n    defaults:\n      agg_time_dimension: signed_up_at\n    entities:\n      - name: signup\n        type: primary\n        expr: signup_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: signed_up_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: onboarding_flow\n        description: standard or guided.\n        type: categorical\n    measures:\n      - name: signups\n        description: New accounts that signed up.\n        agg: count\n        expr: signup_id\n\n  - name: onboarding_completions\n    description: New accounts finishing the onboarding checklist.\n    model: ref('fct_onboarding_completions')\n    defaults:\n      agg_time_dimension: completed_at\n    entities:\n      - name: onboarding_completion\n        type: primary\n        expr: completion_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: completed_at\n        type: time\n        type_params:\n          time_granularity: day\n    measures:\n      - name: checklist_done\n        description: Accounts that finished the onboarding checklist.\n        agg: count\n        expr: completion_id\n\n  - name: experiment_assignments\n    description: Accounts assigned to a product experiment, with their variant.\n    model: ref('fct_experiment_assignments')\n    defaults:\n      agg_time_dimension: assigned_at\n    entities:\n      - name: experiment_assignment\n        type: primary\n        expr: assignment_id\n      - name: account\n        type: foreign\n        expr: account_id\n    dimensions:\n      - name: assigned_at\n        type: time\n        type_params:\n          time_granularity: day\n      - name: experiment\n        type: categorical\n      - name: variant\n        type: categorical\n    measures:\n      - name: assigned_accounts\n        description: Accounts assigned.\n        agg: count\n        expr: assignment_id\n",
+      "error": false
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: new_arr_monthly\n    type: simple\n    type_params:\n      measure: new_arr\n  - name: new_arr_sales\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n  - name: new_arr_self_serve\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n  - name: new_deals_sales\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n  - name: new_deals_self_serve\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n  - name: signups_monthly\n    type: simple\n    type_params:\n      measure: signups\n"
+      },
+      "output": "new_arr_monthly: config.meta.format must be usd, pct, or number, and config.meta.grain must be month or quarter.",
+      "error": true
+    },
+    {
+      "tool": "define_metrics",
+      "input": {
+        "yaml": "metrics:\n  - name: new_arr_monthly\n    type: simple\n    type_params:\n      measure: new_arr\n    config:\n      meta: {format: usd, grain: month}\n  - name: new_arr_sales\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n    config:\n      meta: {format: usd, grain: month}\n  - name: new_arr_self_serve\n    type: simple\n    type_params:\n      measure: new_arr\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n    config:\n      meta: {format: usd, grain: month}\n  - name: new_deals_sales\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'sales'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: new_deals_self_serve\n    type: simple\n    type_params:\n      measure: new_deals\n    filter: \"{{ Dimension('arr_change__channel') }} = 'self_serve'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: signups_monthly\n    type: simple\n    type_params:\n      measure: signups\n    config:\n      meta: {format: number, grain: month}\n"
+      },
+      "output": "new_arr_monthly (month, $M): 2023-01 0.817, 2023-02 0.808, 2023-03 0.750, 2023-04 0.772, 2023-05 0.687, 2023-06 0.820, 2023-07 0.789, 2023-08 0.767, 2023-09 0.679, 2023-10 0.782, 2023-11 0.828, 2023-12 0.772, 2024-01 0.701, 2024-02 0.747, 2024-03 0.731, 2024-04 0.691, 2024-05 0.765, 2024-06 0.779, 2024-07 0.682, 2024-08 0.712, 2024-09 0.652, 2024-10 0.623, 2024-11 0.899, 2024-12 0.780, 2025-01 0.774, 2025-02 0.703, 2025-03 0.738, 2025-04 0.681, 2025-05 0.739, 2025-06 0.737, 2025-07 0.747, 2025-08 0.978, 2025-09 1.079, 2025-10 1.222, 2025-11 1.047, 2025-12 1.091.\nnew_arr_sales (month, $M): 2023-01 0.374, 2023-02 0.448, 2023-03 0.325, 2023-04 0.434, 2023-05 0.330, 2023-06 0.350, 2023-07 0.394, 2023-08 0.375, 2023-09 0.318, 2023-10 0.353, 2023-11 0.433, 2023-12 0.376, 2024-01 0.354, 2024-02 0.308, 2024-03 0.335, 2024-04 0.276, 2024-05 0.357, 2024-06 0.309, 2024-07 0.295, 2024-08 0.300, 2024-09 0.278, 2024-10 0.256, 2024-11 0.461, 2024-12 0.311, 2025-01 0.331, 2025-02 0.325, 2025-03 0.346, 2025-04 0.306, 2025-05 0.322, 2025-06 0.311, 2025-07 0.383, 2025-08 0.597, 2025-09 0.645, 2025-10 0.773, 2025-11 0.698, 2025-12 0.714.\nnew_arr_self_serve (month, $M): 2023-01 0.443, 2023-02 0.360, 2023-03 0.425, 2023-04 0.338, 2023-05 0.357, 2023-06 0.470, 2023-07 0.395, 2023-08 0.392, 2023-09 0.361, 2023-10 0.428, 2023-11 0.396, 2023-12 0.396, 2024-01 0.347, 2024-02 0.438, 2024-03 0.396, 2024-04 0.415, 2024-05 0.408, 2024-06 0.470, 2024-07 0.387, 2024-08 0.412, 2024-09 0.374, 2024-10 0.367, 2024-11 0.438, 2024-12 0.470, 2025-01 0.443, 2025-02 0.378, 2025-03 0.391, 2025-04 0.375, 2025-05 0.417, 2025-06 0.425, 2025-07 0.365, 2025-08 0.381, 2025-09 0.433, 2025-10 0.449, 2025-11 0.350, 2025-12 0.377.\nnew_deals_sales (month, as is): 2023-01 50, 2023-02 55, 2023-03 40, 2023-04 55, 2023-05 43, 2023-06 48, 2023-07 55, 2023-08 45, 2023-09 42, 2023-10 46, 2023-11 57, 2023-12 48, 2024-01 46, 2024-02 37, 2024-03 44, 2024-04 39, 2024-05 46, 2024-06 42, 2024-07 38, 2024-08 42, 2024-09 37, 2024-10 37, 2024-11 55, 2024-12 44, 2025-01 48, 2025-02 42, 2025-03 48, 2025-04 42, 2025-05 46, 2025-06 41, 2025-07 40, 2025-08 82, 2025-09 84, 2025-10 100, 2025-11 92, 2025-12 96.\nnew_deals_self_serve (month, as is): 2023-01 164, 2023-02 140, 2023-03 168, 2023-04 140, 2023-05 142, 2023-06 181, 2023-07 157, 2023-08 156, 2023-09 144, 2023-10 166, 2023-11 162, 2023-12 157, 2024-01 139, 2024-02 174, 2024-03 153, 2024-04 158, 2024-05 158, 2024-06 181, 2024-07 152, 2024-08 154, 2024-09 142, 2024-10 143, 2024-11 177, 2024-12 180, 2025-01 168, 2025-02 147, 2025-03 156, 2025-04 153, 2025-05 157, 2025-06 158, 2025-07 138, 2025-08 148, 2025-09 172, 2025-10 175, 2025-11 139, 2025-12 145.\nsignups_monthly (month, as is): 2024-01 185, 2024-02 211, 2024-03 197, 2024-04 197, 2024-05 204, 2024-06 223, 2024-07 190, 2024-08 196, 2024-09 179, 2024-10 180, 2024-11 232, 2024-12 224, 2025-01 216, 2025-02 189, 2025-03 204, 2025-04 195, 2025-05 203, 2025-06 199, 2025-07 178, 2025-08 189, 2025-09 214, 2025-10 225, 2025-11 185, 2025-12 193.",
+      "error": false
+    },
+    {
+      "tool": "write_description",
+      "input": {
+        "month": "2025-08",
+        "explanation": "data",
+        "finding": "The August 2025 jump in New ARR is a recording problem, not more selling: from August the CRM sync started logging sales-channel new deals about twice (about 40 extra deals and $0.2–0.45M extra new ARR a month), while actual signups and billed ARR did not rise.",
+        "how": "Split monthly new ARR and new deals by channel and compared deal counts with new-account signups and with the ARR roll-forward (node 1's formula against billed ARR).",
+        "caveat": "Through July 2025 new deals matched signups each month (e.g. 178 vs 178 in July); from August, sales deals roughly doubled (40 to 82–100) while self-serve deals and signups stayed flat (189 signups vs 230 deals in August), and node 1's formula began overshooting billed ARR by about $0.3–0.35M more each month, close to the extra sales new ARR. Duplication is inferred from these totals; the row-level duplicate deals have not been inspected, and part of the extra could be inflated amounts rather than repeated rows. Reported New ARR (10.5M TTM) and its met target are overstated by roughly $1.6M."
+      },
+      "output": "Wrote R15: node 2's move from 2025-08, with a data explanation. It sits on no rung. Submitting it answers Q1 with its finding. Submit it with submit_proposals.",
+      "error": false
+    },
+    {
+      "tool": "propose_initiative",
+      "input": {
+        "kind": "data",
+        "name": "De-duplicate CRM-synced sales deals in arr_changes",
+        "aim": "Find and remove the duplicate sales-channel new-deal rows the CRM sync has written to fct_arr_changes since August 2025, and add a one-row-per-account check on first contracts, so New ARR matches signups and billed ARR again.",
+        "owner": "Data team",
+        "fixes": [
+          2,
+          1
+        ],
+        "due": "2026-02"
+      },
+      "output": "Wrote I8, a data initiative. Submit it with submit_proposals.",
+      "error": false
+    },
+    {
+      "tool": "submit_proposals",
+      "input": {
+        "proposals": [
+          {
+            "title": "New ARR's August 2025 jump is double-counted sales deals",
+            "summary": "Starting in August 2025, the CRM sync appears to record sales deals about twice. Sales deal counts doubled, but signups and billed ARR stayed flat, so reported New ARR is overstated by about $1.6M. We propose that the data team remove the duplicate deals and add a check that stops them coming back.",
+            "items": [
+              "R15",
+              "I8"
+            ]
+          }
+        ]
+      },
+      "output": "Submitted P22 (Leadership review, Leadership): New ARR's August 2025 jump is double-counted sales deals.",
+      "error": false
+    }
+  ]
+}

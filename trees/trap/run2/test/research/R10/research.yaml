@@ -1,0 +1,34 @@
+id: R10
+method: Regression with controls
+how: Regressed each account's weekly active seat rate on its bug reports per account the month before, within account,
+  holding fixed its prior-month active seat share and its paid seats, over 167,239 account-months from 2024-02 to
+  2025-12.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 9,987 accounts, 2024-02 to 2025-12 (167,239 account-months)
+held:
+- 8
+- Billed seats
+- account
+replaces: R4
+tests:
+- driver: 9→8
+  direction: against
+  effect: -0.008 points of weekly active seat rate per extra bug report per account the month before (95% CI -0.044
+    to +0.028), or -0.013 points per standard deviation of bug reports (1.7 reports); this rules out any drop bigger
+    than about 0.07 points per standard deviation.
+  finding: Even comparing each account with itself at the same size and the same prior usage, months with more bug
+    reports per account are not followed by lower weekly usage, so cutting bug reports per account is not expected
+    to lift usage.
+analyses:
+- A10
+- A11
+- A12
+link: research/R10/analyses.json
+caveat: 'Bug counts per account scale with account size. Measured per paid seat instead (A12, same controls), bug
+  reports show a small negative link with next month''s usage: -0.24 points per standard deviation (95% CI -0.33
+  to -0.15 for the scaled value, coefficient -0.90, CI -1.24 to -0.56). So friction per seat may matter a little,
+  but the per-account metric the tree uses doesn''t capture it. Observational only; no randomized test moved bug
+  reports.'

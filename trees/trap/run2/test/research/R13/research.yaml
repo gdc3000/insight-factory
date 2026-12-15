@@ -1,0 +1,33 @@
+id: R13
+method: Randomized experiment
+how: Compared the 129 accounts randomly assigned to guided onboarding with the 640 on the standard flow, on expansion
+  ARR added over the trailing six months four months after assignment, and divided that by the gap in weekly active
+  seat rate the assignment caused.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided
+held: []
+tests:
+- driver: 8→3
+  direction: inconclusive
+  effect: -$1.90 of expansion ARR added since assignment per account for each extra point of weekly active seat
+    rate (95% CI -$14.78 to +$10.98). Guided accounts used about 6.4 points more and added $12 less expansion ARR
+    in their first four months, against $143 for standard accounts (95% CI -$93 to +$69).
+  finding: In the randomized guided-onboarding test, new accounts pushed to use the product more did not add measurably
+    more seats in their first four months, but the test is too small to rule out the effect the observational research
+    found.
+analyses:
+- A20
+- A17
+- A18
+- A19
+link: research/R13/analyses.json
+caveat: The observational estimate (R6, about +$1 per point per month, roughly +$5 per point over this window) lies
+  inside this interval, so the test neither confirms nor refutes it. The outcomes come from brand-new accounts only,
+  which rarely expand in their first months, and single-month reads swing in sign (significantly negative at month
+  3, A17; positive but not significant at month 4, A18), so they are noise rather than signal. The ratio is only
+  causal if guided onboarding affects expansion only through usage. For example, if guided onboarding changed the
+  seat counts accounts sign up with, that would break the assumption, though billed seats at month 3 showed no difference
+  (A19).

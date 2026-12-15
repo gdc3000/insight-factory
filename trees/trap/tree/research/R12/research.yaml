@@ -1,0 +1,29 @@
+id: R12
+method: Randomized experiment
+how: Compared the 129 randomly guided accounts with the 640 standard-flow accounts (May–August 2025 signups) on
+  14-day completion and on weekly active seat rate two months after assignment, and divided the usage gap by the
+  completion gap.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided
+held: []
+delivers: I3
+tests:
+- driver: 10→8
+  direction: for
+  effect: +0.187 points of weekly active seat rate per percentage point of 14-day completion (95% CI +0.082 to +0.292),
+    i.e. about 19 points for an account that finishes vs one that doesn't; the guided arm raised completion by 34.9
+    points and usage two months later by 6.5 points (CI +2.6 to +10.4) on a base of 55.8%.
+  finding: 'In the randomized guided-onboarding test, getting new accounts to finish the checklist within 14 days
+    caused them to use the product more: about 19 more points of their seats active each week two months later,
+    a real effect but smaller than the 29 points the observational comparison suggested.'
+analyses:
+- A15
+- A16
+link: research/R12/analyses.json
+caveat: The ratio is causal only if the guided flow raises usage solely by getting accounts through the checklist;
+  if the guidance itself helps in other ways, the true effect of completion is smaller than 0.19. Only 129 accounts
+  were guided, so the interval is wide. Read four months after assignment, the effect is similar (+0.232, CI +0.119
+  to +0.345).

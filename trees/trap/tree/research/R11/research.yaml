@@ -1,0 +1,28 @@
+id: R11
+method: Description
+how: 'Split signups and checklist completions by onboarding flow each month: guided went from 21–42 of about 190
+  signups (May–August) to all 214 signups in September and every month since, while each flow''s completion rate
+  held steady through the switch.'
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: Months 2024-01 to 2025-12
+held: []
+questions:
+- Q2
+describes:
+  node: 10
+  month: 2025-09
+  explanation: business
+  finding: Onboarding completion jumped about 29 points in September 2025 because every new account was moved onto
+    the guided onboarding flow that month, and guided accounts finish the checklist far more often (about 89% in
+    the May–August pilot, versus about 60% on the standard flow).
+analyses:
+- A13
+- A14
+link: research/R11/analyses.json
+caveat: The checklist-completion measure counts completions by completion date rather than by signup cohort within
+  14 days, so monthly splits are approximate. The guided flow may also make the checklist easier to finish, so higher
+  completion does not by itself show stronger product adoption. Still, the guided pilot ran at the same high rate
+  before the rollout, so the jump is not a change in how completion is recorded.

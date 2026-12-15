@@ -1,0 +1,37 @@
+id: R8
+method: Regression with controls
+how: Regressed each account's quarterly renewal rate on its satisfaction score one quarter earlier, holding its
+  ARR and weekly active seat rate fixed and comparing accounts within the same segment, with errors clustered by
+  account.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 7,715 accounts, 2024-06 to 2025-12 (11,471 account-quarters)
+held:
+- 1
+- 8
+- segment
+replaces: R1
+tests:
+- driver: 7→6
+  direction: for
+  effect: +1.37 points of renewal rate per 1-point rise in satisfaction the quarter before (95% CI +0.22 to +2.51),
+    or +0.67 points per standard deviation; down from +6.26 (95% CI +5.24 to +7.27) before holding weekly usage
+    fixed.
+  finding: 'More satisfied accounts do renew slightly more of their ARR even at the same weekly usage, but the effect
+    is small: about 1.4 points of renewal rate per full point of satisfaction, and most of the raw link comes from
+    heavier usage.'
+  common_cause: 8
+analyses:
+- A5
+- A1
+- A2
+- A3
+- A4
+link: research/R8/analyses.json
+caveat: The result depends on timing. With satisfaction from the same quarter (+0.14, CI -0.54 to +0.83) or two
+  quarters earlier (+0.63, CI -0.58 to +1.84), it can't be told apart from zero, and comparing each account only
+  with itself gives nothing usable. Even the upper bound means a realistic rise in satisfaction of 0.1–0.2 points
+  would add well under 1 point of renewal rate, compared with the 4.6-point gap to target. The randomized outreach
+  test (I1) isn't in the data yet, so this is still observational.

@@ -398,3 +398,188 @@
       - 11→3
   - accept_research:
       research: R7
+- id: P13
+  origin: run 2
+  source: run2/test
+  title: Satisfaction has a small effect on renewals of its own
+  summary: With Q4 2025 data, accounts that are more satisfied renew about 1.4 points more of their ARR per full
+    point of satisfaction, even at the same weekly usage. Most of the raw link comes from usage, so raising satisfaction
+    alone won't close the 4.6-point renewal gap.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R8
+- id: P14
+  origin: run 2
+  source: run2/test
+  title: 'Usage → satisfaction: the onboarding test can''t settle it; run the usage-nudge experiment'
+  summary: In the randomized guided-onboarding test, accounts nudged into more weekly use reported somewhat higher
+    satisfaction, but the test was too small to rule out no effect. The planned usage-nudge experiment never reached
+    the data, so we propose Product run it on existing accounts and read the result from the Q3 2026 survey.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Product
+  changes:
+  - add_initiative:
+      initiative: I5
+      name: Run the usage-nudge experiment on existing accounts
+      kind: research
+      aim: Randomly assign existing accounts to in-product prompts that raise weekly seat activity, record the assignment
+        in the experiment data, and compare their Q3 2026 survey satisfaction with control accounts to measure how
+        much usage itself moves satisfaction.
+      owner: Product
+      due: 2026-09
+      answers:
+      - 8→7
+  - accept_research:
+      research: R9
+- id: P15
+  origin: run 2
+  source: run2/test
+  title: Bug reports per account don't drive weekly usage
+  summary: Comparing each account with itself at the same size and prior usage, more bug reports per account aren't
+    followed by lower weekly usage, so the driver stays against. Measured per paid seat, bug reports show only a
+    small drag on usage, which suggests the per-account metric hides what friction there is.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R10
+- id: P16
+  origin: run 2
+  source: run2/test
+  title: September onboarding jump came from the guided flow rollout
+  summary: Onboarding completion rose about 29 points in September 2025 because all new accounts moved to the guided
+    onboarding flow, which pilot accounts already completed at about 89% versus about 60% on the standard flow.
+    This is a real business change, not a data problem, so no fix is needed.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Growth
+  changes:
+  - accept_research:
+      research: R11
+  - answer_question:
+      question: Q2
+      state: answered
+      text: Onboarding completion jumped about 29 points in September 2025 because every new account was moved onto
+        the guided onboarding flow that month, and guided accounts finish the checklist far more often (about 89%
+        in the May–August pilot, versus about 60% on the standard flow).
+      cites:
+      - R11
+- id: P17
+  origin: run 2
+  source: run2/test
+  title: Guided-onboarding test confirms that finishing onboarding raises weekly usage
+  summary: The randomized guided-onboarding test shows that new accounts that finish the checklist within 14 days
+    go on to have about 19 more points of their seats active each week. That is a real causal effect, though smaller
+    than the 29 points the earlier observational comparison suggested.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Product
+  changes:
+  - accept_research:
+      research: R12
+- id: P18
+  origin: run 2
+  source: run2/test
+  title: Onboarding test can't yet confirm that usage drives seat expansion
+  summary: In the randomized guided-onboarding test, new accounts pushed to use the product more didn't add measurably
+    more seats in their first four months. The test is too small to rule out the positive effect seen observationally,
+    so the driver stays at its current level.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R13
+- id: P19
+  origin: run 2
+  source: run2/test
+  title: Run a randomized usage-activation test on existing accounts
+  summary: Product would randomly nudge inactive seats at established accounts and compare expansion ARR over six
+    months. That would settle whether raising weekly usage actually causes seat expansion, with a result readable
+    by September 2026.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Leadership
+  changes:
+  - add_initiative:
+      initiative: I6
+      name: Randomized usage-activation test on existing accounts
+      kind: research
+      aim: Randomly assign established accounts to an in-product seat-activation push (invites, usage nudges to
+        inactive seats) versus none, and read expansion ARR over the following six months to learn whether raising
+        weekly usage causes seat expansion.
+      owner: Product
+      due: 2026-09
+      answers:
+      - 8→3
+- id: P20
+  origin: run 2
+  source: run2/test
+  title: Customer success calls don't drive expansion once account differences are removed
+  summary: When each account is compared with itself at the same usage, extra customer success calls aren't followed
+    by more seat expansion. The raw link comes from the team calling accounts that expand anyway. This replaces
+    the earlier within-segment result and keeps the driver at against.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - accept_research:
+      research: R14
+- id: P21
+  origin: run 2
+  source: run2/test
+  title: Load the randomized call test into the experiment data
+  summary: The August–December 2025 customer success call test isn't in the experiment assignments data, so it can't
+    be read yet. Loading its assignments would give a causal answer on whether calls raise expansion.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Customer success
+  changes:
+  - add_initiative:
+      initiative: I7
+      name: Load the customer success call test assignments
+      kind: data
+      aim: Add the August–December 2025 randomized customer success call test's account assignments and variants
+        to the experiment assignments model, so the test (I4) can be read as a causal check of whether calls raise
+        expansion.
+      owner: Data
+      measures:
+      - 11
+- id: P22
+  origin: run 2
+  source: run2/test
+  title: New ARR's August 2025 jump is double-counted sales deals
+  summary: Starting in August 2025, the CRM sync appears to record sales deals about twice. Sales deal counts doubled,
+    but signups and billed ARR stayed flat, so reported New ARR is overstated by about $1.6M. We propose that the
+    data team remove the duplicate deals and add a check that stops them coming back.
+  proposed: '2026-01-06'
+  status: pending
+  decider: Leadership
+  changes:
+  - add_initiative:
+      initiative: I8
+      name: De-duplicate CRM-synced sales deals in arr_changes
+      kind: data
+      aim: Find and remove the duplicate sales-channel new-deal rows the CRM sync has written to fct_arr_changes
+        since August 2025, and add a one-row-per-account check on first contracts, so New ARR matches signups and
+        billed ARR again.
+      owner: Data team
+      due: 2026-02
+      fixes:
+      - 2
+      - 1
+  - accept_research:
+      research: R15
+  - answer_question:
+      question: Q1
+      state: answered
+      text: 'The August 2025 jump in New ARR is a recording problem, not more selling: from August the CRM sync
+        started logging sales-channel new deals about twice (about 40 extra deals and $0.2–0.45M extra new ARR a
+        month), while actual signups and billed ARR did not rise.'
+      cites:
+      - R15

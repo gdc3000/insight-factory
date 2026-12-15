@@ -1,0 +1,16 @@
+[
+ {
+  "id": "A13",
+  "item": "move 10",
+  "kind": "metrics",
+  "yaml": "metrics:\n  - name: signups_total\n    type: simple\n    type_params:\n      measure: signups\n    config:\n      meta: {format: number, grain: month}\n  - name: signups_guided\n    type: simple\n    type_params:\n      measure: signups\n    filter: \"{{ Dimension('signup__onboarding_flow') }} = 'guided'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: signups_standard\n    type: simple\n    type_params:\n      measure: signups\n    filter: \"{{ Dimension('signup__onboarding_flow') }} = 'standard'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: checklist_done_total\n    type: simple\n    type_params:\n      measure: checklist_done\n    config:\n      meta: {format: number, grain: month}\n",
+  "output": "signups_total (month, as is): 2024-01 185, 2024-02 211, 2024-03 197, 2024-04 197, 2024-05 204, 2024-06 223, 2024-07 190, 2024-08 196, 2024-09 179, 2024-10 180, 2024-11 232, 2024-12 224, 2025-01 216, 2025-02 189, 2025-03 204, 2025-04 195, 2025-05 203, 2025-06 199, 2025-07 178, 2025-08 189, 2025-09 214, 2025-10 225, 2025-11 185, 2025-12 193.\nsignups_guided (month, as is): 2025-05 34, 2025-06 42, 2025-07 21, 2025-08 32, 2025-09 214, 2025-10 225, 2025-11 185, 2025-12 193.\nsignups_standard (month, as is): 2024-01 185, 2024-02 211, 2024-03 197, 2024-04 197, 2024-05 204, 2024-06 223, 2024-07 190, 2024-08 196, 2024-09 179, 2024-10 180, 2024-11 232, 2024-12 224, 2025-01 216, 2025-02 189, 2025-03 204, 2025-04 195, 2025-05 169, 2025-06 157, 2025-07 157, 2025-08 157.\nchecklist_done_total (month, as is): 2024-01 100, 2024-02 114, 2024-03 130, 2024-04 127, 2024-05 125, 2024-06 134, 2024-07 97, 2024-08 122, 2024-09 91, 2024-10 102, 2024-11 137, 2024-12 127, 2025-01 125, 2025-02 110, 2025-03 122, 2025-04 122, 2025-05 121, 2025-06 150, 2025-07 111, 2025-08 123, 2025-09 189, 2025-10 211, 2025-11 178, 2025-12 176."
+ },
+ {
+  "id": "A14",
+  "item": "move 10",
+  "kind": "metrics",
+  "yaml": "metrics:\n  - name: checklist_done_guided\n    type: simple\n    type_params:\n      measure: checklist_done\n    filter: \"{{ Dimension('account__onboarding_flow') }} = 'guided'\"\n    config:\n      meta: {format: number, grain: month}\n  - name: checklist_done_standard\n    type: simple\n    type_params:\n      measure: checklist_done\n    filter: \"{{ Dimension('account__onboarding_flow') }} = 'standard'\"\n    config:\n      meta: {format: number, grain: month}\n",
+  "output": "checklist_done_guided (month, as is): 2025-05 22, 2025-06 39, 2025-07 28, 2025-08 26, 2025-09 170, 2025-10 211, 2025-11 178, 2025-12 176.\nchecklist_done_standard (month, as is): 2024-01 72, 2024-02 114, 2024-03 130, 2024-04 127, 2024-05 125, 2024-06 134, 2024-07 97, 2024-08 122, 2024-09 91, 2024-10 102, 2024-11 137, 2024-12 127, 2025-01 125, 2025-02 110, 2025-03 122, 2025-04 122, 2025-05 99, 2025-06 111, 2025-07 83, 2025-08 97, 2025-09 19."
+ }
+]

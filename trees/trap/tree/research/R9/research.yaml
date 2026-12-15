@@ -1,0 +1,26 @@
+id: R9
+method: Randomized experiment
+how: Compared the 129 accounts randomly assigned guided onboarding with the 640 on standard onboarding (May–August
+  2025) on survey satisfaction three months after assignment, divided by the difference in their weekly active seat
+  rate.
+author:
+  agent: true
+  run: 2
+date: '2026-01-06'
+sample: 769 accounts assigned 2025-05 to 2025-08, 129 of them to guided
+held: []
+tests:
+- driver: 8→7
+  direction: inconclusive
+  effect: +0.012 satisfaction points (1–5 scale) per point of weekly active seat rate, about +0.26 per standard
+    deviation (21 points) (95% CI -0.0009 to +0.025 per point); guided onboarding raised the weekly active seat
+    rate by 6.3 points and satisfaction by +0.077 (95% CI -0.016 to +0.170).
+  finding: In the randomized guided-onboarding test, accounts pushed to use the product more reported somewhat higher
+    satisfaction three months later, but the test was too small to tell that apart from no effect.
+analyses:
+- A6
+link: research/R9/analyses.json
+caveat: The planned usage-nudge experiment (I2) is not in the data; this uses the guided-onboarding test instead,
+  which only reads usage's effect if guided onboarding raises satisfaction solely through usage — a better onboarding
+  experience could lift satisfaction directly, so the ratio may overstate usage's effect. Only new accounts were
+  assigned, and the interval includes both zero and the small lagged effect in R2.

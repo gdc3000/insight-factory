@@ -188,7 +188,7 @@ A proposal is a set of changes with one decider. Code splits a run's changes by 
 | `tree/research/R6/` | A research record, with the agent's query and output |
 | `tree/questions.yaml` | Questions as asked |
 | `tree/runs.yaml` | Runs |
-| `metrics/<name>.json` | A metric's values on the latest run's data, for the views, from `agent/export_metrics.py` |
+| `metrics/<name>.json` | A metric's values on the latest run's data, for the views and the MCP server, from `agent/export_metrics.py` |
 
 ## The planted trap
 
@@ -224,7 +224,7 @@ A control company shares the strategy memo, but its data has no trap: bug report
 | Agent | The Claude Agent SDK in Python, with tools to read the memo, query metrics, run analyses, write research, and propose changes |
 | Evals | Score the drafted tree, its formulas, each driver's level, the agent's explanation of each planted move, and the constraint chain against ground truth, on both companies |
 | Views | A static React page with React Flow: a tree view (evidence strength per driver, metrics with no data yet, each target's pace, unusual moves, the biggest gap, a definition on hover, and a search that focuses the tree on one metric and everything that drives it) with an "as of" picker over the tree's decision dates; a metric view with a chart per node, with its pace line and unusual moves, its business definition on hover, a search, and a filter that hides metrics with no data; a page per metric with its definitions, targets, drivers and their research, initiatives, and questions; a page per driver with its research, planned research, initiatives, targets, and questions; a learning agenda of ranked questions with their answers, the research done and planned, and a search; a drivers view that lists every driver by how sure the company is, with its strongest research; and a details panel the views share |
-| MCP server | Answer questions through the tree, pull a metric, and explain a driver's evidence |
+| MCP server | A read-only stdio server for one company, with no model in it, that replays the log and reads the metric files. Its tools answer through the tree from the biggest gap, pull a metric, and explain a driver's evidence, with numbered nodes and drivers, and the client writes the answer. `.mcp.json` registers it for both companies |
 
 ## Not in the POC
 

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "crewbook": {
+      "command": "uv",
+      "args": ["run", "--quiet", "server/server.py"],
+      "env": { "COMPANY": "trap" }
+    },
+    "crewbook-control": {
+      "command": "uv",
+      "args": ["run", "--quiet", "server/server.py"],
+      "env": { "COMPANY": "control" }
+    }
+  }
+}

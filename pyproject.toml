@@ -9,6 +9,7 @@ dependencies = [
     "dbt-duckdb>=1.11.1",
     "dbt-metricflow[duckdb]>=0.16.0",
     "duckdb",
+    "mcp>=2.3.0",
     "numpy",
     "pyyaml",
 ]

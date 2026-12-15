@@ -718,6 +718,7 @@ dependencies = [
     { name = "dbt-duckdb" },
     { name = "dbt-metricflow" },
     { name = "duckdb" },
+    { name = "mcp" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pyyaml" },
@@ -729,6 +730,7 @@ requires-dist = [
     { name = "dbt-duckdb", specifier = ">=1.11.1" },
     { name = "dbt-metricflow", extras = ["duckdb"], specifier = ">=0.16.0" },
     { name = "duckdb" },
+    { name = "mcp", specifier = ">=2.3.0" },
     { name = "numpy" },
     { name = "pyyaml" },
 ]

@@ -406,8 +406,10 @@
     point of satisfaction, even at the same weekly usage. Most of the raw link comes from usage, so raising satisfaction
     alone won't close the 4.6-point renewal gap.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R8
@@ -490,8 +492,10 @@
     more seats in their first four months. The test is too small to rule out the positive effect seen observationally,
     so the driver stays at its current level.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R13
@@ -525,8 +529,10 @@
     by more seat expansion. The raw link comes from the team calling accounts that expand anyway. This replaces
     the earlier within-segment result and keeps the driver at against.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - accept_research:
       research: R14
@@ -537,8 +543,10 @@
   summary: The August–December 2025 customer success call test isn't in the experiment assignments data, so it can't
     be read yet. Loading its assignments would give a causal answer on whether calls raise expansion.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Customer success
+  decided: '2026-01-07'
+  decided_by: Customer success
   changes:
   - add_initiative:
       initiative: I7

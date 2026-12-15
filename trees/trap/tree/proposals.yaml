@@ -462,8 +462,10 @@
     onboarding flow, which pilot accounts already completed at about 89% versus about 60% on the standard flow.
     This is a real business change, not a data problem, so no fix is needed.
   proposed: '2026-01-06'
-  status: pending
+  status: approved
   decider: Growth
+  decided: '2026-01-07'
+  decided_by: Growth
   changes:
   - accept_research:
       research: R11

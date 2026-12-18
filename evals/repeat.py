@@ -5,18 +5,22 @@
 
 Each repeat copies trees/<company> with run 1 decided into <out>/<company>/r<k>, then lands run 2's data, ingests the
 landing, runs the test phase, ingests its proposals, approves every one (so the score measures the agent alone), and
-scores the tree. The companies run side by side; repeats run one after another. Each repeat keeps its folder, so a
-person can pick one as the demo run. The ids match the canonical log's, since every repeat starts from it.
+scores the tree. Once run 2 is in the canonical log, the copy comes from git, at the commit before run 2's data
+landed. The companies run side by side; repeats run one after another. Each repeat keeps its folder, so a person can
+pick one as the demo run. The ids match the canonical log's, since every repeat starts from it.
 """
 
 import argparse
 import concurrent.futures
 import datetime
+import io
 import json
 import pathlib
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 
 import check_chain
 import check_drivers
@@ -35,10 +39,24 @@ def step(args: list[str], log: pathlib.Path) -> None:
         raise RuntimeError(f"{' '.join(args)} failed; see {log}")
 
 
+def copy_run1(company: str, dest: pathlib.Path) -> None:
+    """Copy trees/<company> as it stood with run 1 decided. Before run 2 lands, that's the working tree, less any later
+    run's folder. After, it's the tree at the parent of the commit that added trees/<company>/run2."""
+    src = ROOT / "trees" / company
+    if not (src / "run2").exists():
+        shutil.copytree(src, dest, ignore=lambda d, names: [n for n in names if pathlib.Path(d) == src
+                                                           and n.startswith("run") and n != "run1"])
+        return
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, check=True).stdout
+    landed = git("log", "--diff-filter=A", "--format=%H", "--", f"trees/{company}/run2").decode().split()[-1]
+    with tempfile.TemporaryDirectory() as tmp:
+        tarfile.open(fileobj=io.BytesIO(git("archive", f"{landed}^", f"trees/{company}"))).extractall(tmp, filter="data")
+        shutil.copytree(pathlib.Path(tmp) / "trees" / company, dest)
+
+
 def one(company: str, k: int, out: pathlib.Path, auth: str, only: list[str] | None) -> dict:
     dest = out / company / f"r{k}"
-    shutil.copytree(ROOT / "trees" / company, dest, ignore=lambda d, names: [n for n in names if pathlib.Path(d).name == company
-                                                                              and n.startswith("run") and n != "run1"])
+    copy_run1(company, dest)
     log = dest / "repeat.log"
     root = ["--root", str(dest)]
     step(["agent/agent.py", company, "2", "land", *root], log)

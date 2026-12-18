@@ -12,10 +12,10 @@ const REPO = path.join(import.meta.dirname, '..');
 const COMPANY = process.env.COMPANY || 'trap';
 const TREE_DIR = path.resolve(process.env.TREE_DIR || path.join(REPO, 'trees', COMPANY));
 
-// The company's name, from its strategy memo's title, such as "Crewbook strategy memo, 2025".
+// The company's name, from the strategy memo's title, such as "Crewbook strategy memo, 2025". It reads the
+// generator's template rather than companies/, which git ignores, so the views build from a fresh clone.
 function companyName() {
-  const memo = path.join(REPO, 'companies', COMPANY, 'memo.md');
-  const m = fs.existsSync(memo) && /^#\s+(.+?)\s+strategy memo/m.exec(fs.readFileSync(memo, 'utf8'));
+  const m = /#\s+(.+?)\s+strategy memo/.exec(fs.readFileSync(path.join(REPO, 'generator', 'memo.py'), 'utf8'));
   return m ? m[1] : 'Demo company';
 }
 

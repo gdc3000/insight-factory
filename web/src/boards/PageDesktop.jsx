@@ -236,9 +236,9 @@ export default function PageDesktop({ v }) {
                             <span>{x.method}{". "}{x.how}</span>
                             <span>{x.effect}</span>
                             <span>{"Sample: "}{x.sample}</span>{x.hasHeld ? (<>
-                              <span style={{"display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "4px"}}>{"Holding fixed: "}{(x.held || []).map((hf, hfI) => (<Fragment key={hfI}>{hf.isNode ? (<>
-                                    <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "#1B48B0", "cursor": "pointer", "textDecoration": "underline"}} onClick={hf.go}>{hf.label}</button></>) : null}{hf.notNode ? (<>
-                                    <span>{hf.label}</span></>) : null}</Fragment>))}</span></>) : null}{x.hasCaveat ? (<>
+                              <span style={{"display": "flex", "flexWrap": "wrap", "alignItems": "center", "gap": "4px"}}>{"Holding fixed: "}{(x.held || []).map((hf, hfI) => (<Fragment key={hfI}>{hf.isNode ? (<span>
+                                    <button style={{"padding": "0", "border": "none", "background": "none", "font": "inherit", "color": "#1B48B0", "cursor": "pointer", "textDecoration": "underline"}} onClick={hf.go}>{hf.label}</button>{hf.sep}</span>) : null}{hf.notNode ? (<>
+                                    <span>{hf.label}{hf.sep}</span></>) : null}</Fragment>))}</span></>) : null}{x.hasCaveat ? (<>
                               <span>{x.caveat}</span></>) : null}{x.hasReplaces ? (<>
                               <span>{x.replaces}</span></>) : null}
                             <span style={{"color": "#5B616B"}}>

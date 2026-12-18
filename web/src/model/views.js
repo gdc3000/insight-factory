@@ -190,7 +190,7 @@ export function movesVals(k, S, h) {
   });
 }
 export function researchRow(r, d, S, h) {
-  const R = RESEARCH[r], t = testOf(r, d), held = (R.held || []).map((x) => (NODES[x] ? { label: NODES[x].num + ' ' + lname(x), isNode: true, notNode: false, go: () => h.select({ t: 'n', id: x }) } : { label: x, isNode: false, notNode: true, go: () => {} }));
+  const R = RESEARCH[r], t = testOf(r, d), held = (R.held || []).map((x, i, all) => Object.assign(NODES[x] ? { label: NODES[x].num + ' ' + lname(x), isNode: true, notNode: false, go: () => h.select({ t: 'n', id: x }) } : { label: x, isNode: false, notNode: true, go: () => {} }, { sep: i < all.length - 1 ? ',' : '' }));
   return { id: r, c: researchChip(r, d), finding: t.finding, effect: t.effect, hasCaveat: !!R.caveat, caveat: R.caveat || '', method: R.method, how: R.how, sample: R.sample,
     held: held, hasHeld: held.length > 0, by: authorText(r) + ', ' + dshow(R.date), link: R.by === 'agent' ? r + ' query and output' : R.doc || 'Document',
     pending: !S.accepted[r], replaces: R.replaces ? 'Rerun of ' + R.replaces + ' with the full year.' : '', hasReplaces: !!R.replaces };

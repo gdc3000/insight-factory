@@ -3,7 +3,7 @@
 An agent that drafts a company's KPI tree from its strategy memo, tests each link against the data, and changes the
 tree when the evidence changes.
 
-**[Live demo](https://gdc3000.github.io/insight-factory/)** · [Control company](https://gdc3000.github.io/insight-factory/control/) · [Spec](SPEC.md)
+**[Live demo](https://geoffcoyner.com/insight-factory/)** · [Control company](https://geoffcoyner.com/insight-factory/control/) · [Spec](SPEC.md)
 
 https://github.com/user-attachments/assets/9151d116-9fad-45d1-a5ed-beefb091d7ae
 

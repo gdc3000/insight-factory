@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- How Insight Factory is built, for the end of the README's demo. record.mjs opens it and steps through it by hash:
+     #data, #agent, #tree, then #onboard. With no hash it shows everything. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Insight Factory: how it's built</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1280px; height: 800px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #16181D; background: #F7F8FA; }
+  header { display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 24px; background: #FFFFFF; border-bottom: 1px solid #E3E5E9; }
+  header b { font-size: 16px; font-weight: 600; }
+  header span { font-size: 14px; color: #4A5058; padding-left: 14px; border-left: 1px solid #E3E5E9; }
+  main { display: grid; grid-template-columns: 1fr 56px 1fr 56px 1fr; padding: 32px 40px 0; height: 540px; }
+  .col { display: flex; flex-direction: column; gap: 10px; transition: opacity .5s; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #4A5058; margin-bottom: 4px; transition: color .5s; }
+  .card { background: #FFFFFF; border: 1px solid #E3E5E9; border-radius: 10px; padding: 12px 14px; transition: box-shadow .5s, border-color .5s; }
+  .card h3 { margin: 0 0 3px; font-size: 15px; font-weight: 600; }
+  .card p { margin: 0; font-size: 13px; line-height: 1.4; color: #4A5058; }
+  .down { align-self: center; color: #9AA0A8; font-size: 15px; line-height: 1; }
+  .gap { height: 14px; }
+  .across { display: flex; align-items: flex-start; justify-content: center; color: #9AA0A8; padding-top: 178px; font-size: 22px; }
+  .steps { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .steps li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13px; line-height: 1.35; color: #4A5058; }
+  .steps li b { color: #16181D; font-weight: 600; }
+  .n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: #EEF0F3; font: 500 11px "JetBrains Mono", monospace; color: #2B3038; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; }
+  footer { margin: 0 40px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #E3E5E9; border-radius: 12px; opacity: 0; transform: translateY(12px); transition: opacity .6s, transform .6s; }
+  footer .label { margin-bottom: 12px; }
+  footer ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  footer li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 14px; line-height: 1.4; opacity: 0; transition: opacity .5s; }
+
+  /* One part at a time: the active column's cards get the blue ring, and the rest fade back. */
+  body:not([data-step="all"]) .col { opacity: .3; }
+  body[data-step="data"] #data, body[data-step="agent"] #agent, body[data-step="tree"] #tree { opacity: 1; }
+  body[data-step="tree"] #agent { opacity: .3; }
+  body[data-step="data"] #data .card, body[data-step="agent"] #agent .card, body[data-step="tree"] #tree .card { border-color: #C5D4F5; box-shadow: 0 0 0 2px #1B48B0; }
+  body[data-step="data"] #data .label, body[data-step="agent"] #agent .label, body[data-step="tree"] #tree .label { color: #1B48B0; }
+  body[data-step="onboard"] #data { opacity: 1; }
+  body[data-step="onboard"] #data .card.in { border-color: #C5D4F5; box-shadow: 0 0 0 2px #1B48B0; }
+  body[data-step="onboard"] footer, body[data-step="all"] footer { opacity: 1; transform: none; }
+  body[data-step="onboard"] footer li, body[data-step="all"] footer li { opacity: 1; }
+  body[data-step="onboard"] footer li:nth-child(2) { transition-delay: 1.2s; }
+  body[data-step="onboard"] footer li:nth-child(3) { transition-delay: 2.4s; }
+  body[data-step="onboard"] footer li:nth-child(4) { transition-delay: 3.6s; }
+</style>
+</head>
+<body data-step="all">
+<header><b>Insight Factory</b><span>How it's built</span></header>
+<main>
+  <section class="col" id="data">
+    <div class="label">COMPANY DATA</div>
+    <div class="card in"><h3>Strategy memo</h3><p>The plan and its targets, in plain text</p></div>
+    <div class="gap"></div>
+    <div class="card"><h3>Warehouse</h3><p>A DuckDB file in the demo</p></div>
+    <div class="down">↓</div>
+    <div class="card in"><h3>dbt models</h3><p>The data team's tables</p></div>
+    <div class="down">↓</div>
+    <div class="card in"><h3>MetricFlow semantic models</h3><p>Measures and dimensions, in an open standard</p></div>
+  </section>
+  <div class="across">→</div>
+  <section class="col" id="agent">
+    <div class="label">AGENT</div>
+    <div class="card">
+      <h3>Claude Agent SDK</h3>
+      <ol class="steps">
+        <li><span class="n">1</span><span><b>Draft</b> the tree from the memo</span></li>
+        <li><span class="n">2</span><span><b>Map</b> each box to a MetricFlow metric</span></li>
+        <li><span class="n">3</span><span><b>Hypothesize</b> each link as a testable driver</span></li>
+        <li><span class="n">4</span><span><b>Test</b> it: query the metrics, run the analysis</span></li>
+        <li><span class="n">5</span><span><b>Propose</b> changes, with the research attached</span></li>
+      </ol>
+    </div>
+  </section>
+  <div class="across">→</div>
+  <section class="col" id="tree">
+    <div class="label">TREE</div>
+    <div class="card"><h3>Proposal log in git</h3><p>People approve each change, and each decision is a commit</p></div>
+    <div class="down">↓</div>
+    <div class="pair">
+      <div class="card"><h3>Views</h3><p>A static site, built by replaying the log</p></div>
+      <div class="card"><h3>MCP server</h3><p>Ask the tree questions from Claude</p></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="label">BRING IN A NEW COMPANY</div>
+  <ol>
+    <li><span class="n">1</span><span>Connect its dbt and semantic models</span></li>
+    <li><span class="n">2</span><span>Add its strategy memo</span></li>
+    <li><span class="n">3</span><span>The agent drafts the tree and maps each metric</span></li>
+    <li><span class="n">4</span><span>People approve, and each new cut of data reruns the loop</span></li>
+  </ol>
+</footer>
+<script>
+  const show = () => { document.body.dataset.step = location.hash.slice(1) || 'all'; };
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

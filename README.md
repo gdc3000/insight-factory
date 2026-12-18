@@ -5,7 +5,7 @@ tree when the evidence changes.
 
 **[Live demo](https://gdc3000.github.io/insight-factory/)** · [Control company](https://gdc3000.github.io/insight-factory/control/) · [Spec](SPEC.md)
 
-<!-- RECORDING: the MP4's GitHub upload URL goes here -->
+https://github.com/user-attachments/assets/9151d116-9fad-45d1-a5ed-beefb091d7ae
 
 Narration is a synthetic voice ([Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)).
 
